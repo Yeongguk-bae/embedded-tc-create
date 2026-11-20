@@ -39,9 +39,22 @@ TBD
 | 중분류 | 연결 SRS의 상위 **Epic** 제목 (`[SysRS][SIDxxxx]` 접두 태그 제거) |
 | 표기 | Feature/Epic 제목을 **그대로 복사** (띄어쓰기·기호까지 일치, `Web HMI` ≠ `WebHMI`) |
 | 축약어 | `config.json`의 `feature_alias`에 있는 Feature는 축약어만 사용 (예: `Cloud and Mobile Communication` → `CMC`) |
-| Summary | 사용자 정의 예정 (기존 예: SRS 스토리 제목에서 접두 태그 제거) |
+| Summary | TC 이름. 아래 **Summary 작성** 참고 |
 
 - 예: `[AC Gen2][Energy Control][TOU Support] TOU Schedule Execution`
+
+#### Summary 작성
+- **SRS 전체를 TC 1개로 검증**하면 SRS 스토리 이름(접두 태그 제거)을 그대로 쓴다.
+- **요구사항이 많아 TC를 나누면** 그 TC가 검증하는 REQ 내용을 짧게 요약해 쓴다.
+  - 기술 용어(Telemetry, metricPath, TOU 등)는 영어, 나머지는 한국어. `<대상> <검증 내용> 확인` 형태로 간결하게.
+  - 문장 전체를 옮기지 않는다.
+
+| SRS / REQ | Summary |
+|---|---|
+| `[SRS][SID0602] TOU Schedule Execution` (TC 1개) | `TOU Schedule Execution` |
+| `[SRS][SID1008] Source Data Collection` – REQ-SID1008-08 "텔레메트리에서 지표 정의에 쓰이는 경로(metricPath, calculation의 경로)만 받아 두고, 나머지는 버려야 한다." | `Telemetry 정상 경로 확인` |
+
+→ 최종: `[AC Gen2][<Feature>][<Epic>] Telemetry 정상 경로 확인`
 
 ### 3. Jira 필드
 - **Embedded Level1 Category**(customfield_14100) = 제목 대분류. 옵션에 없으면 업로드하지 말고 사용자에게 확인.
@@ -57,7 +70,7 @@ TBD
 - 생성 전 대상 SRS에 `is tested by`로 연결된 G2T TC가 있는지 확인한다. (예: AGSRS-684에 G2T-2810, G2T-2817 중복)
 
 ### 6. 사용자 정의 예정
-- Summary 작성 방식, 본문/스텝 형식, 언어, Gen2 Project·Device Required 결정 기준
+- 본문/스텝 형식·언어, Gen2 Project·Device Required 결정 기준
 
 ## 초안 형식
 TBD

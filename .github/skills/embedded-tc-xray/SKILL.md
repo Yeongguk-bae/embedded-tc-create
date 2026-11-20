@@ -92,8 +92,12 @@ TBD
 | 3 | 파일 내용을 확인한다: `cat <파일명>` | | 파일 내에 `aaa`가 있는지 확인한다 |
 | 4 | Data의 test.sh를 실행한다: `./test.sh` | `test.sh` | 출력 결과에 `PASS`가 있는지 확인한다 |
 
-### 7. 사용자 정의 예정
-- Precondition 작성 방식, Gen2 Project·Device Required 결정 기준
+### 7. Precondition
+- 자동 생성 시 **항상 비워둔다** (Precondition 이슈 생성·연결도 하지 않음).
+- 필요한 경우 사용자가 Jira에서 수동으로 작성한다.
+
+### 8. 사용자 정의 예정
+- Gen2 Project·Device Required 결정 기준
 
 ## 초안 형식
 TBD (스텝 표는 `| # | Action | Data | Expected Result |`)

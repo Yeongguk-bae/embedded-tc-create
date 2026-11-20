@@ -70,7 +70,11 @@ TBD
 - 생성 전 대상 SRS에 `is tested by`로 연결된 G2T TC가 있는지 확인한다. (예: AGSRS-684에 G2T-2810, G2T-2817 중복)
 
 ### 6. 스텝 (Action / Expected Result)
-- 열은 **Action / Expected Result** 2개만 쓴다 (Xray Data 칸은 비움).
+- 열은 **Action / Data / Expected Result**. Data는 대부분 비운다.
+- **Data**: 명령어나 조작만으로는 수행할 수 없고 **외부의 무언가가 필요할 때만** 쓴다.
+  - 예: 스크립트(`test.sh`), 설정 파일, 입력 데이터 파일 등을 해당 스텝의 Data에 첨부한다.
+  - Action에는 첨부한 파일을 어떻게 쓰는지 적는다 (예: `Data의 test.sh를 실행한다: ./test.sh`).
+  - 첨부 파일이 아직 없으면 `[첨부 필요] <파일명>`으로 표시한다.
 - 문체: Action `~한다`(xxx을 시도한다), Expected Result `~을 확인한다`.
 - **Action은 빠짐없이** 모두 적는다. Expected Result는 모든 Action에 대응할 필요 없다.
   - 결과 확인이 필요 없는 준비 동작(접속, 이동 등)도 별도 스텝으로 넣고 Result는 비운다.
@@ -81,17 +85,18 @@ TBD
 
 예시:
 
-| # | Action | Expected Result |
-|---|---|---|
-| 1 | 장비에 SSH로 터미널을 접속한다 | |
-| 2 | 디렉토리를 이동한다: `cd /edge/db` | |
-| 3 | 파일 내용을 확인한다: `cat <파일명>` | 파일 내에 `aaa`가 있는지 확인한다 |
+| # | Action | Data | Expected Result |
+|---|---|---|---|
+| 1 | 장비에 SSH로 터미널을 접속한다 | | |
+| 2 | 디렉토리를 이동한다: `cd /edge/db` | | |
+| 3 | 파일 내용을 확인한다: `cat <파일명>` | | 파일 내에 `aaa`가 있는지 확인한다 |
+| 4 | Data의 test.sh를 실행한다: `./test.sh` | `test.sh` | 출력 결과에 `PASS`가 있는지 확인한다 |
 
 ### 7. 사용자 정의 예정
 - Precondition 작성 방식, Gen2 Project·Device Required 결정 기준
 
 ## 초안 형식
-TBD (스텝 표는 `| # | Action | Expected Result |`)
+TBD (스텝 표는 `| # | Action | Data | Expected Result |`)
 
 ## Xray 업로드
 - 인증 `POST https://xray.cloud.getxray.app/api/v2/authenticate`, GraphQL `/api/v2/graphql`.

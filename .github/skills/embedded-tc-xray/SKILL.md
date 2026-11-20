@@ -63,6 +63,7 @@ TBD
     - `Web HMI` ← `WebHMI`, `Real-Time Monitor` ← `Real-time monitor`
   - 옵션 ID는 `config.json`의 `level1`. 매칭되는 옵션이 없으면 업로드하지 말고 사용자에게 확인.
   - SRS 연결 예외 TC(4번)는 제목 대분류로 매칭한다.
+  - `Intergration`은 대응 Feature가 없으므로 **자동 생성에서 사용하지 않는다** (필요 시 사용자가 수동 작성).
 - System = Embedded, 이슈 타입 = Xray Test (레이블 `N/A` 금지)
 
 ### 4. SRS 연결

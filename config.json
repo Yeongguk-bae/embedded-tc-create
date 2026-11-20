@@ -36,7 +36,7 @@
     "Diagnosis": "17654",
     "Intergration": "17597"
   },
-  "_level1_note": "Jira G2T 드롭다운 실제 옵션 (2026-11-20 조회). Intergration은 대응 Feature 없음",
+  "_level1_note": "Jira G2T 드롭다운 실제 옵션 (2026-11-20 조회). Intergration은 대응 Feature 없음 → 자동 생성에서 사용 안 함",
   "gen2_project_field": "customfield_14102",
   "gen2_project": {
     "SOL": "13380",

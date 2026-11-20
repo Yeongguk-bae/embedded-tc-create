@@ -57,14 +57,18 @@ TBD
 → 최종: `[AC Gen2][<Feature>][<Epic>] Telemetry 정상 경로 확인`
 
 ### 3. Jira 필드
-- **Embedded Level1 Category**(customfield_14100) = 제목 대분류. 옵션에 없으면 업로드하지 말고 사용자에게 확인.
+- **Embedded Level1 Category**(customfield_14100, 드롭다운) **반드시 설정**. 값 = 연결 SRS의 상위 **Feature 이름**(접두 태그 제거).
+  - `feature_alias` 적용 **전** 원래 Feature 이름으로 매칭한다 (제목은 `CMC`, Category는 `Cloud and Mobile Communication`).
   - Category 옵션 이름이 Feature와 다르면 `config.json`의 `category_alias`(Category 값 → Feature 이름)로 대응
+    - `Web HMI` ← `WebHMI`, `Real-Time Monitor` ← `Real-time monitor`
+  - 옵션 ID는 `config.json`의 `level1`. 매칭되는 옵션이 없으면 업로드하지 말고 사용자에게 확인.
+  - SRS 연결 예외 TC(4번)는 제목 대분류로 매칭한다.
 - System = Embedded, 이슈 타입 = Xray Test (레이블 `N/A` 금지)
 
 ### 4. SRS 연결
 - 링크 타입 **`Test`** (TC `tests` SRS) 1개만 생성. AGSRS 외 이슈에 `Test` 링크를 걸지 않는다.
 - 연결 대상 SRS는 상위 Epic·Feature가 모두 있어야 한다. 없으면 생성하지 않고 사용자에게 보고(검토 분류 E).
-- 예외(SRS 연결 안 함): 대분류 `Performance And Stability`, 중분류 `Sanity Check`
+- 예외(SRS 연결 안 함): 대분류 `Performance and Stability`, 중분류 `Sanity Check`
 
 ### 5. 중복 방지
 - 생성 전 대상 SRS에 `is tested by`로 연결된 G2T TC가 있는지 확인한다. (예: AGSRS-684에 G2T-2810, G2T-2817 중복)

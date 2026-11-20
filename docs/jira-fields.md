@@ -11,7 +11,7 @@
 | TC Owner | customfield_14101 | ✅ | QCells = 13378 (고정) |
 | Gen2 Project | customfield_14102 | ✅ | SOL 13380 / TPO 13381 / ADV 13382 / ALL 13383 |
 | Device Required | customfield_14193 | ✅ | YES 13577 / NO 13578 |
-| Embedded Level1 Category | customfield_14100 | | 옵션은 `config.json` 참고 (Level2 없음) |
+| Embedded Level1 Category | customfield_14100 | | 드롭다운. 값 = SRS 상위 Feature 이름. 옵션은 `config.json` 참고 (Level2 없음) |
 | Labels | labels | | `Embedded` |
 
 - 기존 제목 형식: `[AC GEN2][<Level1>][<기능>] <제목>` (예: `[AC GEN2][Energy Control][TOU Support] TOU Schedule Execution`)

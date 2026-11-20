@@ -20,23 +20,23 @@
   "_fixed_fields_note": "System=Embedded, TC Owner=QCells (Tata 13379, Avigna 13504)",
   "level1_field": "customfield_14100",
   "level1": {
-    "Unified Edge Platform": "13367",
     "Interface": "13368",
     "Web HMI": "13369",
     "Log": "13370",
     "System": "13371",
-    "Cloud-Mobile Communication": "13372",
+    "Cloud and Mobile Communication": "13372",
     "External Interface": "13373",
     "Energy Control": "13374",
-    "Software Update": "13375",
+    "Software Update Lifecycle, Recovery & Audit Management": "17441",
     "Security": "13376",
-    "Performance & Stability": "13377",
-    "Software Update Lifecycle, Audit Management": "17441",
-    "Simulator": "17442",
+    "Performance and Stability": "13377",
+    "Unified Edge Platform": "13367",
     "Real-Time Monitor": "17443",
-    "DB": "17534",
+    "Simulator": "17442",
+    "Diagnosis": "17654",
     "Intergration": "17597"
   },
+  "_level1_note": "Jira G2T 드롭다운 실제 옵션 (2026-11-20 조회). Intergration은 대응 Feature 없음",
   "gen2_project_field": "customfield_14102",
   "gen2_project": {
     "SOL": "13380",
@@ -69,9 +69,12 @@
   "feature_alias": {
     "Cloud and Mobile Communication": "CMC"
   },
-  "category_alias": {},
+  "category_alias": {
+    "Web HMI": "WebHMI",
+    "Real-Time Monitor": "Real-time monitor"
+  },
   "srs_exempt_features": [
-    "Performance And Stability"
+    "Performance and Stability"
   ],
   "srs_exempt_epics": [
     "Sanity Check"

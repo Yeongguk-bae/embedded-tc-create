@@ -26,12 +26,12 @@ Xray Cloud API Key는 **Jira 관리자만 발급**할 수 있다. 관리자가 �
 - 본인 계정에 **G2T 프로젝트 이슈 생성 권한**이 있어야 한다 (G2T에서 Xray Test를 직접 만들 수 있으면 OK).
 
 ## 3. GitHub Secret 등록 (요청자가 수행)
-1. https://github.com/Yeongguk-bae/embedded-tc-create/settings/environments
-2. **copilot** 환경 선택 (없으면 **New environment** → 이름 `copilot`)
-3. **Environment secrets** → **Add environment secret**
+1. repo **Settings** → 왼쪽 **Secrets and variables** → **Agents**
+   (Actions 페이지가 아님. Agents 메뉴가 없으면 **Environments** → `copilot` → Environment secrets)
+2. **New secret**으로 두 개 등록
    - `XRAY_CLIENT_ID` = Client ID
    - `XRAY_CLIENT_SECRET` = Client Secret
-4. 채팅·코드·커밋에는 절대 붙여넣지 않는다.
+3. 채팅·코드·커밋에는 절대 붙여넣지 않는다.
 
 ## 4. 방화벽 허용 (요청자가 수행)
 - repo **Settings** → **Copilot** → **Cloud agent** → Custom allowlist에 `xray.cloud.getxray.app` 추가

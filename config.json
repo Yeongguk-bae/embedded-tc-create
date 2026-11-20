@@ -1,0 +1,37 @@
+{
+  "jira_site": "my.desk.qcells.com",
+  "tc_project": {"key": "G2T", "id": "13909", "issuetype_id": "12490", "issuetype": "Xray Test"},
+  "fixed_fields": {
+    "customfield_13867": {"id": "12965"},
+    "customfield_14101": {"id": "13378"},
+    "labels": ["Embedded"]
+  },
+  "_fixed_fields_note": "System=Embedded, TC Owner=QCells (Tata 13379, Avigna 13504)",
+  "level1_field": "customfield_14100",
+  "level1": {
+    "Unified Edge Platform": "13367",
+    "Interface": "13368",
+    "Web HMI": "13369",
+    "Log": "13370",
+    "System": "13371",
+    "Cloud-Mobile Communication": "13372",
+    "External Interface": "13373",
+    "Energy Control": "13374",
+    "Software Update": "13375",
+    "Security": "13376",
+    "Performance & Stability": "13377",
+    "Software Update Lifecycle, Audit Management": "17441",
+    "Simulator": "17442",
+    "Real-Time Monitor": "17443",
+    "DB": "17534",
+    "Intergration": "17597"
+  },
+  "gen2_project_field": "customfield_14102",
+  "gen2_project": {"SOL": "13380", "TPO": "13381", "ADV": "13382", "ALL": "13383"},
+  "device_required_field": "customfield_14193",
+  "device_required": {"YES": "13577", "NO": "13578"},
+  "srs_project": {"key": "AGSRS", "id": "13543"},
+  "srs_link_type": {"name": "Test", "outward": "tests", "inward": "is tested by"},
+  "srs_test_case_field": "customfield_13900",
+  "srs_test_case": {"Required": "12998", "Ready": "12999", "Not Required": "13031", "Not Available": "13644"}
+}

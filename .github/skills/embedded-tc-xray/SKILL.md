@@ -69,11 +69,29 @@ TBD
 ### 5. 중복 방지
 - 생성 전 대상 SRS에 `is tested by`로 연결된 G2T TC가 있는지 확인한다. (예: AGSRS-684에 G2T-2810, G2T-2817 중복)
 
-### 6. 사용자 정의 예정
-- 본문/스텝 형식·언어, Gen2 Project·Device Required 결정 기준
+### 6. 스텝 (Action / Expected Result)
+- 열은 **Action / Expected Result** 2개만 쓴다 (Xray Data 칸은 비움).
+- 문체: Action `~한다`(xxx을 시도한다), Expected Result `~을 확인한다`.
+- **Action은 빠짐없이** 모두 적는다. Expected Result는 모든 Action에 대응할 필요 없다.
+  - 결과 확인이 필요 없는 준비 동작(접속, 이동 등)도 별도 스텝으로 넣고 Result는 비운다.
+- **처음 보는 사람, 리눅스를 모르는 사람도 그대로 따라 할 수 있게** 쓴다.
+  - 명령어는 1스텝 1개로 나누고, 입력할 명령어를 Action에 그대로 적는다 (`` `명령어` ``).
+  - 접속 방법, 경로 이동, 터미널을 새로 여는 시점, 종료 방법(`Ctrl+C`)까지 적는다.
+  - 명령어 출처는 SRS의 **검증 방법 예시**를 우선하고, 없으면 `[확인 필요]`로 표시한다.
+
+예시:
+
+| # | Action | Expected Result |
+|---|---|---|
+| 1 | 장비에 SSH로 터미널을 접속한다 | |
+| 2 | 디렉토리를 이동한다: `cd /edge/db` | |
+| 3 | 파일 내용을 확인한다: `cat <파일명>` | 파일 내에 `aaa`가 있는지 확인한다 |
+
+### 7. 사용자 정의 예정
+- Precondition 작성 방식, Gen2 Project·Device Required 결정 기준
 
 ## 초안 형식
-TBD
+TBD (스텝 표는 `| # | Action | Expected Result |`)
 
 ## Xray 업로드
 - 인증 `POST https://xray.cloud.getxray.app/api/v2/authenticate`, GraphQL `/api/v2/graphql`.

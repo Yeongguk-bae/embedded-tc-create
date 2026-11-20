@@ -1,0 +1,17 @@
+# embedded-tc-create
+
+SRS를 기반으로 Embedded 테스트케이스(TC)를 생성하고 Jira Xray에 import하는 스킬/도구 모음.
+
+## 흐름
+SRS → TC 초안(drafts/) → 사용자 검토·승인 → Xray 업로드 → 결과 보고
+
+## 구조
+| 경로 | 내용 |
+|------|------|
+| `.github/skills/embedded-tc-xray/SKILL.md` | 스킬 정의 (계속 다듬는 중) |
+| `drafts/` | 기능별 TC 초안 |
+| `docs/` | 참고 문서 |
+
+## 사전 준비
+- Atlassian MCP 연결 (Jira: `my.desk.qcells.com`)
+- 환경변수 `XRAY_CLIENT_ID`, `XRAY_CLIENT_SECRET` (Xray Cloud API Key) — 출력/커밋 금지

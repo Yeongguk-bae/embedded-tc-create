@@ -14,4 +14,4 @@ SRS → TC 초안(drafts/) → 사용자 검토·승인 → Xray 업로드 → �
 
 ## 사전 준비
 - Atlassian MCP 연결 (Jira: `my.desk.qcells.com`)
-- 환경변수 `XRAY_CLIENT_ID`, `XRAY_CLIENT_SECRET` (Xray Cloud API Key) — 출력/커밋 금지
+- 환경변수 `XRAY_CLIENT_ID`, `XRAY_CLIENT_SECRET` (Xray Cloud API Key) — 출력/커밋 금지. 발급 방법: [docs/xray-api-key.md](docs/xray-api-key.md)

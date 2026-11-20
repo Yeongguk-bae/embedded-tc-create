@@ -18,6 +18,17 @@ description: SRS를 기반으로 Embedded TC를 작성하고 Jira Xray에 업로
 - 구형 SRS는 `내용` + `관련 PRD`만 있고 REQ ID가 없을 수 있다.
 - `Test Case` 필드(customfield_13900): Required / Ready / Not Required / Not Available
 
+## 대전제: SRS 보강 요청
+SRS가 이 문서의 규칙(이후 추가되는 규칙 포함)대로 TC를 작성하기에 **부족하거나 규칙에 어긋나면**, 추측해서 채우지 않고 **SRS 보강을 요청**한다.
+- 해당 SRS의 TC는 업로드하지 않는다 (초안은 `[확인 필요]` 표시로 남길 수 있음).
+- 보강 요청 항목: SRS 키, 어긋난 규칙(번호), 부족한 내용, 필요한 보강 내용.
+
+| 대상 | 보강 요청 예시 |
+|---|---|
+| 내용 | REQ·검증 방법·수용 기준이 없어 Action/Expected Result를 쓸 수 없음, 검증 명령어 없음 |
+| 계층 | 상위 Epic 또는 Feature 없음, 제목 접두 태그(`[SIDxxxx]`, `[SysRS]`, `[SRS]`) 형식 위반 |
+| 필드 | Feature 이름이 Category 옵션(`level1` + `category_alias`)에 매칭되지 않음 등 TC 필드를 규칙대로 지정할 수 없음 |
+
 ## 작업 순서
 TBD
 
@@ -61,14 +72,14 @@ TBD
   - `feature_alias` 적용 **전** 원래 Feature 이름으로 매칭한다 (제목은 `CMC`, Category는 `Cloud and Mobile Communication`).
   - Category 옵션 이름이 Feature와 다르면 `config.json`의 `category_alias`(Category 값 → Feature 이름)로 대응
     - `Web HMI` ← `WebHMI`, `Real-Time Monitor` ← `Real-time monitor`
-  - 옵션 ID는 `config.json`의 `level1`. 매칭되는 옵션이 없으면 업로드하지 말고 사용자에게 확인.
+  - 옵션 ID는 `config.json`의 `level1`. 매칭되는 옵션이 없으면 **SRS 보강 요청** (대전제).
   - SRS 연결 예외 TC(4번)는 제목 대분류로 매칭한다.
   - `Intergration`은 대응 Feature가 없으므로 **자동 생성에서 사용하지 않는다** (필요 시 사용자가 수동 작성).
 - System = Embedded, 이슈 타입 = Xray Test (레이블 `N/A` 금지)
 
 ### 4. SRS 연결
 - 링크 타입 **`Test`** (TC `tests` SRS) 1개만 생성. AGSRS 외 이슈에 `Test` 링크를 걸지 않는다.
-- 연결 대상 SRS는 상위 Epic·Feature가 모두 있어야 한다. 없으면 생성하지 않고 사용자에게 보고(검토 분류 E).
+- 연결 대상 SRS는 상위 Epic·Feature가 모두 있어야 한다. 없으면 생성하지 않고 **SRS 보강 요청** (대전제, 검토 분류 E).
 - 예외(SRS 연결 안 함): 대분류 `Performance and Stability`, 중분류 `Sanity Check`
 
 ### 5. 중복 방지
@@ -86,7 +97,7 @@ TBD
 - **처음 보는 사람, 리눅스를 모르는 사람도 그대로 따라 할 수 있게** 쓴다.
   - 명령어는 1스텝 1개로 나누고, 입력할 명령어를 Action에 그대로 적는다 (`` `명령어` ``).
   - 접속 방법, 경로 이동, 터미널을 새로 여는 시점, 종료 방법(`Ctrl+C`)까지 적는다.
-  - 명령어 출처는 SRS의 **검증 방법 예시**를 우선하고, 없으면 `[확인 필요]`로 표시한다.
+  - 명령어 출처는 SRS의 **검증 방법 예시**를 우선하고, 없으면 `[확인 필요]`로 표시하고 **SRS 보강 요청** (대전제).
 
 예시:
 

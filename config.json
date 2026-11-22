@@ -36,7 +36,7 @@
     "Diagnosis": "17654",
     "Intergration": "17597"
   },
-  "_level1_note": "키 = SRS Feature 이름(ID는 Jira 옵션). Jira 옵션 'Web HMI'→'WebHMI', 'Real-Time Monitor'→'Real-time monitor' 이름 변경 필요(사용자 수행). Intergration은 대응 Feature 없음 → 자동 생성에서 사용 안 함",
+  "_level1_note": "키 = SRS Feature 이름, 값 = Jira 옵션 ID. Jira 옵션 표기 차이(Web HMI, Real-Time Monitor)는 그대로 둠. Intergration은 대응 Feature 없음 → 자동 생성에서 사용 안 함",
   "gen2_project_field": "customfield_14102",
   "gen2_project": {
     "SOL": "13380",

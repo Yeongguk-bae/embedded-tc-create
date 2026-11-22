@@ -28,7 +28,7 @@ SRS가 이 문서의 규칙(이후 추가되는 규칙 포함)대로 TC를 작�
 |---|---|
 | 내용 | REQ·검증 방법·수용 기준이 없어 Action/Expected Result를 쓸 수 없음, 검증 명령어 없음 |
 | 계층 | 상위 Epic 또는 Feature 없음, 제목 접두 태그(`[SIDxxxx]`, `[SysRS]`, `[SRS]`) 형식 위반 |
-| 필드 | Feature 이름이 Category 옵션(`level1`)과 정확히 일치하지 않음 등 TC 필드를 규칙대로 지정할 수 없음 |
+| 필드 | Feature 이름이 Feature가 `config.json`의 `level1`에 없음 등 TC 필드를 규칙대로 지정할 수 없음 |
 
 ## 작업 순서
 TBD
@@ -71,8 +71,9 @@ TBD
 ### 3. Jira 필드
 - **Embedded Level1 Category**(customfield_14100, 드롭다운) **반드시 설정**. 값 = 연결 SRS의 상위 **Feature 이름**(접두 태그 제거).
   - `feature_alias` 적용 **전** 원래 Feature 이름으로 매칭한다 (제목은 `CMC`, Category는 `Cloud and Mobile Communication`).
-  - **기준은 SRS**. Category 옵션 이름은 Feature 이름과 **정확히 같아야** 한다 (`WebHMI`, `Real-time monitor`). 다르면 Jira 옵션을 SRS에 맞춰 고친다.
-  - 옵션 ID는 `config.json`의 `level1` (키 = Feature 이름). 매칭되는 옵션이 없으면 **보강 요청** (대전제: Jira 옵션 추가·수정 또는 SRS 수정).
+  - **기준은 SRS**. `config.json`의 `level1`(키 = Feature 이름 → Jira 옵션 ID)로 찾아 **ID로 설정**한다.
+    - Jira 옵션 표기가 달라도(`Web HMI`, `Real-Time Monitor`) 그대로 둔다. 정리는 나중에 g2t-tc-review 데일리 검토 결과로 일괄 수정.
+  - `level1`에 Feature가 없으면 **보강 요청** (대전제: Jira 옵션 추가 또는 SRS 수정).
   - SRS 연결 예외 TC(4번)는 제목 대분류로 매칭한다.
   - `Intergration`은 대응 Feature가 없으므로 **자동 생성에서 사용하지 않는다** (필요 시 사용자가 수동 작성).
 - System = Embedded, 이슈 타입 = Xray Test (레이블 `N/A` 금지)

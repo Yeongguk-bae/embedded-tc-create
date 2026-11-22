@@ -1,0 +1,357 @@
+#!/usr/bin/env python3
+"""drafts/<SRS키>.md 초안을 G2T Xray Test로 업로드한다.
+
+  python3 upload.py                      # dry: 검사 + 생성될 내용 출력 (쓰기 없음)
+  python3 upload.py --create --limit 1   # 1건만 생성
+  python3 upload.py --create             # 남은 건 모두 생성
+  python3 upload.py drafts/AGSRS-685.md  # 특정 초안만
+
+대상: 상태가 '승인'이고 G2T 칸이 빈 TC. 생성 후 초안에 G2T 키를 기록한다.
+환경변수 XRAY_CLIENT_ID, XRAY_CLIENT_SECRET 필요 (dry도 중복 확인을 위해 인증한다).
+"""
+import argparse
+import base64
+import json
+import mimetypes
+import os
+import re
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+XRAY = "https://xray.cloud.getxray.app/api/v2"
+MARKERS = ("[확인 필요]", "[첨부 필요]")
+STEP_HEADER = ["#", "Action", "Data", "Expected Result"]
+
+
+# ---------- 초안 파싱 ----------
+def split_row(line):
+    cells = re.split(r"(?<!\\)\|", line.strip())[1:-1]
+    return [c.strip().replace("\\|", "|") for c in cells]
+
+
+def read_tables(lines):
+    """연속된 표 줄을 묶어 [(시작 줄 번호, 헤더, 행 목록)]으로 반환."""
+    tables, i = [], 0
+    while i < len(lines):
+        if lines[i].lstrip().startswith("|") and i + 1 < len(lines) and re.match(r"^\s*\|[\s:|-]+\|\s*$", lines[i + 1]):
+            header, rows, j = split_row(lines[i]), [], i + 2
+            while j < len(lines) and lines[j].lstrip().startswith("|"):
+                rows.append((j, split_row(lines[j])))
+                j += 1
+            tables.append((i, header, rows))
+            i = j
+        else:
+            i += 1
+    return tables
+
+
+def norm(title):
+    return re.sub(r"\s+", " ", title or "").strip().lower()
+
+
+def strip_tags(title):
+    return re.sub(r"^(\[[^\]]*\]\s*)+", "", title).strip()
+
+
+def parse_ref(value):
+    m = re.match(r"^\s*([A-Z][A-Z0-9]+-\d+)\s+(.*)$", value or "")
+    return (m.group(1), m.group(2).strip()) if m else (None, (value or "").strip())
+
+
+def parse_draft(path):
+    lines = path.read_text(encoding="utf-8").splitlines()
+    sections, cur = {"_head": []}, "_head"
+    for n, line in enumerate(lines):
+        m = re.match(r"^##\s+(.*)$", line)
+        if m:
+            cur = m.group(1).strip()
+            sections[cur] = []
+        sections[cur].append(n)
+
+    def section_tables(name):
+        idx = sections[name]
+        sub = [lines[k] for k in idx]
+        return [(idx[s], h, [(idx[r], c) for r, c in rows]) for s, h, rows in read_tables(sub)]
+
+    meta, meta_lines = {}, {}
+    for _, header, rows in section_tables("_head"):
+        if header[:2] == ["항목", "값"]:
+            for ln, c in rows:
+                meta[c[0]] = c[1] if len(c) > 1 else ""
+                meta_lines[c[0]] = ln
+    tcs = []
+    for name in sections:
+        if not re.match(r"^TC\s*\d+", name):
+            continue
+        tc = {"name": name, "fields": {}, "field_lines": {}, "steps": [], "text": "\n".join(lines[k] for k in sections[name])}
+        for _, header, rows in section_tables(name):
+            if header[:2] == ["항목", "값"]:
+                for ln, c in rows:
+                    tc["fields"][c[0]] = c[1] if len(c) > 1 else ""
+                    tc["field_lines"][c[0]] = ln
+            elif header == STEP_HEADER:
+                for _, c in rows:
+                    c = (c + ["", "", "", ""])[:4]
+                    tc["steps"].append({"no": c[0], "action": c[1], "data": c[2], "result": c[3]})
+        tcs.append(tc)
+    return {"path": path, "lines": lines, "meta": meta, "meta_lines": meta_lines, "tcs": tcs}
+
+
+# ---------- 규칙 검사 ----------
+def wiki(text):
+    """초안 셀 → Jira wiki: `명령어` → {{명령어}}, <br> → 줄바꿈."""
+    text = re.sub(r"\s*<br\s*/?>\s*", "\n", text or "")
+    return re.sub(r"`([^`]+)`", lambda m: "{{" + m.group(1).replace("{", "\\{").replace("}", "\\}") + "}}", text)
+
+
+def attachments_of(draft, srs_key, step, errors):
+    files = re.findall(r"`([^`]+)`", step["data"])
+    out = []
+    for f in files:
+        p = ROOT / "drafts" / "attachments" / (srs_key or draft["path"].stem) / f
+        if not p.is_file():
+            errors.append(f"스텝 {step['no']}: 첨부 파일 없음 {p.relative_to(ROOT)}")
+            continue
+        out.append({"filename": f, "mimeType": mimetypes.guess_type(f)[0] or "text/plain",
+                    "data": base64.b64encode(p.read_bytes()).decode()})
+    return out
+
+
+def build(draft, tc, cfg):
+    """TC 1건의 업로드 payload를 만들고 규칙 위반을 errors로 반환."""
+    errors, meta, f = [], draft["meta"], tc["fields"]
+    srs_key, srs_title = parse_ref(meta.get("SRS"))
+    _, epic_title = parse_ref(meta.get("Epic"))
+    _, feat_title = parse_ref(meta.get("Feature"))
+    feature, epic = strip_tags(feat_title), strip_tags(epic_title)
+    exempt = feature in cfg["srs_exempt_features"] or epic in cfg["srs_exempt_epics"]
+
+    for m in MARKERS:
+        if m in tc["text"]:
+            errors.append(f"{m} 표시가 남아 있음")
+    if not exempt:
+        if not (srs_key and srs_key.startswith(cfg["srs_project"]["key"] + "-")):
+            errors.append(f"SRS 키 형식 오류: {meta.get('SRS')!r} (4. SRS 연결)")
+        if not epic or not feature:
+            errors.append("상위 Epic/Feature 없음 → SRS 보강 요청 (4. SRS 연결)")
+
+    title = f.get("제목", "")
+    m = re.match(r"^(\[[^\]]+\])\[([^\]]+)\]\[([^\]]+)\]\s+(\S.*)$", title)
+    if not m:
+        errors.append(f"제목 형식 오류: {title!r} (2. 제목)")
+    else:
+        if m.group(1) != cfg["title_prefix"]:
+            errors.append(f"제목 접두 {m.group(1)!r} ≠ {cfg['title_prefix']!r}")
+        if feature and m.group(2) != cfg["feature_alias"].get(feature, feature):
+            errors.append(f"제목 대분류 {m.group(2)!r} ≠ Feature {cfg['feature_alias'].get(feature, feature)!r}")
+        if epic and m.group(3) != epic:
+            errors.append(f"제목 중분류 {m.group(3)!r} ≠ Epic {epic!r}")
+
+    cat = f.get("Level1 Category", "")
+    expected_cat = feature or (strip_tags(m.group(2)) if m else "")
+    if exempt and m:
+        expected_cat = next((k for k, v in cfg["feature_alias"].items() if v == m.group(2)), m.group(2))
+    if cat != expected_cat:
+        errors.append(f"Level1 Category {cat!r} ≠ Feature {expected_cat!r} (3. Jira 필드)")
+    if cat == "Intergration":
+        errors.append("Intergration은 자동 생성에서 사용하지 않음 (3. Jira 필드)")
+    elif cat not in cfg["level1"]:
+        errors.append(f"Level1 Category {cat!r}가 config.json level1에 없음 → 보강 요청")
+
+    gp = f.get("Gen2 Project") or cfg["defaults"]["gen2_project"]
+    dr = f.get("Device Required") or cfg["defaults"]["device_required"]
+    if gp not in cfg["gen2_project"]:
+        errors.append(f"Gen2 Project {gp!r} 값 오류 ({'/'.join(cfg['gen2_project'])})")
+    if dr not in cfg["device_required"]:
+        errors.append(f"Device Required {dr!r} 값 오류 (YES/NO)")
+
+    if not tc["steps"]:
+        errors.append("스텝 표 없음 (6. 스텝)")
+    steps = []
+    for s in tc["steps"]:
+        if not s["action"]:
+            errors.append(f"스텝 {s['no']}: Action 비어 있음 (6. 스텝)")
+        step = {"action": wiki(s["action"]), "data": wiki(s["data"]), "result": wiki(s["result"])}
+        att = attachments_of(draft, srs_key, s, errors)
+        if att:
+            step["attachments"] = att
+        steps.append(step)
+
+    fields = dict(cfg["fixed_fields"])
+    fields.update({
+        "summary": title,
+        "project": {"key": cfg["tc_project"]["key"]},
+        cfg["level1_field"]: {"id": cfg["level1"].get(cat, "")},
+        cfg["gen2_project_field"]: {"id": cfg["gen2_project"].get(gp, "")},
+        cfg["device_required_field"]: {"id": cfg["device_required"].get(dr, "")},
+    })
+    jira = {"fields": fields}
+    if not exempt and srs_key:
+        jira["update"] = {"issuelinks": [{"add": {"type": {"name": cfg["srs_link_type"]["name"]},
+                                                   "outwardIssue": {"key": srs_key}}}]}
+    return {"srs": None if exempt else srs_key, "title": title, "jira": jira, "steps": steps,
+            "summary": {"Level1": cat, "Gen2 Project": gp, "Device Required": dr}}, errors
+
+
+# ---------- Xray ----------
+class Xray:
+    def __init__(self):
+        cid, sec = os.environ.get("XRAY_CLIENT_ID"), os.environ.get("XRAY_CLIENT_SECRET")
+        if not cid or not sec:
+            sys.exit("XRAY_CLIENT_ID / XRAY_CLIENT_SECRET 환경변수가 없습니다.")
+        self.token = self._post("/authenticate", {"client_id": cid, "client_secret": sec})
+
+    def _post(self, path, body, token=None):
+        headers = {"Content-Type": "application/json"}
+        if token:
+            headers["Authorization"] = "Bearer " + token
+        req = urllib.request.Request(XRAY + path, json.dumps(body).encode(), headers)
+        try:
+            return json.loads(urllib.request.urlopen(req, timeout=60).read())
+        except urllib.error.HTTPError as e:
+            sys.exit(f"Xray {path} HTTP {e.code}: {e.read().decode()[:500]}")
+
+    def gql(self, query, variables=None):
+        r = self._post("/graphql", {"query": query, "variables": variables or {}}, self.token)
+        if r.get("errors"):
+            raise RuntimeError(json.dumps(r["errors"], ensure_ascii=False)[:800])
+        return r["data"]
+
+    def tests(self, jql, fields=("key", "summary")):
+        out, start = [], 0
+        q = "query($j:String!,$s:Int!,$f:[String]){getTests(jql:$j,limit:100,start:$s){total results{jira(fields:$f)}}}"
+        while True:
+            d = self.gql(q, {"j": jql, "s": start, "f": list(fields)})["getTests"]
+            out += [r["jira"] for r in d["results"]]
+            start += 100
+            if start >= d["total"]:
+                return out
+
+    def folder_exists(self, project_id, path):
+        parent = path.rsplit("/", 1)[0] or "/"
+        d = self.gql("query($p:String!,$path:String!){getFolder(projectId:$p,path:$path){folders}}",
+                     {"p": project_id, "path": parent})
+        return path in [f["path"] for f in (d["getFolder"] or {}).get("folders") or []]
+
+    def create_folder(self, project_id, path):
+        self.gql("mutation($p:String!,$path:String!){createFolder(projectId:$p,path:$path){folder{path} warnings}}",
+                 {"p": project_id, "path": path})
+
+    def create_test(self, payload, folder):
+        q = ("mutation($s:[CreateStepInput],$f:String,$j:JSON!){createTest(testType:{name:\"Manual\"},"
+             "steps:$s,folderPath:$f,jira:$j){test{issueId jira(fields:[\"key\"])} warnings}}")
+        d = self.gql(q, {"s": payload["steps"], "f": folder, "j": payload["jira"]})["createTest"]
+        return d["test"]["jira"]["key"], d.get("warnings") or []
+
+
+# ---------- 초안 갱신 ----------
+def set_cell(draft, line_no, value):
+    cells = split_row(draft["lines"][line_no])
+    cells[1] = value
+    draft["lines"][line_no] = "| " + " | ".join(c.replace("|", "\\|") for c in cells) + " |"
+    draft["path"].write_text("\n".join(draft["lines"]) + "\n", encoding="utf-8")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("drafts", nargs="*", help="초안 파일 (기본: drafts/*.md, _로 시작하는 파일 제외)")
+    ap.add_argument("--create", action="store_true", help="실제 생성 (없으면 dry)")
+    ap.add_argument("--limit", type=int, default=0, help="생성 최대 건수 (0 = 제한 없음)")
+    args = ap.parse_args()
+
+    cfg = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+    paths = [Path(p) for p in args.drafts] or sorted(p for p in (ROOT / "drafts").glob("*.md") if not p.name.startswith("_"))
+    pid, folder = cfg["tc_project"]["id"], cfg["xray_folder"]
+
+    queue, blocked = [], 0
+    for p in paths:
+        d = parse_draft(p)
+        status = d["meta"].get("상태", "")
+        for tc in d["tcs"]:
+            if tc["fields"].get("G2T"):
+                continue
+            label = f"{p.name} / {tc['name']}"
+            if status != "승인":
+                print(f"- 건너뜀 {label}: 상태 '{status}' (승인 후 업로드)")
+                continue
+            payload, errors = build(d, tc, cfg)
+            if errors:
+                blocked += 1
+                print(f"✗ 차단 {label}: {payload['title']}")
+                for e in errors:
+                    print(f"    - {e}")
+                continue
+            queue.append((d, tc, payload, label))
+
+    if not queue:
+        print(f"\n업로드 대상 없음 (차단 {blocked}건).")
+        return 1 if blocked else 0
+
+    x = Xray()
+    existing = {norm(t["summary"]): t["key"] for t in x.tests(f"project = {cfg['tc_project']['key']} AND cf[13867] = {cfg['fixed_fields']['customfield_13867']['id']}")}
+    ready = []
+    for d, tc, payload, label in queue:
+        own = {t.get("fields", {}).get("G2T") for t in d["tcs"]}
+        dup = []
+        if norm(payload["title"]) in existing:
+            dup.append(f"같은 제목 TC 있음: {existing[norm(payload['title'])]}")
+        if payload["srs"]:
+            linked = [t["key"] for t in x.tests(f'project = {cfg["tc_project"]["key"]} AND issue in linkedIssues("{payload["srs"]}", "{cfg["srs_link_type"]["inward"]}")')]
+            linked = [k for k in linked if k not in own]
+            if linked:
+                dup.append(f"{payload['srs']}에 이미 연결된 TC: {', '.join(linked)} (5. 중복 방지)")
+        if dup:
+            blocked += 1
+            print(f"✗ 중복 {label}: {payload['title']}")
+            for e in dup:
+                print(f"    - {e}")
+            continue
+        ready.append((d, tc, payload, label))
+
+    if args.limit:
+        ready = ready[: args.limit]
+    has_folder = x.folder_exists(pid, folder)
+    print(f"\n폴더 {folder}: {'있음' if has_folder else '없음 → 생성 예정'}")
+    print(f"{'생성' if args.create else 'DRY'} 대상 {len(ready)}건 (차단 {blocked}건)\n")
+    for d, tc, payload, label in ready:
+        print(f"• {label}: {payload['title']}")
+        print(f"    SRS {payload['srs'] or '연결 예외'} | " + " | ".join(f"{k} {v}" for k, v in payload["summary"].items())
+              + f" | 스텝 {len(payload['steps'])}")
+        if not args.create:
+            for i, s in enumerate(payload["steps"], 1):
+                att = f" [첨부 {', '.join(a['filename'] for a in s.get('attachments', []))}]" if s.get("attachments") else ""
+                print(f"      {i}. {s['action']!r} / {s['data']!r}{att} / {s['result']!r}")
+
+    if not args.create:
+        print("\nDRY 완료. 생성하려면 --create --limit 1")
+        return 0
+
+    if not has_folder:
+        x.create_folder(pid, folder)
+        print(f"폴더 생성: {folder}")
+    failed = 0
+    for d, tc, payload, label in ready:
+        try:
+            key, warnings = x.create_test(payload, folder)
+        except RuntimeError as e:
+            failed += 1
+            print(f"✗ 생성 실패 {label}: {e}")
+            continue
+        if "G2T" in tc["field_lines"]:
+            set_cell(d, tc["field_lines"]["G2T"], key)
+        tc["fields"]["G2T"] = key
+        note = ""
+        if payload["srs"]:
+            ok = x.tests(f'key = {key} AND issue in linkedIssues("{payload["srs"]}", "{cfg["srs_link_type"]["inward"]}")')
+            note = " | 링크 OK" if ok else f" | ⚠ {payload['srs']} Test 링크 없음 → MCP로 연결 필요"
+        print(f"✓ {key} {payload['title']}{note}" + (f" | warnings {warnings}" if warnings else ""))
+        if all(t["fields"].get("G2T") for t in d["tcs"]) and "상태" in d["meta_lines"]:
+            set_cell(d, d["meta_lines"]["상태"], "업로드 완료")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

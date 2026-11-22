@@ -31,7 +31,15 @@ SRS가 이 문서의 규칙(이후 추가되는 규칙 포함)대로 TC를 작�
 | 필드 | Feature 이름이 Feature가 `config.json`의 `level1`에 없음 등 TC 필드를 규칙대로 지정할 수 없음 |
 
 ## 작업 순서
-TBD
+1. **대상 SRS 확인**: 사용자가 지정한 SRS 키(또는 JQL, 예: `Test Case = Required`)로 대상을 정한다.
+2. **SRS 조회** (Atlassian MCP): 본문(REQ·검증 방법·검증 방법 예시), 상위 Epic·Feature, `Test Case` 필드, `is tested by` 링크.
+3. **규칙 검사**: 계층·내용·필드가 규칙에 맞는지 본다. 부족하면 **SRS 보강 요청** 목록에 올린다 (대전제).
+4. **중복 확인** (5번): 이미 연결된 TC가 있으면 초안의 `기존 연결 TC`에 적고 사용자에게 알린다.
+5. **초안 작성**: `drafts/<SRS키>.md` (아래 **초안 형식**), 상태 `검토 대기`. commit·push 후 사용자에게 요약 보고.
+6. **사용자 검토**: 사용자가 승인하면 상태를 `승인`으로 바꾼다. 보강 요청 SRS는 `보강 요청` 상태로 두고 업로드하지 않는다.
+7. **업로드**: `python3 upload.py` (dry) → `--create --limit 1` → 사용자 확인 → `--create`.
+8. **링크 확인**: upload.py가 `⚠ Test 링크 없음`을 출력하면 Atlassian MCP로 `Test` 링크(TC `tests` SRS)를 추가한다.
+9. **결과 보고**: 생성된 G2T 키·차단 건·보강 요청 목록을 보고하고, G2T 키가 기록된 초안을 commit·push.
 
 ## 작성 규칙
 > 기본 룰 출처: [Yeongguk-bae/g2t-tc-review](https://github.com/Yeongguk-bae/g2t-tc-review) SKILL.md.
@@ -113,14 +121,37 @@ TBD
 - 자동 생성 시 **항상 비워둔다** (Precondition 이슈 생성·연결도 하지 않음).
 - 필요한 경우 사용자가 Jira에서 수동으로 작성한다.
 
-### 8. 사용자 정의 예정
-- Gen2 Project·Device Required 결정 기준
+### 8. Gen2 Project·Device Required
+- 결정 규칙은 **나중에 추가 예정**. 그 전까지 `config.json`의 `defaults` 임시 기본값을 쓴다: **Gen2 Project = `ALL`**, **Device Required = `YES`** (기존 Embedded TC 다수값).
+- 초안에서 다른 값으로 바꾸면 그 값을 쓴다 (Gen2 Project `SOL`/`TPO`/`ADV`/`ALL`, Device Required `YES`/`NO`).
 
 ## 초안 형식
-TBD (스텝 표는 `| # | Action | Data | Expected Result |`)
+- 파일: `drafts/<SRS키>.md` (SRS 1개 = 파일 1개, TC 여러 개는 `## TC n` 섹션으로). 템플릿: [`drafts/_TEMPLATE.md`](../../../drafts/_TEMPLATE.md)
+  - `_`로 시작하는 파일은 업로드 대상에서 제외된다.
+- 머리 표(`| 항목 | 값 |`): `SRS` / `Epic` / `Feature`는 `<키> <Jira 제목 그대로>`, `Test Case 필드`, `기존 연결 TC`, `상태`.
+  - 상태: `검토 대기` → `승인`(사용자) → `업로드 완료`(upload.py) / `보강 요청`
+  - SRS 연결 예외 TC(4번)는 `SRS` 칸을 비워도 된다.
+- `## TC n` 섹션: 필드 표(`제목`, `검증 REQ`, `Level1 Category`, `Gen2 Project`, `Device Required`, `G2T`) + 스텝 표 `| # | Action | Data | Expected Result |`.
+  - `G2T`는 비워 둔다. 업로드 후 upload.py가 키를 기록하고, 키가 있는 TC는 다시 올리지 않는다.
+  - 셀 안 `|`는 `\|`, 줄바꿈은 `<br>`. `` `명령어` ``는 업로드 시 Jira wiki `{{명령어}}`로 바뀐다.
+  - Data 첨부 파일은 `drafts/attachments/<SRS키>/<파일명>`에 두고 Data 칸에 `` `파일명` ``으로 적는다.
+- `## SRS 보강 요청` 섹션: `| 규칙 | 부족한 내용 | 필요한 보강 |` (없으면 비움).
 
 ## Xray 업로드
 - 인증 `POST https://xray.cloud.getxray.app/api/v2/authenticate`, GraphQL `/api/v2/graphql`.
 - 저장 위치: 프로젝트 **AC GEN2 SQA TC (G2T)** Test Repository 최상위 폴더 **`/Gen2 - Embedded(AI Generated)`** (`config.json`의 `xray_folder`).
   - 자동 생성 TC는 모두 이 폴더에만 넣는다. 기존 수동 TC 폴더 `/Gen2-Embedded`에는 넣지 않는다.
 - `createFolder`(폴더 없을 때만) → `createTest`(Manual, `folderPath` 지정) 순서. 실행은 dry → create 1 → 확인 후 나머지.
+
+### upload.py
+```
+python3 upload.py                      # dry: 규칙 검사 + 중복 확인 + 생성될 내용 출력 (쓰기 없음)
+python3 upload.py --create --limit 1   # 1건만 생성 → Jira에서 확인
+python3 upload.py --create             # 남은 건 모두 생성
+python3 upload.py drafts/AGSRS-685.md  # 특정 초안만
+```
+- 대상: 상태 `승인` + `G2T` 칸이 빈 TC.
+- 차단(업로드 안 함): `[확인 필요]`/`[첨부 필요]` 남음, 제목·Level1 Category가 Feature/Epic과 불일치, `Intergration`, 첨부 파일 없음, Action 빈 스텝, 같은 제목 TC 존재(대소문자 무시), SRS에 이미 연결된 다른 TC 존재.
+- 필드: `fixed_fields`(System·TC Owner·Labels) + Level1 Category·Gen2 Project·Device Required를 옵션 ID로 설정.
+- SRS 링크: `jira.update.issuelinks`로 `Test` 링크를 함께 보내고, 생성 후 JQL `linkedIssues`로 확인한다. Xray GraphQL에는 링크 mutation이 없으므로, 링크가 없으면 MCP로 추가한다.
+- 생성 후 초안에 G2T 키, 모든 TC 완료 시 상태 `업로드 완료`를 기록한다.

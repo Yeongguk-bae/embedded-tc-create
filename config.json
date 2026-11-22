@@ -51,6 +51,11 @@
     "YES": "13577",
     "NO": "13578"
   },
+  "defaults": {
+    "gen2_project": "ALL",
+    "device_required": "YES"
+  },
+  "_defaults_note": "결정 규칙 추가 전 임시 기본값 (기존 Embedded TC 470건 다수값: ALL 401, Device Required 전부 YES)",
   "srs_project": {
     "key": "AGSRS",
     "id": "13543"

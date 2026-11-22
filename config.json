@@ -15,11 +15,14 @@
     "customfield_14101": {
       "id": "13378"
     },
+    "customfield_14193": {
+      "id": "13577"
+    },
     "labels": [
       "Embedded"
     ]
   },
-  "_fixed_fields_note": "System=Embedded, TC Owner=QCells (Tata 13379, Avigna 13504)",
+  "_fixed_fields_note": "System=Embedded, TC Owner=QCells (Tata 13379, Avigna 13504), Device Required=YES (G2T는 Fleet·Mobile 공용 프로젝트라 이 필드는 그쪽용. Embedded는 항상 YES)",
   "level1_field": "customfield_14100",
   "level1": {
     "Interface": "13368",
@@ -52,10 +55,9 @@
     "NO": "13578"
   },
   "defaults": {
-    "gen2_project": "ALL",
-    "device_required": "YES"
+    "gen2_project": "ALL"
   },
-  "_defaults_note": "결정 규칙 추가 전 임시 기본값 (기존 Embedded TC 470건 다수값: ALL 401, Device Required 전부 YES)",
+  "_defaults_note": "Gen2 Project 결정 규칙 추가 전 임시 기본값 (기존 Embedded TC 470건 중 ALL 401)",
   "srs_project": {
     "key": "AGSRS",
     "id": "13543"

@@ -84,7 +84,7 @@ SRS가 이 문서의 규칙(이후 추가되는 규칙 포함)대로 TC를 작�
   - `level1`에 Feature가 없으면 **보강 요청** (대전제: Jira 옵션 추가 또는 SRS 수정).
   - SRS 연결 예외 TC(4번)는 제목 대분류로 매칭한다.
   - `Intergration`은 대응 Feature가 없으므로 **자동 생성에서 사용하지 않는다** (필요 시 사용자가 수동 작성).
-- System = Embedded, 이슈 타입 = Xray Test (레이블 `N/A` 금지)
+- System = Embedded, Device Required = YES, 이슈 타입 = Xray Test (레이블 `N/A` 금지)
 
 ### 4. SRS 연결
 - 링크 타입 **`Test`** (TC `tests` SRS) 1개만 생성. AGSRS 외 이슈에 `Test` 링크를 걸지 않는다.
@@ -122,8 +122,8 @@ SRS가 이 문서의 규칙(이후 추가되는 규칙 포함)대로 TC를 작�
 - 필요한 경우 사용자가 Jira에서 수동으로 작성한다.
 
 ### 8. Gen2 Project·Device Required
-- 결정 규칙은 **나중에 추가 예정**. 그 전까지 `config.json`의 `defaults` 임시 기본값을 쓴다: **Gen2 Project = `ALL`**, **Device Required = `YES`** (기존 Embedded TC 다수값).
-- 초안에서 다른 값으로 바꾸면 그 값을 쓴다 (Gen2 Project `SOL`/`TPO`/`ADV`/`ALL`, Device Required `YES`/`NO`).
+- **Device Required = `YES` 고정** (`fixed_fields`). G2T는 Fleet·Mobile과 함께 쓰는 공용 프로젝트이고, 이 필드는 그쪽 구분용이다. Embedded TC는 모두 `YES` (기존 470건 전부 YES).
+- **Gen2 Project**: 결정 규칙은 **나중에 추가 예정**. 그 전까지 `config.json`의 `defaults` 임시 기본값 **`ALL`**을 쓴다. 초안에서 `SOL`/`TPO`/`ADV`/`ALL`로 바꾸면 그 값을 쓴다.
 
 ## 초안 형식
 - 파일: `drafts/<SRS키>.md` (SRS 1개 = 파일 1개, TC 여러 개는 `## TC n` 섹션으로). 템플릿: [`drafts/_TEMPLATE.md`](../../../drafts/_TEMPLATE.md)
@@ -131,7 +131,7 @@ SRS가 이 문서의 규칙(이후 추가되는 규칙 포함)대로 TC를 작�
 - 머리 표(`| 항목 | 값 |`): `SRS` / `Epic` / `Feature`는 `<키> <Jira 제목 그대로>`, `Test Case 필드`, `기존 연결 TC`, `상태`.
   - 상태: `검토 대기` → `승인`(사용자) → `업로드 완료`(upload.py) / `보강 요청`
   - SRS 연결 예외 TC(4번)는 `SRS` 칸을 비워도 된다.
-- `## TC n` 섹션: 필드 표(`제목`, `검증 REQ`, `Level1 Category`, `Gen2 Project`, `Device Required`, `G2T`) + 스텝 표 `| # | Action | Data | Expected Result |`.
+- `## TC n` 섹션: 필드 표(`제목`, `검증 REQ`, `Level1 Category`, `Gen2 Project`, `G2T`) + 스텝 표 `| # | Action | Data | Expected Result |`.
   - `G2T`는 비워 둔다. 업로드 후 upload.py가 키를 기록하고, 키가 있는 TC는 다시 올리지 않는다.
   - 셀 안 `|`는 `\|`, 줄바꿈은 `<br>`. `` `명령어` ``는 업로드 시 Jira wiki `{{명령어}}`로 바뀐다.
   - Data 첨부 파일은 `drafts/attachments/<SRS키>/<파일명>`에 두고 Data 칸에 `` `파일명` ``으로 적는다.
@@ -157,6 +157,6 @@ python3 upload.py drafts/AGSRS-685.md  # 특정 초안만
 ```
 - 대상: 상태 `승인` + `G2T` 칸이 빈 TC.
 - 차단(업로드 안 함): `[확인 필요]`/`[첨부 필요]` 남음, 제목·Level1 Category가 Feature/Epic과 불일치, `Intergration`, 첨부 파일 없음, Action 빈 스텝, 같은 제목 TC 존재(대소문자 무시), SRS에 이미 연결된 다른 TC 존재.
-- 필드: `fixed_fields`(System·TC Owner·Labels) + Level1 Category·Gen2 Project·Device Required를 옵션 ID로 설정.
+- 필드: `fixed_fields`(System·TC Owner·Device Required YES·Labels) + Level1 Category·Gen2 Project를 옵션 ID로 설정.
 - SRS 링크: `jira.update.issuelinks`로 `Test` 링크를 함께 보내고, 생성 후 JQL `linkedIssues`로 확인한다. Xray GraphQL에는 링크 mutation이 없으므로, 링크가 없으면 MCP로 추가한다.
 - 생성 후 초안에 G2T 키, 모든 TC 완료 시 상태 `업로드 완료`를 기록한다.

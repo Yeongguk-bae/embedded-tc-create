@@ -17,7 +17,6 @@
 | 검증 REQ | REQ-SID0602-01, REQ-SID0602-02 |
 | Level1 Category | Energy Control |
 | Gen2 Project | ALL |
-| Device Required | YES |
 | G2T | |
 
 | # | Action | Data | Expected Result |

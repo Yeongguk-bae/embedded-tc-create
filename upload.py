@@ -162,11 +162,8 @@ def build(draft, tc, cfg):
         errors.append(f"Level1 Category {cat!r}가 config.json level1에 없음 → 보강 요청")
 
     gp = f.get("Gen2 Project") or cfg["defaults"]["gen2_project"]
-    dr = f.get("Device Required") or cfg["defaults"]["device_required"]
     if gp not in cfg["gen2_project"]:
         errors.append(f"Gen2 Project {gp!r} 값 오류 ({'/'.join(cfg['gen2_project'])})")
-    if dr not in cfg["device_required"]:
-        errors.append(f"Device Required {dr!r} 값 오류 (YES/NO)")
 
     if not tc["steps"]:
         errors.append("스텝 표 없음 (6. 스텝)")
@@ -186,14 +183,13 @@ def build(draft, tc, cfg):
         "project": {"key": cfg["tc_project"]["key"]},
         cfg["level1_field"]: {"id": cfg["level1"].get(cat, "")},
         cfg["gen2_project_field"]: {"id": cfg["gen2_project"].get(gp, "")},
-        cfg["device_required_field"]: {"id": cfg["device_required"].get(dr, "")},
     })
     jira = {"fields": fields}
     if not exempt and srs_key:
         jira["update"] = {"issuelinks": [{"add": {"type": {"name": cfg["srs_link_type"]["name"]},
                                                    "outwardIssue": {"key": srs_key}}}]}
     return {"srs": None if exempt else srs_key, "title": title, "jira": jira, "steps": steps,
-            "summary": {"Level1": cat, "Gen2 Project": gp, "Device Required": dr}}, errors
+            "summary": {"Level1": cat, "Gen2 Project": gp}}, errors
 
 
 # ---------- Xray ----------

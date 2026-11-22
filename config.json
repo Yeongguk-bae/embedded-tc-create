@@ -6,6 +6,8 @@
     "issuetype_id": "12490",
     "issuetype": "Xray Test"
   },
+  "xray_folder": "/Gen2 - Embedded(AI Generated)",
+  "_xray_folder_note": "G2T Test Repository 최상위 폴더 (기존 수동 TC 폴더 /Gen2-Embedded 와 같은 위치)",
   "fixed_fields": {
     "customfield_13867": {
       "id": "12965"

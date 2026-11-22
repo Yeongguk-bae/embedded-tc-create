@@ -121,4 +121,6 @@ TBD (스텝 표는 `| # | Action | Data | Expected Result |`)
 
 ## Xray 업로드
 - 인증 `POST https://xray.cloud.getxray.app/api/v2/authenticate`, GraphQL `/api/v2/graphql`.
-- `createFolder` → `createTest`(Manual) 순서. 실행은 dry → create 1 → 확인 후 나머지.
+- 저장 위치: 프로젝트 **AC GEN2 SQA TC (G2T)** Test Repository 최상위 폴더 **`/Gen2 - Embedded(AI Generated)`** (`config.json`의 `xray_folder`).
+  - 자동 생성 TC는 모두 이 폴더에만 넣는다. 기존 수동 TC 폴더 `/Gen2-Embedded`에는 넣지 않는다.
+- `createFolder`(폴더 없을 때만) → `createTest`(Manual, `folderPath` 지정) 순서. 실행은 dry → create 1 → 확인 후 나머지.

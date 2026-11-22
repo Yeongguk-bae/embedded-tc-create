@@ -142,6 +142,10 @@ SRS가 이 문서의 규칙(이후 추가되는 규칙 포함)대로 TC를 작�
 - 저장 위치: 프로젝트 **AC GEN2 SQA TC (G2T)** Test Repository 최상위 폴더 **`/Gen2 - Embedded(AI Generated)`** (`config.json`의 `xray_folder`).
   - 자동 생성 TC는 모두 이 폴더에만 넣는다. 기존 수동 TC 폴더 `/Gen2 - Embedded`에는 넣지 않는다.
   - 하위 폴더: `/Gen2 - Embedded`의 `<대분류>/<중분류>` 구조(138개)를 그대로 복사하고 이름 끝에 ` (AI)`를 붙였다 (예: `/Gen2 - Embedded(AI Generated)/Energy Control (AI)/TOU Support (AI)`). 새 폴더를 만들 때도 ` (AI)`를 붙인다.
+  - 운영 흐름 (git 브랜치 비유): `/Gen2 - Embedded` = **main**(검증된 TC), `(AI Generated)` = **작업 브랜치**(AI 생성 TC 대기 공간).
+    1. 이 스킬로 생성한 TC는 항상 `(AI Generated)`에 저장한다.
+    2. 별도 감사 프로젝트에서 품질을 감사한다 (= 리뷰).
+    3. 기준을 충족한 TC만 `/Gen2 - Embedded`로 이동하거나 기존 TC를 업데이트한다 (= merge). 이동·업데이트는 감사 통과 후에만 한다.
 - `createFolder`(폴더 없을 때만) → `createTest`(Manual, `folderPath` 지정) 순서. 실행은 dry → create 1 → 확인 후 나머지.
 
 ### upload.py

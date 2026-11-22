@@ -140,7 +140,8 @@ SRS가 이 문서의 규칙(이후 추가되는 규칙 포함)대로 TC를 작�
 ## Xray 업로드
 - 인증 `POST https://xray.cloud.getxray.app/api/v2/authenticate`, GraphQL `/api/v2/graphql`.
 - 저장 위치: 프로젝트 **AC GEN2 SQA TC (G2T)** Test Repository 최상위 폴더 **`/Gen2 - Embedded(AI Generated)`** (`config.json`의 `xray_folder`).
-  - 자동 생성 TC는 모두 이 폴더에만 넣는다. 기존 수동 TC 폴더 `/Gen2-Embedded`에는 넣지 않는다.
+  - 자동 생성 TC는 모두 이 폴더에만 넣는다. 기존 수동 TC 폴더 `/Gen2 - Embedded`에는 넣지 않는다.
+  - 하위 폴더: `/Gen2 - Embedded`의 `<대분류>/<중분류>` 구조(138개)를 그대로 복사하고 이름 끝에 ` (AI)`를 붙였다 (예: `/Gen2 - Embedded(AI Generated)/Energy Control (AI)/TOU Support (AI)`). 새 폴더를 만들 때도 ` (AI)`를 붙인다.
 - `createFolder`(폴더 없을 때만) → `createTest`(Manual, `folderPath` 지정) 순서. 실행은 dry → create 1 → 확인 후 나머지.
 
 ### upload.py

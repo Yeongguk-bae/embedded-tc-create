@@ -21,7 +21,7 @@
   "level1_field": "customfield_14100",
   "level1": {
     "Interface": "13368",
-    "Web HMI": "13369",
+    "WebHMI": "13369",
     "Log": "13370",
     "System": "13371",
     "Cloud and Mobile Communication": "13372",
@@ -31,12 +31,12 @@
     "Security": "13376",
     "Performance and Stability": "13377",
     "Unified Edge Platform": "13367",
-    "Real-Time Monitor": "17443",
+    "Real-time monitor": "17443",
     "Simulator": "17442",
     "Diagnosis": "17654",
     "Intergration": "17597"
   },
-  "_level1_note": "Jira G2T 드롭다운 실제 옵션 (2026-11-20 조회). Intergration은 대응 Feature 없음 → 자동 생성에서 사용 안 함",
+  "_level1_note": "키 = SRS Feature 이름(ID는 Jira 옵션). Jira 옵션 'Web HMI'→'WebHMI', 'Real-Time Monitor'→'Real-time monitor' 이름 변경 필요(사용자 수행). Intergration은 대응 Feature 없음 → 자동 생성에서 사용 안 함",
   "gen2_project_field": "customfield_14102",
   "gen2_project": {
     "SOL": "13380",
@@ -69,10 +69,7 @@
   "feature_alias": {
     "Cloud and Mobile Communication": "CMC"
   },
-  "category_alias": {
-    "Web HMI": "WebHMI",
-    "Real-Time Monitor": "Real-time monitor"
-  },
+  "category_alias": {},
   "srs_exempt_features": [
     "Performance and Stability"
   ],

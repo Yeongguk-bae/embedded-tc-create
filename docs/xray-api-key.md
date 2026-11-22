@@ -34,7 +34,10 @@ Xray Cloud API Key는 **Jira 관리자만 발급**할 수 있다. 관리자가 �
 3. 채팅·코드·커밋에는 절대 붙여넣지 않는다.
 
 ## 4. 방화벽 허용 (요청자가 수행)
-- repo **Settings** → **Copilot** → **Cloud agent** → Custom allowlist에 `xray.cloud.getxray.app` 추가
+1. repo **Settings** → 왼쪽 **Code, planning, and automation** 아래 **Copilot** 펼치기 → **Internet access**
+2. **Copilot in the cloud** 섹션의 **Custom allowlist** 클릭
+3. `xray.cloud.getxray.app` 입력 → **Add rule** → **Save changes**
 
 ## 5. 확인
-- 새 Copilot 세션을 시작한 뒤 인증 테스트를 요청한다 (`/api/v2/authenticate` 호출 성공 여부만 확인, 토큰은 출력하지 않음).
+- repo 상단 **Agents** 탭에서 **이 repo를 지정한 새 세션**을 시작한 뒤 인증 테스트를 요청한다 (`/api/v2/authenticate` 호출 성공 여부만 확인, 토큰은 출력하지 않음).
+- Secret·방화벽 설정은 세션 시작 시에만 적용된다. repo 없이 시작한 세션에는 적용되지 않는다.

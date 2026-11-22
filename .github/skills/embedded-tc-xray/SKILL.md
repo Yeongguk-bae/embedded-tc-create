@@ -28,7 +28,7 @@ SRS가 이 문서의 규칙(이후 추가되는 규칙 포함)대로 TC를 작�
 |---|---|
 | 내용 | REQ·검증 방법·수용 기준이 없어 Action/Expected Result를 쓸 수 없음, 검증 명령어 없음 |
 | 계층 | 상위 Epic 또는 Feature 없음, 제목 접두 태그(`[SIDxxxx]`, `[SysRS]`, `[SRS]`) 형식 위반 |
-| 필드 | Feature 이름이 Feature가 `config.json`의 `level1`에 없음 등 TC 필드를 규칙대로 지정할 수 없음 |
+| 필드 | Feature 이름이 `config.json`의 `level1`에 없음 등 TC 필드를 규칙대로 지정할 수 없음 |
 
 ## 작업 순서
 1. **대상 SRS 확인**: 사용자가 지정한 SRS 키(또는 JQL, 예: `Test Case = Required`)로 대상을 정한다.

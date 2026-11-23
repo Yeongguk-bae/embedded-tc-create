@@ -38,10 +38,10 @@ SRS가 이 문서의 규칙(이후 추가되는 규칙 포함)대로 TC를 작�
    - **참고 TC 조회** (6-1번): 연결된 TC와 `/Gen2 - Embedded/<대분류>/<중분류>` 폴더의 사람이 쓴 TC 스텝을 읽고 조작 방식(Web HMI 경로 등)을 확인한다.
 5. **초안 작성**: `drafts/<SRS키>.md` (아래 **초안 형식**), 상태 `검토 대기`. commit·push 후 사용자에게 요약 보고.
    - 사람이 Jira에서 직접 봐야 하면 **검토용 업로드**: `python3 upload.py --review` (dry) → `--review --create --limit 1` → `--review --create`.
-     - `[확인 필요]`/`[추론]`/`[첨부 필요]`가 있는 TC는 제목 끝에 ` (검토중)`(`config.json`의 `review_suffix`)을 붙인다.
+     - `[확인 필요]`/`[추론]`/`[첨부 필요]`가 있는 TC는 제목 끝에 ` (AI TC 검토중)`(`config.json`의 `review_suffix`)을 붙인다. G2T-2854, G2T-2855는 이전 접미사 ` (검토중)`을 그대로 쓴다 (`review_suffix_legacy`).
      - SRS·개발 티켓 링크는 **걸지 않는다** (검토 통과 후 연결). 초안 상태는 `검토 중`이 된다.
      - 검토 중 수정: 초안을 고친 뒤 `python3 upload.py --sync` (dry) → `--sync --create`로 Jira 스텝을 교체한다.
-     - 검토 통과 후: 초안 수정 → Jira TC 내용 갱신(`--sync`), 제목에서 ` (검토중)` 제거, `Test` 링크 추가, 상태 `업로드 완료`.
+     - 검토 통과 후: 초안 수정 → Jira TC 내용 갱신(`--sync`), 제목에서 ` (AI TC 검토중)`(이전 TC는 ` (검토중)`) 제거, `Test` 링크 추가, 상태 `업로드 완료`.
 6. **사용자 검토**: 사용자가 승인하면 상태를 `승인`으로 바꾼다. 보강 요청 SRS는 `보강 요청` 상태로 두고 업로드하지 않는다.
 7. **업로드**: `python3 upload.py` (dry) → `--create --limit 1` → 사용자 확인 → `--create`.
 8. **링크 확인**: upload.py가 `⚠ Test 링크 없음`을 출력하면 Atlassian MCP로 `Test` 링크(TC `tests` SRS)를 추가한다.
@@ -267,7 +267,7 @@ python3 upload.py                      # dry: 규칙 검사 + 중복 확인 + �
 python3 upload.py --create --limit 1   # 1건만 생성 → Jira에서 확인
 python3 upload.py --create             # 남은 건 모두 생성
 python3 upload.py drafts/AGSRS-685.md  # 특정 초안만
-python3 upload.py --review [--create]  # 검토용 ('검토 대기' 초안, 링크 없음, 제목에 (검토중))
+python3 upload.py --review [--create]  # 검토용 ('검토 대기' 초안, 링크 없음, 제목에 (AI TC 검토중))
 python3 upload.py --sync [--create] drafts/AGSRS-679.md  # 이미 올린 TC(G2T 키 있음)의 스텝을 초안으로 교체
 ```
 - 대상: 상태 `승인` + `G2T` 칸이 빈 TC.
@@ -280,4 +280,4 @@ python3 upload.py --sync [--create] drafts/AGSRS-679.md  # 이미 올린 TC(G2T 
 - 폴더: SRS TC는 `<xray_folder>/<대분류> (AI)/<중분류> (AI)` (없으면 상위부터 생성), 개발 티켓 TC는 `xray_folder` 최상위.
 - 보고자: 생성 후 JQL로 확인한다. 지정이 거부되면 보고자 없이 다시 생성하고 `⚠ 보고자가 youngguk.bae이 아님`을 출력한다 → MCP `editJiraIssue`로 `reporter: {"accountId": "63f2d4f6526117e1514b1315"}` 설정.
 - 생성 후 초안에 G2T 키, 모든 TC 완료 시 상태 `업로드 완료`(`--review`면 `검토 중`)를 기록한다.
-- `--review`: 대상 상태 `검토 대기`. 마커가 있어도 차단하지 않고 제목에 ` (검토중)`을 붙인다. 링크를 보내지 않으며, SRS에 이미 연결된 TC는 알림만 한다 (같은 제목 TC는 여전히 차단).
+- `--review`: 대상 상태 `검토 대기`. 마커가 있어도 차단하지 않고 제목에 ` (AI TC 검토중)`을 붙인다. 링크를 보내지 않으며, SRS에 이미 연결된 TC는 알림만 한다 (같은 제목 TC는 여전히 차단).

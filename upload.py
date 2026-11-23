@@ -9,7 +9,7 @@
   python3 upload.py --sync [--create] drafts/AGSRS-679.md  # 이미 올린 TC(G2T 키 있음)의 스텝을 초안으로 교체
 
 대상: 상태가 '승인'(--review면 '검토 대기')이고 G2T 칸이 빈 TC. 생성 후 초안에 G2T 키를 기록한다.
---review: [확인 필요]/[추론]/[첨부 필요]가 있어도 올리고 제목 끝에 review_suffix('(검토중)')를 붙인다.
+--review: [확인 필요]/[추론]/[첨부 필요]가 있어도 올리고 제목 끝에 review_suffix('(AI TC 검토중)')를 붙인다.
           SRS·개발 티켓 링크는 걸지 않고(검토 통과 후 연결), 이미 연결된 TC가 있어도 막지 않는다.
 환경변수 XRAY_CLIENT_ID, XRAY_CLIENT_SECRET 필요 (dry도 중복 확인을 위해 인증한다).
 """
@@ -297,7 +297,7 @@ class Xray:
 
 
 def sync(paths, cfg, apply):
-    """G2T 키가 있는 TC의 스텝을 초안 내용으로 교체한다. 상태 '검토 중' 초안은 검토용 제목((검토중))으로 비교한다."""
+    """G2T 키가 있는 TC의 스텝을 초안 내용으로 교체한다. 상태 '검토 중' 초안은 검토용 제목(review_suffix, 이전 접미사 포함)으로 비교한다."""
     x, n = Xray(), 0
     for p in paths:
         d = parse_draft(p)
@@ -313,7 +313,11 @@ def sync(paths, cfg, apply):
                 print(f"✗ {key} 없음")
                 continue
             t = r[0]
-            note = "" if t["jira"]["summary"] == payload["title"] else f" | ⚠ 제목 다름 → MCP로 '{payload['title']}' 변경 필요"
+            ok = {payload["title"]}
+            if review and payload["title"].endswith(cfg["review_suffix"]):
+                base = payload["title"][: -len(cfg["review_suffix"])]
+                ok |= {base + sfx for sfx in cfg.get("review_suffix_legacy", [])}
+            note = "" if t["jira"]["summary"] in ok else f" | ⚠ 제목 다름 → MCP로 '{payload['title']}' 변경 필요"
             print(f"{'✓' if apply else '•'} {key}: 스텝 {len(t['steps'])} → {len(payload['steps'])}{note}")
             if apply:
                 x.replace_steps(t["issueId"], payload["steps"])
@@ -334,7 +338,7 @@ def main():
     ap.add_argument("drafts", nargs="*", help="초안 파일 (기본: drafts/*.md, _로 시작하는 파일 제외)")
     ap.add_argument("--create", action="store_true", help="실제 생성 (없으면 dry)")
     ap.add_argument("--limit", type=int, default=0, help="생성 최대 건수 (0 = 제한 없음)")
-    ap.add_argument("--review", action="store_true", help="검토용 업로드 ('검토 대기' 초안, 링크 없음, 제목에 (검토중))")
+    ap.add_argument("--review", action="store_true", help="검토용 업로드 ('검토 대기' 초안, 링크 없음, 제목에 (AI TC 검토중))")
     ap.add_argument("--sync", action="store_true", help="이미 올린 TC의 스텝을 초안으로 교체 (--create로 실행)")
     args = ap.parse_args()
     want = "검토 대기" if args.review else "승인"

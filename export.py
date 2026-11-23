@@ -6,7 +6,7 @@
   python3 export.py -o out.xlsx                       # 출력 파일 지정
 
 시트 1개: Key / Summary / Action / Data / Expected Result / Gen2 Project / System / Priority.
-스텝 1개 = 1행. Key·Summary는 TC 단위로 셀 병합, Gen2 Project~Priority는 첫 스텝 행에만 표시. 읽기 전용 (Jira/Xray에 쓰지 않음).
+스텝 1개 = 1행. Key·Summary·Gen2 Project·System·Priority는 TC 단위로 셀 병합. 읽기 전용 (Jira/Xray에 쓰지 않음).
 환경변수 XRAY_CLIENT_ID, XRAY_CLIENT_SECRET 필요. 의존성: openpyxl.
 """
 import argparse
@@ -94,7 +94,7 @@ def main():
                rows, [11, 60, 60, 30, 60, 12, 11, 9])
     for first, last in spans:
         if last > first:
-            for col in "AB":
+            for col in "ABFGH":
                 ws.merge_cells(f"{col}{first}:{col}{last}")
 
     out = Path(args.output) if args.output else (

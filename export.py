@@ -5,7 +5,8 @@
   python3 export.py "/Gen2 - Embedded(AI Generated)"  # 다른 폴더
   python3 export.py -o out.xlsx                       # 출력 파일 지정
 
-시트: Tests(TC 1건 = 1행), Steps(스텝 1개 = 1행). 읽기 전용 (Jira/Xray에 쓰지 않음).
+시트 1개: Key / Summary / Gen2 Project / System / Priority / Action / Data / Expected Result.
+스텝 1개 = 1행, Key~Priority는 TC의 첫 스텝 행에만 표시. 읽기 전용 (Jira/Xray에 쓰지 않음).
 환경변수 XRAY_CLIENT_ID, XRAY_CLIENT_SECRET 필요. 의존성: openpyxl.
 """
 import argparse
@@ -20,13 +21,10 @@ from openpyxl.utils import get_column_letter
 from upload import ROOT, Xray
 
 PAGE = 100
-FIELDS = ["key", "summary", "status", "labels", "priority", "assignee", "reporter", "created", "updated",
-          "description", "issuelinks"]
+FIELDS = ["key", "summary", "priority", "customfield_13867"]
 QUERY = """query($p:String!,$path:String!,$s:Int!,$l:Int!,$f:[String]){
  getTests(projectId:$p, folder:{path:$path, includeDescendants:true}, limit:$l, start:$s){
-  total results{ testType{name} folder{path} jira(fields:$f)
-   steps{ action data result attachments{filename} }
-   preconditions(limit:20){ results{ jira(fields:["key"]) } } } } }"""
+  total results{ folder{path} jira(fields:$f) steps{ action data result } } } }"""
 
 
 def opt(v):
@@ -37,20 +35,8 @@ def opt(v):
     return "" if v is None else str(v)
 
 
-def links(issuelinks):
-    out = []
-    for l in issuelinks or []:
-        t = l["type"]
-        if "outwardIssue" in l:
-            out.append(f'{t["outward"]} {l["outwardIssue"]["key"]}')
-        elif "inwardIssue" in l:
-            out.append(f'{t["inward"]} {l["inwardIssue"]["key"]}')
-    return "\n".join(out)
-
-
 def fetch(x, project_id, path, cfg):
-    fields = FIELDS + [cfg["level1_field"], cfg["gen2_project_field"], cfg["device_required_field"],
-                       *[k for k in cfg["fixed_fields"] if k.startswith("customfield_")]]
+    fields = FIELDS + [cfg["gen2_project_field"]]
     out, start = [], 0
     while True:
         d = x.gql(QUERY, {"p": project_id, "path": path, "s": start, "l": PAGE, "f": fields})["getTests"]
@@ -90,38 +76,25 @@ def main():
     tests = fetch(Xray(), pid, args.folder, cfg)
     tests.sort(key=lambda t: (t["folder"]["path"] if t.get("folder") else "", int(t["jira"]["key"].split("-")[1])))
 
-    rows, steps = [], []
+    rows = []
     for t in tests:
         j = t["jira"]
-        folder = t["folder"]["path"] if t.get("folder") else ""
-        pre = ", ".join(p["jira"]["key"] for p in (t.get("preconditions") or {}).get("results") or [])
-        rows.append([j["key"], j.get("summary"), folder, opt(t.get("testType")), opt(j.get("status")),
-                     opt(j.get(cfg["level1_field"])), opt(j.get(cfg["gen2_project_field"])),
-                     opt(j.get(cfg["device_required_field"])), opt(j.get("customfield_13867")),
-                     opt(j.get("customfield_14101")), ", ".join(j.get("labels") or []), opt(j.get("priority")),
-                     links(j.get("issuelinks")), pre, len(t.get("steps") or []), opt(j.get("assignee")),
-                     opt(j.get("reporter")), (j.get("created") or "")[:10], (j.get("updated") or "")[:10],
-                     j.get("description") or ""])
-        for n, s in enumerate(t.get("steps") or [], 1):
-            att = ", ".join(a["filename"] for a in s.get("attachments") or [])
-            steps.append([j["key"], j.get("summary"), folder, n, s.get("action") or "", s.get("data") or "",
-                          s.get("result") or "", att])
+        head = [j["key"], j.get("summary"), opt(j.get(cfg["gen2_project_field"])), opt(j.get("customfield_13867")),
+                opt(j.get("priority"))]
+        for n, s in enumerate(t.get("steps") or [{}]):
+            rows.append((head if n == 0 else [""] * len(head)) +
+                        [s.get("action") or "", s.get("data") or "", s.get("result") or ""])
 
     wb = Workbook()
     wb.remove(wb.active)
-    sheet(wb, "Tests",
-          ["Key", "Summary", "Folder", "Test Type", "Status", "Level1 Category", "Gen2 Project", "Device Required",
-           "System", "TC Owner", "Labels", "Priority", "Links", "Preconditions", "Steps", "Assignee", "Reporter",
-           "Created", "Updated", "Description"],
-          rows, [11, 60, 45, 10, 12, 22, 12, 10, 11, 11, 14, 9, 24, 14, 7, 14, 14, 11, 11, 50])
-    sheet(wb, "Steps", ["Key", "Summary", "Folder", "#", "Action", "Data", "Expected Result", "Attachments"],
-          steps, [11, 45, 35, 5, 60, 25, 60, 20])
+    sheet(wb, "Tests", ["Key", "Summary", "Gen2 Project", "System", "Priority", "Action", "Data", "Expected Result"],
+          rows, [11, 60, 12, 11, 9, 60, 30, 60])
 
     out = Path(args.output) if args.output else (
         ROOT / "exports" / f"{args.folder.strip('/').replace('/', '_')}_{datetime.date.today():%Y%m%d}.xlsx")
     out.parent.mkdir(parents=True, exist_ok=True)
     wb.save(out)
-    print(f"완료: TC {len(rows)}건, 스텝 {len(steps)}개 → {out}")
+    print(f"완료: TC {len(tests)}건, {len(rows)}행 → {out}")
 
 
 if __name__ == "__main__":

@@ -13,7 +13,7 @@
 
 | 항목 | 값 |
 |---|---|
-| 제목 | [AC Gen2][Energy Control][TOU Support] TOU Schedule Execution |
+| 제목 | [AC GEN2][Energy Control][TOU Support] TOU Schedule Execution |
 | 검증 REQ | REQ-SID0602-01, REQ-SID0602-02 |
 | Level1 Category | Energy Control |
 | Gen2 Project | ALL |

@@ -51,7 +51,7 @@ SRS가 이 문서의 규칙(이후 추가되는 규칙 포함)대로 TC를 작�
 
 ### 2. 제목
 ```
-[AC Gen2][대분류][중분류] Summary
+[AC GEN2][대분류][중분류] Summary
 ```
 | 항목 | 값 |
 |---|---|
@@ -61,7 +61,8 @@ SRS가 이 문서의 규칙(이후 추가되는 규칙 포함)대로 TC를 작�
 | 축약어 | `config.json`의 `feature_alias`에 있는 Feature는 축약어만 사용 (예: `Cloud and Mobile Communication` → `CMC`) |
 | Summary | TC 이름. 아래 **Summary 작성** 참고 |
 
-- 예: `[AC Gen2][Energy Control][TOU Support] TOU Schedule Execution`
+- 예: `[AC GEN2][Energy Control][TOU Support] TOU Schedule Execution`
+- SRS 없이 개발 티켓으로 쓰는 TC는 형식이 다르다 → 10번 참고.
 
 #### Summary 작성
 - **SRS 전체를 TC 1개로 검증**하면 SRS 스토리 이름(접두 태그 제거)을 그대로 쓴다.
@@ -74,10 +75,10 @@ SRS가 이 문서의 규칙(이후 추가되는 규칙 포함)대로 TC를 작�
 | `[SRS][SID0602] TOU Schedule Execution` (TC 1개) | `TOU Schedule Execution` |
 | `[SRS][SID1008] Source Data Collection` – REQ-SID1008-08 "텔레메트리에서 지표 정의에 쓰이는 경로(metricPath, calculation의 경로)만 받아 두고, 나머지는 버려야 한다." | `Telemetry 정상 경로 확인` |
 
-→ 최종: `[AC Gen2][<Feature>][<Epic>] Telemetry 정상 경로 확인`
+→ 최종: `[AC GEN2][<Feature>][<Epic>] Telemetry 정상 경로 확인`
 
 ### 3. Jira 필드
-- **Embedded Level1 Category**(customfield_14100, 드롭다운) **반드시 설정**. 값 = 연결 SRS의 상위 **Feature 이름**(접두 태그 제거).
+- **Embedded Level1 Category**(customfield_14100, 드롭다운) **반드시 설정**. 값 = 연결 SRS의 상위 **Feature 이름**(접두 태그 제거). (예외: 개발 티켓 기반 `[NEW]` TC는 비움, 10번)
   - `feature_alias` 적용 **전** 원래 Feature 이름으로 매칭한다 (제목은 `CMC`, Category는 `Cloud and Mobile Communication`).
   - **기준은 SRS**. `config.json`의 `level1`(키 = Feature 이름 → Jira 옵션 ID)로 찾아 **ID로 설정**한다.
     - Jira 옵션 표기가 달라도(`Web HMI`, `Real-Time Monitor`) 그대로 둔다. 정리는 나중에 g2t-tc-review 데일리 검토 결과로 일괄 수정.
@@ -187,9 +188,15 @@ SRS가 이 문서의 규칙(이후 추가되는 규칙 포함)대로 TC를 작�
 개발 티켓이 먼저 생기고 SRS는 개발 후에 작성되는 경우, 개발 티켓을 SRS 대신 입력으로 써서 **임시 TC**를 먼저 작성할 수 있다.
 - **기준은 SRS**다. 개발 티켓은 "이렇게 만들었다", SRS는 "이렇게 동작해야 한다". SRS가 나오면 TC를 SRS에 맞춘다.
 - 임시 TC 표시
+  - 제목: `[AC GEN2][<개발 티켓 키>][NEW] Summary`
+    - 개발 티켓에는 Feature/Epic이 없으므로 `[대분류][중분류]` 대신 티켓 키와 `[NEW]`를 쓴다.
+    - Summary: 개발 티켓 제목에서 접두 태그(`[ET]` 등)를 뗀 것. TC를 나누면 2번 **Summary 작성** 규칙대로 요약한다.
+    - 예: [EWP-1281](https://my.desk.qcells.com/browse/EWP-1281) `[ET] save accum data to db` → `[AC GEN2][EWP-1281][NEW] save accum data to db`
+  - Embedded Level1 Category: **비워 둔다** (분류는 SRS가 나온 뒤 정한다).
   - 레이블 `SRS-Pending` (`config.json`의 `srs_pending_label`)을 추가한다.
   - 개발 티켓과는 `Test`가 아닌 **일반 링크**(relates)로 연결한다 (`Test` 링크는 AGSRS에만, 4번).
-  - `(AI Generated)` 폴더에 둔다. SRS가 나오기 전에는 감사를 통과해도 `/Gen2 - Embedded`로 옮기지 않는다.
+  - Xray 폴더: `(AI Generated)` **최상위 폴더에 바로** 둔다 (하위 `(AI)` 폴더 아님). SRS가 나오기 전에는 감사를 통과해도 `/Gen2 - Embedded`로 옮기지 않는다.
+  - 스텝: 개발 티켓에 테스트 방법(예: EWP-1281 "테스트 방법 (SQA)")이 있으면 그 명령어·시나리오를 우선 쓴다. 없으면 `[확인 필요]`.
 - SRS가 나오면 TC와 대조하고, 다르면 원인별로 처리한다. TC를 구현에 맞춰 조용히 고치지 않는다.
 
 | 원인 | 처리 |
@@ -199,8 +206,11 @@ SRS가 이 문서의 규칙(이후 추가되는 규칙 포함)대로 TC를 작�
 | └ SRS가 맞음 | 결함 등록, TC는 SRS 기준 유지 |
 | └ 구현이 맞음 (SRS 누락·오류) | SRS 수정 요청, 수정된 SRS 기준으로 TC 수정 |
 
-- 대조가 끝나면 SRS에 `Test` 링크를 걸고 `SRS-Pending` 레이블을 뗀다. 이후 일반 TC와 같은 흐름(감사 → main)을 따른다.
-- **미정**: 개발 티켓에는 Feature/Epic 계층이 없을 수 있다. 임시 TC의 제목 `[Feature][Epic]`과 Level1 Category를 어디서 가져올지 정해야 한다. 정하기 전까지 upload.py는 임시 TC를 업로드하지 않는다 (SRS 키가 AGSRS가 아니면 차단).
+- 대조가 끝나면 정식 TC로 바꾼다. 이후 일반 TC와 같은 흐름(감사 → main)을 따른다.
+  - 제목을 `[AC GEN2][<Feature>][<Epic>] Summary`(2번)로 바꾸고, Level1 Category를 설정한다 (3번).
+  - SRS에 `Test` 링크를 걸고 `SRS-Pending` 레이블을 뗀다.
+  - `<Feature> (AI)/<Epic> (AI)` 하위 폴더로 옮긴다.
+- upload.py는 아직 임시 TC를 업로드하지 않는다 (SRS 키가 AGSRS가 아니면 차단). 지원은 추후 추가.
 
 ## 초안 형식
 - 파일: `drafts/<SRS키>.md` (SRS 1개 = 파일 1개, TC 여러 개는 `## TC n` 섹션으로). 템플릿: [`drafts/_TEMPLATE.md`](../../../drafts/_TEMPLATE.md)

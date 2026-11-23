@@ -314,9 +314,9 @@ def sync(paths, cfg, apply):
                 continue
             t = r[0]
             ok = {payload["title"]}
-            if review and payload["title"].endswith(cfg["review_suffix"]):
-                base = payload["title"][: -len(cfg["review_suffix"])]
-                ok |= {base + sfx for sfx in cfg.get("review_suffix_legacy", [])}
+            if review:  # 검토 중인 TC는 마커가 없어져도 접미사(현재·이전)가 붙은 제목을 인정
+                base = payload["title"].removesuffix(cfg["review_suffix"])
+                ok |= {base + sfx for sfx in [cfg["review_suffix"], *cfg.get("review_suffix_legacy", [])]}
             note = "" if t["jira"]["summary"] in ok else f" | ⚠ 제목 다름 → MCP로 '{payload['title']}' 변경 필요"
             print(f"{'✓' if apply else '•'} {key}: 스텝 {len(t['steps'])} → {len(payload['steps'])}{note}")
             if apply:

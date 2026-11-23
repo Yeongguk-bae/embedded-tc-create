@@ -5,13 +5,14 @@
   python3 export.py "/Gen2 - Embedded(AI Generated)"  # 다른 폴더
   python3 export.py -o out.xlsx                       # 출력 파일 지정
 
-시트 1개: Key / Summary / Action / Data / Expected Result / Gen2 Project / System / Priority.
-스텝 1개 = 1행. Key·Summary·Gen2 Project·System·Priority는 TC 단위로 셀 병합. 읽기 전용 (Jira/Xray에 쓰지 않음).
+시트 1개: Key(Jira 링크) / Summary / Action / Data / Expected Result / Gen2 Project / System / Priority /
+대분류/중분류(Summary의 2·3번째 [..]). 스텝 1개 = 1행. Action·Data·Expected Result 외 열은 TC 단위로 셀 병합. 읽기 전용 (Jira/Xray에 쓰지 않음).
 환경변수 XRAY_CLIENT_ID, XRAY_CLIENT_SECRET 필요. 의존성: openpyxl.
 """
 import argparse
 import datetime
 import json
+import re
 from pathlib import Path
 
 from openpyxl import Workbook
@@ -81,7 +82,9 @@ def main():
     for t in tests:
         j = t["jira"]
         steps = t.get("steps") or [{}]
-        info = [opt(j.get(cfg["gen2_project_field"])), opt(j.get("customfield_13867")), opt(j.get("priority"))]
+        tags = re.findall(r"\[([^\]]*)\]", re.match(r"^(\[[^\]]*\]\s*)*", j.get("summary") or "").group(0))
+        info = [opt(j.get(cfg["gen2_project_field"])), opt(j.get("customfield_13867")), opt(j.get("priority")),
+                " / ".join(tags[1:3])]
         spans.append((len(rows) + 2, len(rows) + len(steps) + 1))
         for n, s in enumerate(steps):
             rows.append([j["key"] if n == 0 else "", j.get("summary") if n == 0 else "",
@@ -90,11 +93,15 @@ def main():
 
     wb = Workbook()
     wb.remove(wb.active)
-    ws = sheet(wb, "Tests", ["Key", "Summary", "Action", "Data", "Expected Result", "Gen2 Project", "System", "Priority"],
-               rows, [11, 60, 60, 30, 60, 12, 11, 9])
+    ws = sheet(wb, "Tests", ["Key", "Summary", "Action", "Data", "Expected Result", "Gen2 Project", "System", "Priority",
+                              "대분류/중분류"], rows, [11, 60, 60, 30, 60, 12, 11, 9, 45])
+    for first, _ in spans:
+        c = ws[f"A{first}"]
+        c.hyperlink = f"https://{cfg['jira_site']}/browse/{c.value}"
+        c.font = Font(color="0563C1", underline="single")
     for first, last in spans:
         if last > first:
-            for col in "ABFGH":
+            for col in "ABFGHI":
                 ws.merge_cells(f"{col}{first}:{col}{last}")
 
     out = Path(args.output) if args.output else (

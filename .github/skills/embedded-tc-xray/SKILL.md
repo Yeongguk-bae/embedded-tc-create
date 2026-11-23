@@ -35,11 +35,13 @@ SRS가 이 문서의 규칙(이후 추가되는 규칙 포함)대로 TC를 작�
 2. **SRS 조회** (Atlassian MCP): 본문(REQ·검증 방법·검증 방법 예시), 상위 Epic·Feature, `Test Case` 필드, `is tested by` 링크.
 3. **규칙 검사**: 계층·내용·필드가 규칙에 맞는지 본다. 부족하면 **SRS 보강 요청** 목록에 올린다 (대전제).
 4. **중복 확인** (5번): 이미 연결된 TC가 있으면 초안의 `기존 연결 TC`에 적고 사용자에게 알린다.
+   - **참고 TC 조회** (6-1번): 연결된 TC와 `/Gen2 - Embedded/<대분류>/<중분류>` 폴더의 사람이 쓴 TC 스텝을 읽고 조작 방식(Web HMI 경로 등)을 확인한다.
 5. **초안 작성**: `drafts/<SRS키>.md` (아래 **초안 형식**), 상태 `검토 대기`. commit·push 후 사용자에게 요약 보고.
    - 사람이 Jira에서 직접 봐야 하면 **검토용 업로드**: `python3 upload.py --review` (dry) → `--review --create --limit 1` → `--review --create`.
      - `[확인 필요]`/`[추론]`/`[첨부 필요]`가 있는 TC는 제목 끝에 ` (검토중)`(`config.json`의 `review_suffix`)을 붙인다.
      - SRS·개발 티켓 링크는 **걸지 않는다** (검토 통과 후 연결). 초안 상태는 `검토 중`이 된다.
-     - 검토 통과 후: 초안 수정 → Jira TC 내용 갱신, 제목에서 ` (검토중)` 제거, `Test` 링크 추가, 상태 `업로드 완료`.
+     - 검토 중 수정: 초안을 고친 뒤 `python3 upload.py --sync` (dry) → `--sync --create`로 Jira 스텝을 교체한다.
+     - 검토 통과 후: 초안 수정 → Jira TC 내용 갱신(`--sync`), 제목에서 ` (검토중)` 제거, `Test` 링크 추가, 상태 `업로드 완료`.
 6. **사용자 검토**: 사용자가 승인하면 상태를 `승인`으로 바꾼다. 보강 요청 SRS는 `보강 요청` 상태로 두고 업로드하지 않는다.
 7. **업로드**: `python3 upload.py` (dry) → `--create --limit 1` → 사용자 확인 → `--create`.
 8. **링크 확인**: upload.py가 `⚠ Test 링크 없음`을 출력하면 Atlassian MCP로 `Test` 링크(TC `tests` SRS)를 추가한다.
@@ -122,6 +124,22 @@ SRS가 이 문서의 규칙(이후 추가되는 규칙 포함)대로 TC를 작�
 | 2 | 디렉토리를 이동한다: `cd /edge/db` | | |
 | 3 | 파일 내용을 확인한다: `cat <파일명>` | | 파일 내에 `aaa`가 있는지 확인한다 |
 | 4 | Data의 test.sh를 실행한다: `./test.sh` | `test.sh` | 출력 결과에 `PASS`가 있는지 확인한다 |
+
+### 6-1. 조작 방식 결정 (Web HMI / API / MQTT)
+SRS는 **무엇을 확인할지**(MQTT·로그·DB)는 쓰지만 **시험자가 어디서 조작하는지**는 빠뜨리는 경우가 많다. 검증 방법 예시의 `mosquitto_pub`는 개발자용 주입 방법일 수 있다.
+조작 방식은 순서를 고정하지 않고 **근거가 있는 방식**을 쓴다. 아래 순서로 근거를 찾는다.
+
+| # | 근거 | 결과 |
+|---|---|---|
+| 1 | 연결된 TC·같은 폴더(`/Gen2 - Embedded/<대분류>/<중분류>`)의 사람이 쓴 TC | 그 TC의 조작 방식을 따른다 (예: G2T-2748 `Web HMI > Configuration > Basic power control > Energy Policy`) |
+| 2 | WebHMI Feature SRS에 그 설정 키·기능을 바꾸는 화면이 있음 | Web HMI로 조작한다 |
+| 3 | [`docs/ui-paths.md`](../../../docs/ui-paths.md) (조작 경로 사전)에 있음 | 사전의 경로를 쓴다 |
+| 4 | 1~3에 근거 없음 | SRS·개발 티켓의 검증 방법 예시(`mosquitto_pub`, API 등)를 그대로 쓴다. 정상 케이스다 |
+| 5 | UI 근거와 MQTT 예시가 모두 있는데 시험 목적이 애매함 | 초안 전에 사용자에게 묻는다 |
+
+- **UI에서 고를 수 없는 값**(미정의 값, 범위 밖 값 등)은 UI 근거가 있어도 `mosquitto_pub`·API로 넣는다 (예: G2T-2748 정책 값 2).
+- 확인 수단(MQTT 구독, 로그, DB)은 조작 방식과 별개다. Web HMI로 조작해도 SRS의 확인 수단으로 결과를 본다.
+- 리뷰에서 조작 경로를 지적받으면 `docs/ui-paths.md`에 추가한다.
 
 ### 7. Precondition
 - 자동 생성 시 **항상 비워둔다** (Precondition 이슈 생성·연결도 하지 않음).
@@ -250,6 +268,7 @@ python3 upload.py --create --limit 1   # 1건만 생성 → Jira에서 확인
 python3 upload.py --create             # 남은 건 모두 생성
 python3 upload.py drafts/AGSRS-685.md  # 특정 초안만
 python3 upload.py --review [--create]  # 검토용 ('검토 대기' 초안, 링크 없음, 제목에 (검토중))
+python3 upload.py --sync [--create] drafts/AGSRS-679.md  # 이미 올린 TC(G2T 키 있음)의 스텝을 초안으로 교체
 ```
 - 대상: 상태 `승인` + `G2T` 칸이 빈 TC.
 - 차단(업로드 안 함): `[확인 필요]`/`[첨부 필요]` 남음, 제목·Level1 Category가 Feature/Epic과 불일치, `Intergration`, 첨부 파일 없음, Action 빈 스텝, 같은 제목 TC 존재(대소문자 무시), SRS에 이미 연결된 다른 TC 존재.

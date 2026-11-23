@@ -6,6 +6,7 @@
   python3 upload.py --create             # 남은 건 모두 생성
   python3 upload.py drafts/AGSRS-685.md  # 특정 초안만
   python3 upload.py --review [--create]  # 검토용: '검토 대기' 초안을 SRS 링크 없이 올림
+  python3 upload.py --sync [--create] drafts/AGSRS-679.md  # 이미 올린 TC(G2T 키 있음)의 스텝을 초안으로 교체
 
 대상: 상태가 '승인'(--review면 '검토 대기')이고 G2T 칸이 빈 TC. 생성 후 초안에 G2T 키를 기록한다.
 --review: [확인 필요]/[추론]/[첨부 필요]가 있어도 올리고 제목 끝에 review_suffix('(검토중)')를 붙인다.
@@ -289,6 +290,36 @@ class Xray:
         d = self.gql(q, {"s": payload["steps"], "f": folder, "j": payload["jira"]})["createTest"]
         return d["test"]["jira"]["key"], d.get("warnings") or []
 
+    def replace_steps(self, issue_id, steps):
+        self.gql("mutation($i:String!){removeAllTestSteps(issueId:$i)}", {"i": issue_id})
+        for st in steps:
+            self.gql("mutation($i:String!,$s:CreateStepInput!){addTestStep(issueId:$i,step:$s){id}}", {"i": issue_id, "s": st})
+
+
+def sync(paths, cfg, apply):
+    """G2T 키가 있는 TC의 스텝을 초안 내용으로 교체한다. 상태 '검토 중' 초안은 검토용 제목((검토중))으로 비교한다."""
+    x, n = Xray(), 0
+    for p in paths:
+        d = parse_draft(p)
+        review = d["meta"].get("상태", "") in ("검토 대기", "검토 중")
+        for tc in d["tcs"]:
+            key = tc["fields"].get("G2T")
+            if not key:
+                continue
+            payload, _ = build(d, tc, cfg, review)
+            r = x.gql('query($j:String!){getTests(jql:$j,limit:1){results{issueId steps{id} jira(fields:["summary"])}}}',
+                      {"j": f"key = {key}"})["getTests"]["results"]
+            if not r:
+                print(f"✗ {key} 없음")
+                continue
+            t = r[0]
+            note = "" if t["jira"]["summary"] == payload["title"] else f" | ⚠ 제목 다름 → MCP로 '{payload['title']}' 변경 필요"
+            print(f"{'✓' if apply else '•'} {key}: 스텝 {len(t['steps'])} → {len(payload['steps'])}{note}")
+            if apply:
+                x.replace_steps(t["issueId"], payload["steps"])
+            n += 1
+    print(f"\n{'교체' if apply else 'DRY 교체 대상'} {n}건")
+
 
 # ---------- 초안 갱신 ----------
 def set_cell(draft, line_no, value):
@@ -304,12 +335,15 @@ def main():
     ap.add_argument("--create", action="store_true", help="실제 생성 (없으면 dry)")
     ap.add_argument("--limit", type=int, default=0, help="생성 최대 건수 (0 = 제한 없음)")
     ap.add_argument("--review", action="store_true", help="검토용 업로드 ('검토 대기' 초안, 링크 없음, 제목에 (검토중))")
+    ap.add_argument("--sync", action="store_true", help="이미 올린 TC의 스텝을 초안으로 교체 (--create로 실행)")
     args = ap.parse_args()
     want = "검토 대기" if args.review else "승인"
 
     cfg = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
     paths = [Path(p) for p in args.drafts] or sorted(p for p in (ROOT / "drafts").glob("*.md") if not p.name.startswith("_"))
     pid = cfg["tc_project"]["id"]
+    if args.sync:
+        return sync(paths, cfg, args.create)
 
     queue, blocked = [], 0
     for p in paths:

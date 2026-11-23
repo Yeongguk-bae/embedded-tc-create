@@ -7,7 +7,7 @@
 | Feature | AGSRS-121 [SID0600]Energy Control |
 | Test Case 필드 | Ready |
 | 기존 연결 TC | G2T-2748 |
-| 상태 | 검토 대기 |
+| 상태 | 검토 중 |
 
 > SRS만 보고 작성한 초안 (SRS 수정일 2026-11-18). 기존 TC G2T-2748과의 비교는 맨 아래 **기존 TC 비교** 참고.
 > `[추론]` = SRS 내용을 조합해 추론한 부분, `[확인 필요]` = SRS에 없어 채울 수 없는 부분.
@@ -20,7 +20,7 @@
 | 검증 REQ | REQ-SID0601-11, REQ-SID0601-12, REQ-SID0601-14, REQ-SID0601-16 |
 | Level1 Category | Energy Control |
 | Gen2 Project | ALL |
-| G2T | |
+| G2T | G2T-2854 |
 
 | # | Action | Data | Expected Result |
 |---|---|---|---|
@@ -52,7 +52,7 @@
 | 검증 REQ | REQ-SID0601-13, REQ-SID0601-15 |
 | Level1 Category | Energy Control |
 | Gen2 Project | ALL |
-| G2T | |
+| G2T | G2T-2855 |
 
 | # | Action | Data | Expected Result |
 |---|---|---|---|

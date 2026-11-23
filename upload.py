@@ -5,8 +5,11 @@
   python3 upload.py --create --limit 1   # 1건만 생성
   python3 upload.py --create             # 남은 건 모두 생성
   python3 upload.py drafts/AGSRS-685.md  # 특정 초안만
+  python3 upload.py --review [--create]  # 검토용: '검토 대기' 초안을 SRS 링크 없이 올림
 
-대상: 상태가 '승인'이고 G2T 칸이 빈 TC. 생성 후 초안에 G2T 키를 기록한다.
+대상: 상태가 '승인'(--review면 '검토 대기')이고 G2T 칸이 빈 TC. 생성 후 초안에 G2T 키를 기록한다.
+--review: [확인 필요]/[추론]/[첨부 필요]가 있어도 올리고 제목 끝에 review_suffix('(검토중)')를 붙인다.
+          SRS·개발 티켓 링크는 걸지 않고(검토 통과 후 연결), 이미 연결된 TC가 있어도 막지 않는다.
 환경변수 XRAY_CLIENT_ID, XRAY_CLIENT_SECRET 필요 (dry도 중복 확인을 위해 인증한다).
 """
 import argparse
@@ -23,6 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 XRAY = "https://xray.cloud.getxray.app/api/v2"
 MARKERS = ("[확인 필요]", "[첨부 필요]")
+REVIEW_MARKERS = MARKERS + ("[추론]",)  # 사람 검토가 필요한 표시
 STEP_HEADER = ["#", "Action", "Data", "Expected Result"]
 
 
@@ -142,12 +146,12 @@ def check_dev(meta, title, cat, cfg, errors):
     return dev_key
 
 
-def build(draft, tc, cfg):
+def build(draft, tc, cfg, review=False):
     """TC 1건의 업로드 payload를 만들고 규칙 위반을 errors로 반환."""
     errors, meta, f = [], draft["meta"], tc["fields"]
     if "개발 티켓" in meta:
         dev_key = check_dev(meta, f.get("제목", ""), f.get("Level1 Category", ""), cfg, errors)
-        return build_common(draft, tc, cfg, errors, None, dev_key)
+        return build_common(draft, tc, cfg, errors, None, dev_key, cfg["xray_folder"], review)
     srs_key, srs_title = parse_ref(meta.get("SRS"))
     _, epic_title = parse_ref(meta.get("Epic"))
     _, feat_title = parse_ref(meta.get("Feature"))
@@ -182,15 +186,20 @@ def build(draft, tc, cfg):
         errors.append("Intergration은 자동 생성에서 사용하지 않음 (3. Jira 필드)")
     elif cat not in cfg["level1"]:
         errors.append(f"Level1 Category {cat!r}가 config.json level1에 없음 → 보강 요청")
-    return build_common(draft, tc, cfg, errors, None if exempt else srs_key, None)
+    folder = f"{cfg['xray_folder']}/{m.group(2)} (AI)/{m.group(3)} (AI)" if m else cfg["xray_folder"]
+    return build_common(draft, tc, cfg, errors, None if exempt else srs_key, None, folder, review)
 
 
-def build_common(draft, tc, cfg, errors, srs_key, dev_key):
+def build_common(draft, tc, cfg, errors, srs_key, dev_key, folder, review=False):
     """규칙 공통 검사(Gen2 Project·스텝) + payload. srs_key/dev_key 중 하나로 링크한다 (둘 다 없으면 SRS 연결 예외)."""
     f, title, cat = tc["fields"], tc["fields"].get("제목", ""), tc["fields"].get("Level1 Category", "")
-    for m in MARKERS:
-        if m in tc["text"]:
-            errors.append(f"{m} 표시가 남아 있음")
+    if review:
+        if any(m in tc["text"] for m in REVIEW_MARKERS):
+            title += cfg["review_suffix"]
+    else:
+        for m in MARKERS:
+            if m in tc["text"]:
+                errors.append(f"{m} 표시가 남아 있음")
     gp = f.get("Gen2 Project") or cfg["defaults"]["gen2_project"]
     if gp not in cfg["gen2_project"]:
         errors.append(f"Gen2 Project {gp!r} 값 오류 ({'/'.join(cfg['gen2_project'])})")
@@ -221,10 +230,12 @@ def build_common(draft, tc, cfg, errors, srs_key, dev_key):
     elif dev_key:
         link = {"key": dev_key, **cfg["dev_link_type"]}
         fields["labels"] = fields.get("labels", []) + [cfg["srs_pending_label"]]
+    if review:
+        link = None
     jira = {"fields": fields}
     if link:
         jira["update"] = {"issuelinks": [{"add": {"type": {"name": link["name"]}, "outwardIssue": {"key": link["key"]}}}]}
-    return {"srs": srs_key, "dev": dev_key, "link": link, "title": title, "jira": jira, "steps": steps,
+    return {"srs": srs_key, "dev": dev_key, "link": link, "title": title, "jira": jira, "steps": steps, "folder": folder,
             "summary": {"Level1": cat or "(비움)", "Gen2 Project": gp, "Labels": ",".join(fields.get("labels", []))}}, errors
 
 
@@ -292,11 +303,13 @@ def main():
     ap.add_argument("drafts", nargs="*", help="초안 파일 (기본: drafts/*.md, _로 시작하는 파일 제외)")
     ap.add_argument("--create", action="store_true", help="실제 생성 (없으면 dry)")
     ap.add_argument("--limit", type=int, default=0, help="생성 최대 건수 (0 = 제한 없음)")
+    ap.add_argument("--review", action="store_true", help="검토용 업로드 ('검토 대기' 초안, 링크 없음, 제목에 (검토중))")
     args = ap.parse_args()
+    want = "검토 대기" if args.review else "승인"
 
     cfg = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
     paths = [Path(p) for p in args.drafts] or sorted(p for p in (ROOT / "drafts").glob("*.md") if not p.name.startswith("_"))
-    pid, folder = cfg["tc_project"]["id"], cfg["xray_folder"]
+    pid = cfg["tc_project"]["id"]
 
     queue, blocked = [], 0
     for p in paths:
@@ -306,10 +319,10 @@ def main():
             if tc["fields"].get("G2T"):
                 continue
             label = f"{p.name} / {tc['name']}"
-            if status != "승인":
-                print(f"- 건너뜀 {label}: 상태 '{status}' (승인 후 업로드)")
+            if status != want:
+                print(f"- 건너뜀 {label}: 상태 '{status}' ('{want}'만 업로드)")
                 continue
-            payload, errors = build(d, tc, cfg)
+            payload, errors = build(d, tc, cfg, args.review)
             if errors:
                 blocked += 1
                 print(f"✗ 차단 {label}: {payload['title']}")
@@ -333,7 +346,9 @@ def main():
         if payload["srs"]:
             linked = [t["key"] for t in x.tests(f'project = {cfg["tc_project"]["key"]} AND issue in linkedIssues("{payload["srs"]}", "{cfg["srs_link_type"]["inward"]}")')]
             linked = [k for k in linked if k not in own]
-            if linked:
+            if linked and args.review:
+                print(f"  ℹ {label}: {payload['srs']}에 이미 연결된 TC {', '.join(linked)} (검토용이라 링크 없이 진행)")
+            elif linked:
                 dup.append(f"{payload['srs']}에 이미 연결된 TC: {', '.join(linked)} (5. 중복 방지)")
         if dup:
             blocked += 1
@@ -345,12 +360,19 @@ def main():
 
     if args.limit:
         ready = ready[: args.limit]
-    has_folder = x.folder_exists(pid, folder)
-    print(f"\n폴더 {folder}: {'있음' if has_folder else '없음 → 생성 예정'}")
+    missing = []  # 없는 폴더 (상위부터)
+    for path in dict.fromkeys(p["folder"] for _, _, p, _ in ready):
+        parts = path.split("/")
+        for i in range(2, len(parts) + 1):
+            sub = "/".join(parts[:i])
+            if sub not in missing and not x.folder_exists(pid, sub):
+                missing.append(sub)
+        print(f"\n폴더 {path}: {'없음 → 생성 예정' if path in missing else '있음'}")
     print(f"{'생성' if args.create else 'DRY'} 대상 {len(ready)}건 (차단 {blocked}건)\n")
     for d, tc, payload, label in ready:
         print(f"• {label}: {payload['title']}")
-        ref = f"개발 티켓 {payload['dev']} ({payload['link']['name']})" if payload["dev"] else f"SRS {payload['srs'] or '연결 예외'}"
+        ref = f"개발 티켓 {payload['dev']} ({(payload['link'] or {}).get('name', '링크 없음')})" if payload["dev"] else f"SRS {payload['srs'] or '연결 예외'}"
+        ref += " | 링크 안 함 (검토 통과 후)" if args.review else ""
         print(f"    {ref} | " + " | ".join(f"{k} {v}" for k, v in payload["summary"].items())
               + f" | 스텝 {len(payload['steps'])}")
         if not args.create:
@@ -362,13 +384,13 @@ def main():
         print("\nDRY 완료. 생성하려면 --create --limit 1")
         return 0
 
-    if not has_folder:
-        x.create_folder(pid, folder)
-        print(f"폴더 생성: {folder}")
+    for path in missing:
+        x.create_folder(pid, path)
+        print(f"폴더 생성: {path}")
     failed = 0
     for d, tc, payload, label in ready:
         try:
-            key, warnings = x.create_test(payload, folder)
+            key, warnings = x.create_test(payload, payload["folder"])
         except RuntimeError as e:
             failed += 1
             print(f"✗ 생성 실패 {label}: {e}")
@@ -383,7 +405,7 @@ def main():
             note = " | 링크 OK" if ok else f" | ⚠ {lk['key']} {lk['name']} 링크 없음 → MCP로 연결 필요"
         print(f"✓ {key} {payload['title']}{note}" + (f" | warnings {warnings}" if warnings else ""))
         if all(t["fields"].get("G2T") for t in d["tcs"]) and "상태" in d["meta_lines"]:
-            set_cell(d, d["meta_lines"]["상태"], "업로드 완료")
+            set_cell(d, d["meta_lines"]["상태"], "검토 중" if args.review else "업로드 완료")
     return 1 if failed else 0
 
 

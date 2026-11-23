@@ -36,6 +36,10 @@ SRS가 이 문서의 규칙(이후 추가되는 규칙 포함)대로 TC를 작�
 3. **규칙 검사**: 계층·내용·필드가 규칙에 맞는지 본다. 부족하면 **SRS 보강 요청** 목록에 올린다 (대전제).
 4. **중복 확인** (5번): 이미 연결된 TC가 있으면 초안의 `기존 연결 TC`에 적고 사용자에게 알린다.
 5. **초안 작성**: `drafts/<SRS키>.md` (아래 **초안 형식**), 상태 `검토 대기`. commit·push 후 사용자에게 요약 보고.
+   - 사람이 Jira에서 직접 봐야 하면 **검토용 업로드**: `python3 upload.py --review` (dry) → `--review --create --limit 1` → `--review --create`.
+     - `[확인 필요]`/`[추론]`/`[첨부 필요]`가 있는 TC는 제목 끝에 ` (검토중)`(`config.json`의 `review_suffix`)을 붙인다.
+     - SRS·개발 티켓 링크는 **걸지 않는다** (검토 통과 후 연결). 초안 상태는 `검토 중`이 된다.
+     - 검토 통과 후: 초안 수정 → Jira TC 내용 갱신, 제목에서 ` (검토중)` 제거, `Test` 링크 추가, 상태 `업로드 완료`.
 6. **사용자 검토**: 사용자가 승인하면 상태를 `승인`으로 바꾼다. 보강 요청 SRS는 `보강 요청` 상태로 두고 업로드하지 않는다.
 7. **업로드**: `python3 upload.py` (dry) → `--create --limit 1` → 사용자 확인 → `--create`.
 8. **링크 확인**: upload.py가 `⚠ Test 링크 없음`을 출력하면 Atlassian MCP로 `Test` 링크(TC `tests` SRS)를 추가한다.
@@ -217,6 +221,7 @@ SRS가 이 문서의 규칙(이후 추가되는 규칙 포함)대로 TC를 작�
   - `_`로 시작하는 파일은 업로드 대상에서 제외된다.
 - 머리 표(`| 항목 | 값 |`): `SRS` / `Epic` / `Feature`는 `<키> <Jira 제목 그대로>`, `Test Case 필드`, `기존 연결 TC`, `상태`.
   - 상태: `검토 대기` → `승인`(사용자) → `업로드 완료`(upload.py) / `보강 요청`
+    - 검토용 업로드: `검토 대기` → `검토 중`(upload.py `--review`) → 검토 통과 후 `업로드 완료`
   - SRS 연결 예외 TC(4번)는 `SRS` 칸을 비워도 된다.
   - 개발 티켓 기반 임시 TC(10번): 파일 `drafts/<개발 티켓 키>.md`, 머리 표는 `SRS`/`Epic`/`Feature` 대신 `개발 티켓` (`<키> <Jira 제목 그대로>`). `Level1 Category`는 비운다. 템플릿: [`drafts/_TEMPLATE_DEV.md`](../../../drafts/_TEMPLATE_DEV.md)
 - `## TC n` 섹션: 필드 표(`제목`, `검증 REQ`, `Level1 Category`, `Gen2 Project`, `G2T`) + 스텝 표 `| # | Action | Data | Expected Result |`.
@@ -243,6 +248,7 @@ python3 upload.py                      # dry: 규칙 검사 + 중복 확인 + �
 python3 upload.py --create --limit 1   # 1건만 생성 → Jira에서 확인
 python3 upload.py --create             # 남은 건 모두 생성
 python3 upload.py drafts/AGSRS-685.md  # 특정 초안만
+python3 upload.py --review [--create]  # 검토용 ('검토 대기' 초안, 링크 없음, 제목에 (검토중))
 ```
 - 대상: 상태 `승인` + `G2T` 칸이 빈 TC.
 - 차단(업로드 안 함): `[확인 필요]`/`[첨부 필요]` 남음, 제목·Level1 Category가 Feature/Epic과 불일치, `Intergration`, 첨부 파일 없음, Action 빈 스텝, 같은 제목 TC 존재(대소문자 무시), SRS에 이미 연결된 다른 TC 존재.
@@ -251,4 +257,6 @@ python3 upload.py drafts/AGSRS-685.md  # 특정 초안만
 - 필드: `fixed_fields`(System·TC Owner·Device Required YES·Labels) + Level1 Category·Gen2 Project를 옵션 ID로 설정.
 - 개발 티켓 TC: Level1 Category는 보내지 않고, 레이블 `SRS-Pending`을 추가하며, 개발 티켓에 `Relates` 링크(`config.json`의 `dev_link_type`)를 건다. 폴더는 `xray_folder` 최상위.
 - SRS 링크: `jira.update.issuelinks`로 `Test` 링크(개발 티켓 TC는 `Relates`)를 함께 보내고, 생성 후 JQL `linkedIssues`로 확인한다. Xray GraphQL에는 링크 mutation이 없으므로, 링크가 없으면 MCP로 추가한다.
-- 생성 후 초안에 G2T 키, 모든 TC 완료 시 상태 `업로드 완료`를 기록한다.
+- 폴더: SRS TC는 `<xray_folder>/<대분류> (AI)/<중분류> (AI)` (없으면 상위부터 생성), 개발 티켓 TC는 `xray_folder` 최상위.
+- 생성 후 초안에 G2T 키, 모든 TC 완료 시 상태 `업로드 완료`(`--review`면 `검토 중`)를 기록한다.
+- `--review`: 대상 상태 `검토 대기`. 마커가 있어도 차단하지 않고 제목에 ` (검토중)`을 붙인다. 링크를 보내지 않으며, SRS에 이미 연결된 TC는 알림만 한다 (같은 제목 TC는 여전히 차단).

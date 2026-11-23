@@ -32,8 +32,8 @@ QUERY = """query($p:String!,$path:String!,$s:Int!,$l:Int!,$f:[String]){
   total results{ folder{path} jira(fields:$f) steps{ action data result } } } }"""
 
 FONT = "맑은 고딕"
-# 단색 테마: MAIN 한 가지 색과 그 옅은 색만 사용
-INK, MAIN, TINT, BAND, GRAY = "343A40", "7048E8", "E5DBFF", "F8F5FF", "868E96"
+# 단색 테마(연한 녹색): HEAD = 두 시트 공통 헤더 배경, MAIN = 제목·강조 글자, TINT = 강조 행 배경
+INK, MAIN, HEAD, TINT, GRAY = "343A40", "2B8A3E", "C3E6CB", "EBFBEE", "868E96"
 THIN, LINE = Side(style="thin", color="D9D9D9"), Side(style="medium", color="595959")
 
 
@@ -43,6 +43,23 @@ def font(size=10, bold=False, color="000000", **kw):
 
 def fill(color):
     return PatternFill("solid", fgColor=color)
+
+
+LINE_PT, PAD_PT, MAX_PT = 14.5, 6, 409  # 맑은 고딕 10pt 한 줄 높이, 위아래 여백, Excel 최대 행 높이
+
+
+def text_lines(text, width):
+    """열 너비(width)에서 줄바꿈될 때의 줄 수를 넉넉하게 추정 (한글 등 전각 문자는 2칸)."""
+    usable = max(width - 2, 1)
+    n = 0
+    for para in str(text or "").split("\n"):
+        w = sum(2 if ord(ch) > 0x2E80 else 1.1 for ch in para)
+        n += max(1, -(-int(w) // int(usable)))
+    return n
+
+
+def lines_pt(n):
+    return n * LINE_PT + PAD_PT
 
 
 def opt(v):
@@ -91,7 +108,7 @@ def tc_sheet(wb, tests, cfg):
     ws.append(header)
     ws.row_dimensions[1].height = 28
     for i, (c, w) in enumerate(zip(ws[1], widths), 1):
-        c.font, c.fill = font(10, True, INK), fill("F2F2F2")
+        c.font, c.fill = font(10, True, INK), fill(HEAD)
         c.alignment = Alignment(horizontal="center", vertical="center")
         c.border = Border(left=THIN, right=THIN, top=THIN, bottom=LINE)
         ws.column_dimensions[get_column_letter(i)].width = w
@@ -104,15 +121,23 @@ def tc_sheet(wb, tests, cfg):
         head = {1: j["key"], 2: j.get("summary"), 6: opt(j.get(cfg["gen2_project_field"])),
                 7: opt(j.get("customfield_13867")), 8: opt(j.get("priority")), 9: " / ".join(tags[1:3])}
         first, last = row, row + len(steps) - 1
+        heights = []
         for k, s in enumerate(steps):
             vals = {3: s.get("action") or "", 4: s.get("data") or "", 5: s.get("result") or ""}
+            heights.append(max(text_lines(v, widths[col - 1]) for col, v in vals.items()))
             for col in range(1, 10):
-                c = ws.cell(row, col, head.get(col) if k == 0 else vals.get(col))
+                c = ws.cell(row, col, (head[col] if k == 0 else None) if col in head else vals[col])
                 c.font = font(color=INK)
                 c.alignment = Alignment(wrap_text=True, vertical="center" if col in head else "top",
                                         horizontal="center" if col in (1, 6, 7, 8) else "left")
                 c.border = Border(left=THIN, right=THIN, top=THIN, bottom=LINE if row == last or (k == 0 and col in head) else THIN)
             row += 1
+        # 병합 셀(Summary 등)은 TC 전체 높이 안에 들어가야 함 → 모자라면 마지막 스텝 행을 늘림
+        need = max(text_lines(v, widths[col - 1]) for col, v in head.items())
+        heights = [lines_pt(h) for h in heights]
+        heights[-1] += max(0, lines_pt(need) - sum(heights))
+        for i, h in enumerate(heights):
+            ws.row_dimensions[first + i].height = min(h, MAX_PT)
         key = ws.cell(first, 1)
         key.hyperlink = f"https://{cfg['jira_site']}/browse/{j['key']}"
         key.font = font(10, color="0563C1", underline="single")
@@ -134,8 +159,10 @@ def tc_sheet(wb, tests, cfg):
 def header_cells(ws, cells, labels):
     for c, h in zip(cells, labels):
         cell = ws[c]
-        cell.value, cell.font, cell.fill = h, font(10, True, "FFFFFF"), fill(MAIN)
+        cell.value, cell.font, cell.fill = h, font(10, True, INK), fill(HEAD)
         cell.alignment = Alignment(horizontal="center", vertical="center")
+        cell.border = Border(left=THIN, right=THIN, top=THIN, bottom=LINE)
+        ws.row_dimensions[cell.row].height = 22
 
 
 def body_row(ws, cells, values, bold=False, bg=None):
@@ -145,31 +172,32 @@ def body_row(ws, cells, values, bold=False, bg=None):
         cell.alignment = Alignment(horizontal="left" if i == 0 else "center", vertical="center")
         if bg:
             cell.fill = fill(bg)
+        ws.row_dimensions[cell.row].height = 20
 
 
 def summary_sheet(wb, folder, tests, tree, cfg):
     ws = wb.create_sheet("Summary", 0)
     ws.sheet_view.showGridLines = False
-    for col, w in zip("ABCDEFG", [2, 46, 12, 3, 16, 10, 3]):
+    for col, w in zip("ABCDEFG", [2, 62, 12, 3, 18, 12, 3]):
         ws.column_dimensions[col].width = w
 
     ws["B2"] = f"{folder.strip('/')} TC Export"
     ws["B2"].font = font(18, True, MAIN)
     ws["B3"] = f"G2T Xray Test Repository  ·  {folder}  ·  {datetime.datetime.now():%Y-%m-%d %H:%M} 기준"
     ws["B3"].font = font(10, color=GRAY)
-    ws.row_dimensions[2].height = 28
+    ws.row_dimensions[2].height, ws.row_dimensions[3].height = 32, 18
 
     l1 = [r for r in tree if r[0] == 1]
     for (a, b), (label, value) in zip([("B", "B"), ("C", "F")], [("전체 TC", len(tests)), ("대분류 폴더", len(l1))]):
         ws.merge_cells(f"{a}5:{b}5")
         ws.merge_cells(f"{a}6:{b}6")
         ws[f"{a}5"], ws[f"{a}6"] = label, value
-        ws[f"{a}5"].font, ws[f"{a}6"].font = font(10, True, "FFFFFF"), font(20, True, MAIN)
-        for r, bg in ((5, MAIN), (6, BAND)):
+        ws[f"{a}5"].font, ws[f"{a}6"].font = font(10, True, INK), font(20, True, MAIN)
+        for r, bg in ((5, HEAD), (6, TINT)):
             for c in ws[f"{a}{r}:{b}{r}"][0]:
                 c.fill = fill(bg)
                 c.alignment = Alignment(horizontal="center", vertical="center")
-    ws.row_dimensions[5].height, ws.row_dimensions[6].height = 20, 34
+    ws.row_dimensions[5].height, ws.row_dimensions[6].height = 22, 38
 
     # 분포
     def dist(top, left, title, counter):

@@ -11,7 +11,7 @@ SRS → TC 초안(drafts/) → 사용자 검토·승인 → Xray 업로드 → �
 | `.github/skills/embedded-tc-xray/SKILL.md` | 스킬 정의 (계속 다듬는 중) |
 | `drafts/` | SRS별 TC 초안 (`<SRS키>.md`, 템플릿 `_TEMPLATE.md`) |
 | `upload.py` | 승인된 초안 → G2T Xray Test 업로드 (dry → `--create --limit 1` → `--create`) |
-| `export.py` | Xray 폴더(하위 포함) TC → xlsx export (`python3 export.py ["/폴더"]`, Summary 시트(건수·분포·폴더 계층) + TC List 시트: 열 Key(링크)·Summary·Action·Data·Expected Result·Gen2 Project·System·Priority·대분류/중분류 (Action·Data·Expected Result 외 TC별 병합), 읽기 전용, openpyxl 필요) |
+| `export.py` | Xray 폴더(하위 포함) TC → xlsx export (`python3 export.py ["/폴더"]`, Summary 시트(TC 수·분포·대분류별 TC) + TC List 시트: 열 Key(링크)·Summary·Action·Data·Expected Result·Gen2 Project·System·Priority·대분류/중분류 (Action·Data·Expected Result 외 TC별 병합), 읽기 전용, openpyxl 필요) |
 | `exports/` | export 결과 xlsx |
 | `config.json` | Jira/Xray 필드 ID·옵션·업로드 폴더 |
 | `docs/` | 참고 문서 |

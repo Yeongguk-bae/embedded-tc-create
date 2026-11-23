@@ -6,7 +6,7 @@
   python3 export.py -o out.xlsx                       # 출력 파일 지정
 
 시트
-  Summary : TC·스텝 건수, Gen2 Project·Priority 분포, Xray 폴더 계층(직접 TC / 하위 포함 TC, 중분류는 그룹으로 접기/펼치기)
+  Summary : TC 건수, Gen2 Project·Priority 분포, 대분류 폴더별 TC 수(하위 폴더 포함)
   TC List : Key(Jira 링크) / Summary / Action / Data / Expected Result / Gen2 Project / System / Priority /
             대분류/중분류(Summary의 2·3번째 [..]). 스텝 1개 = 1행, Action·Data·Expected Result 외 열은 TC 단위로 병합.
             TC 순서는 Xray 폴더 순서.
@@ -20,7 +20,6 @@ from collections import Counter
 from pathlib import Path
 
 from openpyxl import Workbook
-from openpyxl.formatting.rule import DataBarRule
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
@@ -33,14 +32,9 @@ QUERY = """query($p:String!,$path:String!,$s:Int!,$l:Int!,$f:[String]){
   total results{ folder{path} jira(fields:$f) steps{ action data result } } } }"""
 
 FONT = "맑은 고딕"
-INK, VIOLET, TEAL, BAND, GRAY, MUTED = "343A40", "7048E8", "12B886", "F8F5FF", "868E96", "ADB5BD"
-THIN, LINE = Side(style="thin", color="DEE2E6"), Side(style="medium", color="B197FC")
-# 카드: (제목 배경, 값 배경, 값 글자)
-CARDS = [("FF6B6B", "FFF0F0", "E03131"), ("FCC419", "FFF9DB", "E67700"),
-         ("20C997", "E6FCF5", "087F5B"), ("339AF0", "E7F5FF", "1864AB")]
-# 대분류 색 (배경, 글자) — 순서대로 돌려 씀
-CATS = [("FFE3E3", "E03131"), ("FFF3BF", "E67700"), ("D3F9D8", "2B8A3E"), ("D0EBFF", "1971C2"),
-        ("E5DBFF", "6741D9"), ("FFE8CC", "D9480F"), ("C3FAE8", "0C8599"), ("FFDEEB", "C2255C")]
+# 단색 테마: MAIN 한 가지 색과 그 옅은 색만 사용
+INK, MAIN, TINT, BAND, GRAY = "343A40", "7048E8", "E5DBFF", "F8F5FF", "868E96"
+THIN, LINE = Side(style="thin", color="D9D9D9"), Side(style="medium", color="595959")
 
 
 def font(size=10, bold=False, color="000000", **kw):
@@ -89,7 +83,7 @@ def folder_tree(x, project_id, path):
 
 
 # ---------- TC List ----------
-def tc_sheet(wb, tests, cfg, cat_color):
+def tc_sheet(wb, tests, cfg):
     ws = wb.create_sheet("TC List")
     header = ["Key", "Summary", "Action", "Data", "Expected Result", "Gen2 Project", "System", "Priority",
               "대분류 / 중분류"]
@@ -97,22 +91,19 @@ def tc_sheet(wb, tests, cfg, cat_color):
     ws.append(header)
     ws.row_dimensions[1].height = 28
     for i, (c, w) in enumerate(zip(ws[1], widths), 1):
-        c.font, c.fill = font(10, True, "FFFFFF"), fill(VIOLET if i <= 5 else TEAL)
+        c.font, c.fill = font(10, True, INK), fill("F2F2F2")
         c.alignment = Alignment(horizontal="center", vertical="center")
-        c.border = Border(left=Side(style="thin", color="FFFFFF"), right=Side(style="thin", color="FFFFFF"))
+        c.border = Border(left=THIN, right=THIN, top=THIN, bottom=LINE)
         ws.column_dimensions[get_column_letter(i)].width = w
 
     row = 2
-    for n, t in enumerate(tests):
+    for t in tests:
         j = t["jira"]
         steps = t.get("steps") or [{}]
         tags = re.findall(r"\[([^\]]*)\]", re.match(r"^(\[[^\]]*\]\s*)*", j.get("summary") or "").group(0))
         head = {1: j["key"], 2: j.get("summary"), 6: opt(j.get(cfg["gen2_project_field"])),
                 7: opt(j.get("customfield_13867")), 8: opt(j.get("priority")), 9: " / ".join(tags[1:3])}
         first, last = row, row + len(steps) - 1
-        bg = fill(BAND) if n % 2 else None
-        parts = ((t.get("folder") or {}).get("path") or "").split("/")
-        cat = cat_color.get(parts[2]) if len(parts) > 2 else None
         for k, s in enumerate(steps):
             vals = {3: s.get("action") or "", 4: s.get("data") or "", 5: s.get("result") or ""}
             for col in range(1, 10):
@@ -120,15 +111,11 @@ def tc_sheet(wb, tests, cfg, cat_color):
                 c.font = font(color=INK)
                 c.alignment = Alignment(wrap_text=True, vertical="center" if col in head else "top",
                                         horizontal="center" if col in (1, 6, 7, 8) else "left")
-                c.border = Border(left=THIN, right=THIN, top=THIN, bottom=LINE if row == last else THIN)
-                if bg:
-                    c.fill = bg
-                if col == 9 and cat:
-                    c.fill, c.font = fill(cat[0]), font(10, True, cat[1])
+                c.border = Border(left=THIN, right=THIN, top=THIN, bottom=LINE if row == last or (k == 0 and col in head) else THIN)
             row += 1
         key = ws.cell(first, 1)
         key.hyperlink = f"https://{cfg['jira_site']}/browse/{j['key']}"
-        key.font = font(10, True, "1C7ED6", underline="single")
+        key.font = font(10, color="0563C1", underline="single")
         if last > first:
             for col in head:
                 ws.merge_cells(start_row=first, start_column=col, end_row=last, end_column=col)
@@ -144,111 +131,76 @@ def tc_sheet(wb, tests, cfg, cat_color):
 
 
 # ---------- Summary ----------
-def summary_sheet(wb, folder, tests, tree, n_rows, cfg, cat_color):
+def header_cells(ws, cells, labels):
+    for c, h in zip(cells, labels):
+        cell = ws[c]
+        cell.value, cell.font, cell.fill = h, font(10, True, "FFFFFF"), fill(MAIN)
+        cell.alignment = Alignment(horizontal="center", vertical="center")
+
+
+def body_row(ws, cells, values, bold=False, bg=None):
+    for i, (c, v) in enumerate(zip(cells, values)):
+        cell = ws[c]
+        cell.value, cell.font, cell.border = v, font(10, bold, INK), Border(bottom=THIN)
+        cell.alignment = Alignment(horizontal="left" if i == 0 else "center", vertical="center")
+        if bg:
+            cell.fill = fill(bg)
+
+
+def summary_sheet(wb, folder, tests, tree, cfg):
     ws = wb.create_sheet("Summary", 0)
     ws.sheet_view.showGridLines = False
-    for col, w in zip("ABCDEFGH", [2, 46, 12, 14, 30, 3, 18, 10]):
+    for col, w in zip("ABCDEFG", [2, 46, 12, 3, 16, 10, 3]):
         ws.column_dimensions[col].width = w
 
     ws["B2"] = f"{folder.strip('/')} TC Export"
-    ws["B2"].font = font(20, True, VIOLET)
-    ws["B3"] = (f"G2T Xray Test Repository  ·  {folder}  ·  "
-                f"{datetime.datetime.now():%Y-%m-%d %H:%M} 기준")
+    ws["B2"].font = font(18, True, MAIN)
+    ws["B3"] = f"G2T Xray Test Repository  ·  {folder}  ·  {datetime.datetime.now():%Y-%m-%d %H:%M} 기준"
     ws["B3"].font = font(10, color=GRAY)
-    ws.row_dimensions[2].height = 30
+    ws.row_dimensions[2].height = 28
 
-    n_steps = sum(len(t.get("steps") or []) for t in tests)
-    no_step = sum(1 for t in tests if not t.get("steps"))
     l1 = [r for r in tree if r[0] == 1]
-    l2 = [r for r in tree if r[0] == 2]
-    cards = [("전체 TC", len(tests)), ("전체 스텝", n_steps), ("대분류 폴더", len(l1)),
-             ("중분류 폴더", f"{sum(1 for r in l2 if r[4])} / {len(l2)}")]
-    spots = [("B", "B"), ("C", "D"), ("E", "E"), ("G", "H")]
-    for (a, b), (label, value), (c1, c2, c3) in zip(spots, cards, CARDS):
+    for (a, b), (label, value) in zip([("B", "B"), ("C", "F")], [("전체 TC", len(tests)), ("대분류 폴더", len(l1))]):
         ws.merge_cells(f"{a}5:{b}5")
         ws.merge_cells(f"{a}6:{b}6")
         ws[f"{a}5"], ws[f"{a}6"] = label, value
-        ws[f"{a}5"].font, ws[f"{a}6"].font = font(10, True, "FFFFFF"), font(22, True, c3)
-        for r, bg in ((5, c1), (6, c2)):
+        ws[f"{a}5"].font, ws[f"{a}6"].font = font(10, True, "FFFFFF"), font(20, True, MAIN)
+        for r, bg in ((5, MAIN), (6, BAND)):
             for c in ws[f"{a}{r}:{b}{r}"][0]:
                 c.fill = fill(bg)
                 c.alignment = Alignment(horizontal="center", vertical="center")
-    ws.row_dimensions[5].height, ws.row_dimensions[6].height = 20, 36
-    ws["B7"] = (f"중분류 폴더: TC가 있는 폴더 / 전체 폴더  ·  스텝 없는 TC {no_step}건  ·  "
-                f"TC List 시트 {n_rows}행")
-    ws["B7"].font = font(9, color=GRAY)
+    ws.row_dimensions[5].height, ws.row_dimensions[6].height = 20, 34
 
-    # 분포 표
-    def dist(top, left, title, counter, color, tint):
+    # 분포
+    def dist(top, left, title, counter):
+        right = chr(ord(left) + 1)
         ws[f"{left}{top}"] = title
-        ws[f"{left}{top}"].font = font(12, True, color)
-        cols = [left, chr(ord(left) + 1)]
-        for c, h in zip(cols, ("값", "TC")):
-            cell = ws[f"{c}{top + 1}"]
-            cell.value, cell.font, cell.fill = h, font(10, True, "FFFFFF"), fill(color)
-            cell.alignment = Alignment(horizontal="center")
+        ws[f"{left}{top}"].font = font(11, True, MAIN)
+        header_cells(ws, [f"{left}{top + 1}", f"{right}{top + 1}"], ("값", "TC"))
         r = top + 2
         for k, v in counter.most_common():
-            ws[f"{cols[0]}{r}"], ws[f"{cols[1]}{r}"] = k or "(없음)", v
-            for c in cols:
-                ws[f"{c}{r}"].font = font(color=INK)
-                ws[f"{c}{r}"].border = Border(bottom=THIN)
-                if (r - top) % 2:
-                    ws[f"{c}{r}"].fill = fill(tint)
-            ws[f"{cols[1]}{r}"].alignment = Alignment(horizontal="center")
+            body_row(ws, [f"{left}{r}", f"{right}{r}"], (k or "(없음)", v))
             r += 1
         return r
 
     g2 = Counter(opt(t["jira"].get(cfg["gen2_project_field"])) for t in tests)
     pr = Counter(opt(t["jira"].get("priority")) for t in tests)
-    end = max(dist(9, "B", "Gen2 Project", g2, "F06595", "FFF0F6"),
-              dist(9, "G", "Priority", pr, "FF922B", "FFF4E6"))
+    end = max(dist(8, "B", "Gen2 Project", g2), dist(8, "E", "Priority", pr))
 
-    # 폴더 계층
+    # 폴더 계층: 대분류(최상위 하위 폴더)별 TC 수 (하위 폴더 포함)
     top = end + 1
-    ws[f"B{top}"] = "폴더 계층 (Xray Test Repository)"
-    ws[f"B{top}"].font = font(12, True, VIOLET)
-    hdr = top + 1
-    for c, h in zip("BCDE", ("폴더", "직접 TC", "하위 포함 TC", "비율")):
-        cell = ws[f"{c}{hdr}"]
-        cell.value, cell.font, cell.fill = h, font(10, True, "FFFFFF"), fill(TEAL)
-        cell.alignment = Alignment(horizontal="center", vertical="center")
-    ws.row_dimensions[hdr].height = 22
-    cat = None
-    total = tree[0][4] or 1
-    r = hdr + 1
-    for i, (depth, name, _, direct, sub) in enumerate(tree):
-        is_last = depth == 2 and (i + 1 == len(tree) or tree[i + 1][0] < 2)
-        label = name if depth == 0 else ("▸ " + name if depth == 1 else ("└ " if is_last else "├ ") + name)
-        ws[f"B{r}"], ws[f"C{r}"], ws[f"D{r}"], ws[f"E{r}"] = label, direct, sub, sub / total
-        empty = sub == 0
-        if depth == 1:
-            cat = cat_color[name]
-        if depth == 0:
-            style = (font(11, True, "FFFFFF"), fill(VIOLET))
-        elif depth == 1:
-            style = (font(10, True, MUTED if empty else cat[1]), fill("F1F3F5" if empty else cat[0]))
-        else:
-            style = (font(10, color=MUTED if empty else INK), None)
-        for c in "BCDE":
-            cell = ws[f"{c}{r}"]
-            cell.font = style[0]
-            if style[1]:
-                cell.fill = style[1]
-            cell.border = Border(bottom=THIN)
-            cell.alignment = Alignment(horizontal="left" if c == "B" else "center", vertical="center",
-                                       indent=[0, 0, 2][depth] if c == "B" else 0)
-        ws[f"E{r}"].number_format = "0.0%"
-        if depth == 2:
-            ws.row_dimensions[r].outlineLevel = 1
+    ws[f"B{top}"] = "폴더별 TC (대분류, 하위 폴더 포함)"
+    ws[f"B{top}"].font = font(11, True, MAIN)
+    header_cells(ws, [f"B{top + 1}", f"C{top + 1}"], ("폴더", "TC"))
+    root = tree[0]
+    r = top + 2
+    body_row(ws, [f"B{r}", f"C{r}"], (root[1], root[4]), bold=True, bg=TINT)
+    for _, name, _, _, sub in l1:
         r += 1
-    ws.conditional_formatting.add(f"E{hdr + 2}:E{r - 1}",
-                                  DataBarRule(start_type="num", start_value=0, end_type="num", end_value=1,
-                                              color="FF8787"))
-    ws[f"B{r + 1}"] = "직접 TC: 그 폴더에 바로 있는 TC  ·  하위 포함 TC: 하위 폴더까지 합친 TC (Xray 화면의 괄호 숫자)"
-    ws[f"B{r + 1}"].font = font(9, color=GRAY)
-    ws.sheet_properties.outlinePr.summaryBelow = False
-    ws.freeze_panes = f"A{hdr + 1}"
+        body_row(ws, [f"B{r}", f"C{r}"], ("    " + name, sub))
+    if root[3]:
+        r += 1
+        body_row(ws, [f"B{r}", f"C{r}"], (f"    ({root[1]} 폴더에 바로 있는 TC)", root[3]))
     ws.page_setup.fitToWidth, ws.page_setup.fitToHeight = 1, 0
     ws.sheet_properties.pageSetUpPr.fitToPage = True
 
@@ -274,9 +226,8 @@ def main():
 
     wb = Workbook()
     wb.remove(wb.active)
-    cat_color = {r[1]: CATS[i % len(CATS)] for i, r in enumerate(r for r in tree if r[0] == 1)}
-    n_rows = tc_sheet(wb, tests, cfg, cat_color)
-    summary_sheet(wb, args.folder, tests, tree, n_rows, cfg, cat_color)
+    n_rows = tc_sheet(wb, tests, cfg)
+    summary_sheet(wb, args.folder, tests, tree, cfg)
     wb.active = 0
 
     out = Path(args.output) if args.output else (

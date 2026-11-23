@@ -21,7 +21,9 @@ description: SRS를 기반으로 Embedded TC를 작성하고 Jira Xray에 업로
 ## 대전제: SRS 보강 요청
 SRS가 이 문서의 규칙(이후 추가되는 규칙 포함)대로 TC를 작성하기에 **부족하거나 규칙에 어긋나면**, 추측해서 채우지 않고 **SRS 보강을 요청**한다.
 - 해당 SRS의 TC는 업로드하지 않는다 (초안은 `[확인 필요]` 표시로 남길 수 있음).
-- 보강 요청은 **사용자에게 목록으로 보고만** 한다 (Jira 댓글 등 SRS 이슈에 직접 쓰지 않음).
+- 보강 요청은 **사용자에게 목록으로 보고**하고, **해당 TC의 설명(description) 탭에 작성**한다 (Jira 댓글 등 SRS 이슈에는 직접 쓰지 않음).
+  - 초안 `## SRS 보강 요청` 표를 upload.py가 TC 생성 시 설명에 넣는다. `TC` 열에 TC 번호를 적으면 그 TC에만 넣는다 (비우면 초안의 모든 TC).
+  - 이미 올린 TC의 설명은 MCP `editJiraIssue`로 갱신한다 (`--sync`는 스텝만 교체).
 - 보강 요청 항목: SRS 키, 어긋난 규칙(번호), 부족한 내용, 필요한 보강 내용.
 
 | 대상 | 보강 요청 예시 |
@@ -247,12 +249,12 @@ SRS는 **무엇을 확인할지**(MQTT·로그·DB)는 쓰지만 **시험자가 
   - `G2T`는 비워 둔다. 업로드 후 upload.py가 키를 기록하고, 키가 있는 TC는 다시 올리지 않는다.
   - 셀 안 `|`는 `\|`, 줄바꿈은 `<br>`. `` `명령어` ``는 업로드 시 Jira wiki `{{명령어}}`로 바뀐다.
   - Data 첨부 파일은 `drafts/attachments/<SRS키>/<파일명>`에 두고 Data 칸에 `` `파일명` ``으로 적는다.
-- `## SRS 보강 요청` 섹션: `| 규칙 | 부족한 내용 | 필요한 보강 |` (없으면 비움).
+- `## SRS 보강 요청` 섹션: `| TC | 규칙 | 부족한 내용 | 필요한 보강 |` (없으면 비움). TC 생성 시 해당 TC의 설명에 들어간다 (`TC` 비우면 모든 TC).
 
 ## Xray 업로드
 - 인증 `POST https://xray.cloud.getxray.app/api/v2/authenticate`, GraphQL `/api/v2/graphql`.
 - 저장 위치: 프로젝트 **AC GEN2 SQA TC (G2T)** Test Repository 최상위 폴더 **`/Gen2 - Embedded(AI Generated)`** (`config.json`의 `xray_folder`).
-  - 자동 생성 TC는 모두 이 폴더에만 넣는다. 기존 수동 TC 폴더 `/Gen2 - Embedded`에는 넣지 않는다.
+  - **모든 TC(SRS TC, 개발 티켓 TC, 검토용 포함)는 이 AI 검토 폴더에만 올린다.** 기존 수동 TC 폴더 `/Gen2 - Embedded`에는 직접 넣지 않는다.
   - 하위 폴더: `/Gen2 - Embedded`의 `<대분류>/<중분류>` 구조(138개)를 그대로 복사하고 이름 끝에 ` (AI)`를 붙였다 (예: `/Gen2 - Embedded(AI Generated)/Energy Control (AI)/TOU Support (AI)`). 새 폴더를 만들 때도 ` (AI)`를 붙인다.
   - 운영 흐름 (git 브랜치 비유): `/Gen2 - Embedded` = **main**(검증된 TC), `(AI Generated)` = **작업 브랜치**(AI 생성 TC 대기 공간).
     1. 이 스킬로 생성한 TC는 항상 `(AI Generated)`에 저장한다.
@@ -274,7 +276,7 @@ python3 upload.py --sync [--create] drafts/AGSRS-679.md  # 이미 올린 TC(G2T 
 - 차단(업로드 안 함): `[확인 필요]`/`[첨부 필요]` 남음, 제목·Level1 Category가 Feature/Epic과 불일치, `Intergration`, 첨부 파일 없음, Action 빈 스텝, 같은 제목 TC 존재(대소문자 무시), SRS에 이미 연결된 다른 TC 존재.
   - 개발 티켓 TC: 제목이 `[AC GEN2][<개발 티켓 키>][NEW] Summary`가 아님, Level1 Category가 채워짐, 개발 티켓 키가 AGSRS.
   - 제목 접두는 대소문자까지 `title_prefix`(`[AC GEN2]`)와 같아야 한다.
-- 필드: `fixed_fields`(System·TC Owner·Device Required YES·Labels·보고자 youngguk.bae) + Level1 Category·Gen2 Project를 옵션 ID로 설정.
+- 필드: `fixed_fields`(System·TC Owner·Device Required YES·Labels·보고자 youngguk.bae) + Level1 Category·Gen2 Project를 옵션 ID로 설정. 설명(description) = 초안의 `SRS 보강 요청` 표 (해당 TC 행만, 없으면 비움). 설명 지정이 거부되면 설명 없이 생성하고 `⚠ 설명(보강 요청) 미반영`을 출력 → MCP로 추가.
 - 개발 티켓 TC: Level1 Category는 보내지 않고, 레이블 `SRS-Pending`을 추가하며, 개발 티켓에 `Relates` 링크(`config.json`의 `dev_link_type`)를 건다. 폴더는 `xray_folder` 최상위.
 - SRS 링크: `jira.update.issuelinks`로 `Test` 링크(개발 티켓 TC는 `Relates`)를 함께 보내고, 생성 후 JQL `linkedIssues`로 확인한다. Xray GraphQL에는 링크 mutation이 없으므로, 링크가 없으면 MCP로 추가한다.
 - 폴더: SRS TC는 `<xray_folder>/<대분류> (AI)/<중분류> (AI)` (없으면 상위부터 생성), 개발 티켓 TC는 `xray_folder` 최상위.

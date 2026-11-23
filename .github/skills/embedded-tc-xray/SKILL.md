@@ -183,6 +183,25 @@ SRS가 이 문서의 규칙(이후 추가되는 규칙 포함)대로 TC를 작�
 
 - (적용 시) 예외 패턴의 기대 동작(거부·오류 메시지·자동 보정 등)이 SRS에 없으면 추측하지 않는다. Expected Result를 `[확인 필요]`로 두고 **SRS 보강 요청**에 올린다 (대전제).
 
+### 10. SRS 없이 개발 티켓으로 작성 (임시 TC)
+개발 티켓이 먼저 생기고 SRS는 개발 후에 작성되는 경우, 개발 티켓을 SRS 대신 입력으로 써서 **임시 TC**를 먼저 작성할 수 있다.
+- **기준은 SRS**다. 개발 티켓은 "이렇게 만들었다", SRS는 "이렇게 동작해야 한다". SRS가 나오면 TC를 SRS에 맞춘다.
+- 임시 TC 표시
+  - 레이블 `SRS-Pending` (`config.json`의 `srs_pending_label`)을 추가한다.
+  - 개발 티켓과는 `Test`가 아닌 **일반 링크**(relates)로 연결한다 (`Test` 링크는 AGSRS에만, 4번).
+  - `(AI Generated)` 폴더에 둔다. SRS가 나오기 전에는 감사를 통과해도 `/Gen2 - Embedded`로 옮기지 않는다.
+- SRS가 나오면 TC와 대조하고, 다르면 원인별로 처리한다. TC를 구현에 맞춰 조용히 고치지 않는다.
+
+| 원인 | 처리 |
+|---|---|
+| TC 작성 오류 (개발 티켓 해석 오류) | TC를 SRS에 맞게 수정 |
+| 구현이 SRS와 다름 | 개발자·SRS 작성자에게 어느 쪽이 맞는지 확인 요청 (사용자에게 보고만, 대전제) |
+| └ SRS가 맞음 | 결함 등록, TC는 SRS 기준 유지 |
+| └ 구현이 맞음 (SRS 누락·오류) | SRS 수정 요청, 수정된 SRS 기준으로 TC 수정 |
+
+- 대조가 끝나면 SRS에 `Test` 링크를 걸고 `SRS-Pending` 레이블을 뗀다. 이후 일반 TC와 같은 흐름(감사 → main)을 따른다.
+- **미정**: 개발 티켓에는 Feature/Epic 계층이 없을 수 있다. 임시 TC의 제목 `[Feature][Epic]`과 Level1 Category를 어디서 가져올지 정해야 한다. 정하기 전까지 upload.py는 임시 TC를 업로드하지 않는다 (SRS 키가 AGSRS가 아니면 차단).
+
 ## 초안 형식
 - 파일: `drafts/<SRS키>.md` (SRS 1개 = 파일 1개, TC 여러 개는 `## TC n` 섹션으로). 템플릿: [`drafts/_TEMPLATE.md`](../../../drafts/_TEMPLATE.md)
   - `_`로 시작하는 파일은 업로드 대상에서 제외된다.
@@ -204,6 +223,7 @@ SRS가 이 문서의 규칙(이후 추가되는 규칙 포함)대로 TC를 작�
     1. 이 스킬로 생성한 TC는 항상 `(AI Generated)`에 저장한다.
     2. 별도 감사 프로젝트에서 품질을 감사한다 (= 리뷰).
     3. 기준을 충족한 TC만 `/Gen2 - Embedded`로 이동하거나 기존 TC를 업데이트한다 (= merge). 이동·업데이트는 감사 통과 후에만 한다.
+    4. `SRS-Pending` 임시 TC(10번)는 SRS 대조가 끝날 때까지 main으로 옮기지 않는다.
 - `createFolder`(폴더 없을 때만) → `createTest`(Manual, `folderPath` 지정) 순서. 실행은 dry → create 1 → 확인 후 나머지.
 
 ### upload.py

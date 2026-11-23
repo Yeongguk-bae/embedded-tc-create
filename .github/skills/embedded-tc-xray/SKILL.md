@@ -133,7 +133,7 @@ SRS는 **무엇을 확인할지**(MQTT·로그·DB)는 쓰지만 **시험자가 
 |---|---|---|
 | 1 | 연결된 TC·같은 폴더(`/Gen2 - Embedded/<대분류>/<중분류>`)의 사람이 쓴 TC | 그 TC의 조작 방식을 따른다 (예: G2T-2748 `Web HMI > Configuration > Basic power control > Energy Policy`) |
 | 2 | WebHMI Feature SRS에 그 설정 키·기능을 바꾸는 화면이 있음 | Web HMI로 조작한다 |
-| 3 | [`docs/ui-paths.md`](../../../docs/ui-paths.md) (조작 경로 사전)에 있음 | 사전의 경로를 쓴다 |
+| 3 | [`docs/ui-paths.md`](../../../docs/ui-paths.md) (조작 경로 사전, **WebHMI 설정 항목** 표)에 있음 | WebHMI 페이지에서 설정을 변경해 본다 |
 | 4 | 1~3에 근거 없음 | SRS·개발 티켓의 검증 방법 예시(`mosquitto_pub`, API 등)를 그대로 쓴다. 정상 케이스다 |
 | 5 | UI 근거와 MQTT 예시가 모두 있는데 시험 목적이 애매함 | 초안 전에 사용자에게 묻는다 |
 

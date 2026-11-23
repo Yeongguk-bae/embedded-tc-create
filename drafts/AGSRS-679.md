@@ -33,15 +33,15 @@
 | 6 | 터미널 3에서 현재 제어 상태를 확인한다: `sqlite3 /edge/db/edge_storage.db "SELECT key,value FROM persistent_state WHERE key='EnergyControl_Status';"` | | [추론] Engineer·Pre-PTO·Storm Cover·VPP 제어가 없는 상태인지 확인한다<br>[확인 필요] 이 상태를 나타내는 `EnergyControl_Status` 값 |
 | 7 | 터미널 3에서 정책 알림을 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %t %p' -t 'emsp/realtime_monitor/energy_dispatcher/noti/energy_policy_notification'` | |  |
 | 8 | PC 브라우저에서 Web HMI에 로그인한다 | |  |
-| 9 | Web HMI에서 `Configuration > Basic power control > Energy Policy`로 이동해 현재 값을 기록해 둔다 | | 현재 Energy Policy가 표시되는지 확인한다 |
-| 10 | (준비) Energy Policy를 Charge from Solar and Grid(7)로 변경한다 (현재 값이 7이면 생략) | |  |
-| 11 | Energy Policy를 Standby(0)로 변경한다 | | 터미널 2: 2초 안에 `MPU_Operation_CMD` value `0`(NOP)이 나가는지 확인한다<br>[확인 필요] 강제 한도 해제를 확인할 항목·값<br>터미널 3: `energy_policy_notification`에 정책 값 `0`이 오는지 확인한다<br>터미널 1: `set_ems_energy_policy() energy policy: 0 notification sent`, `send_pcs_command() pcs_mode[...]` 로그를 확인한다 |
-| 12 | Energy Policy를 Self Consumption(1)으로 변경한다 | | 터미널 2: 2초 안에 `MPU_Operation_CMD` value `1`(AUTO)이 나가는지 확인한다<br>[확인 필요] 강제 한도 해제를 확인할 항목·값<br>터미널 3: `energy_policy_notification`에 정책 값 `1`이 오는지 확인한다<br>터미널 1: `set_ems_energy_policy() energy policy: 1 notification sent`, `send_pcs_command() pcs_mode[...]` 로그를 확인한다 |
-| 13 | Energy Policy를 Manual Charge(3)로 변경한다 | | 터미널 2: 2초 안에 `MPU_Operation_CMD` value `2`(MANUAL), `PMU_Control_Data_01`의 `Power_Control_Point` `0`, `Battery_Target_Power` `-23000`이 나가는지 확인한다<br>[확인 필요] PV 한도 38400 W를 나타내는 항목 이름<br>터미널 3: `energy_policy_notification`에 정책 값 `3`이 오는지 확인한다<br>터미널 1: `set_ems_energy_policy() energy policy: 3 notification sent`, `send_pcs_command() pcs_mode[...]` 로그를 확인한다<br>Web HMI: 배터리가 충전 중인지 확인한다 |
-| 14 | Energy Policy를 Manual Discharge(4)로 변경한다 | | 터미널 2: 2초 안에 `PMU_Control_Data_01`이 인버터 기준, 시스템 목표 `+38400`으로 나가는지 확인한다<br>[추론] 운전 명령이 이미 MANUAL이므로 `MPU_Operation_CMD`는 다시 나가지 않는다 (REQ-SID0601-13)<br>[확인 필요] 인버터 기준 `Power_Control_Point` 값, 시스템 목표 항목 이름<br>터미널 3: `energy_policy_notification`에 정책 값 `4`이 오는지 확인한다<br>터미널 1: `set_ems_energy_policy() energy policy: 4 notification sent`, `send_pcs_command() pcs_mode[...]` 로그를 확인한다<br>Web HMI: 배터리가 방전 중인지 확인한다 |
-| 15 | Energy Policy를 Charge from Solar(6)로 변경한다 | | 터미널 2: 2초 안에 `PMU_Control_Data_01`의 `Power_Control_Point` `0`, `Battery_Target_Power` `-23000`이 나가는지 확인한다<br>[추론] `MPU_Operation_CMD`는 다시 나가지 않는다 (MANUAL 유지)<br>[확인 필요] 계통 → ESS 전력 0(계통 충전 차단)을 나타내는 항목 이름<br>터미널 3: `energy_policy_notification`에 정책 값 `6`이 오는지 확인한다<br>터미널 1: `set_ems_energy_policy() energy policy: 6 notification sent`, `send_pcs_command() pcs_mode[...]` 로그를 확인한다<br>Web HMI: 배터리가 PV로만 충전되고 계통에서 충전하지 않는지 확인한다 |
-| 16 | Energy Policy를 Charge from Solar and Grid(7)로 변경한다 | | 터미널 2: 2초 안에 `PMU_Control_Data_01`의 `Power_Control_Point` `0`, `Battery_Target_Power` `-23000`이 나가는지 확인한다<br>[추론] `MPU_Operation_CMD`는 다시 나가지 않는다 (MANUAL 유지)<br>[확인 필요] PV 한도 38400 W를 나타내는 항목 이름<br>터미널 3: `energy_policy_notification`에 정책 값 `7`이 오는지 확인한다<br>터미널 1: `set_ems_energy_policy() energy policy: 7 notification sent`, `send_pcs_command() pcs_mode[...]` 로그를 확인한다<br>Web HMI: 배터리가 충전 중인지 확인한다 |
-| 17 | Energy Policy를 9번 스텝에서 기록한 값으로 되돌린다 | |  |
+| 9 | Web HMI에서 `Configuration > Basic power control > Power Control`로 이동해 `Operation Mode`의 `EMS Energy Policy` 현재 값을 기록해 둔다 | | 현재 Energy Policy가 표시되는지 확인한다 |
+| 10 | (준비) `EMS Energy Policy`를 Charge from Solar and Grid(7)로 바꾸고 `Apply Changes`를 누른다 (현재 값이 7이면 생략) | |  |
+| 11 | `EMS Energy Policy`를 Standby(0)로 바꾸고 `Apply Changes`를 누른다 | | 터미널 2: 2초 안에 `MPU_Operation_CMD` value `0`(NOP)이 나가는지 확인한다<br>[확인 필요] 강제 한도 해제를 확인할 항목·값<br>터미널 3: `energy_policy_notification`에 정책 값 `0`이 오는지 확인한다<br>터미널 1: `set_ems_energy_policy() energy policy: 0 notification sent`, `send_pcs_command() pcs_mode[...]` 로그를 확인한다 |
+| 12 | `EMS Energy Policy`를 Self Consumption(1)으로 바꾸고 `Apply Changes`를 누른다 | | 터미널 2: 2초 안에 `MPU_Operation_CMD` value `1`(AUTO)이 나가는지 확인한다<br>[확인 필요] 강제 한도 해제를 확인할 항목·값<br>터미널 3: `energy_policy_notification`에 정책 값 `1`이 오는지 확인한다<br>터미널 1: `set_ems_energy_policy() energy policy: 1 notification sent`, `send_pcs_command() pcs_mode[...]` 로그를 확인한다 |
+| 13 | `EMS Energy Policy`를 Manual Charge(3)로 바꾸고 `Apply Changes`를 누른다 | | 터미널 2: 2초 안에 `MPU_Operation_CMD` value `2`(MANUAL), `PMU_Control_Data_01`의 `Power_Control_Point` `0`, `Battery_Target_Power` `-23000`이 나가는지 확인한다<br>[확인 필요] PV 한도 38400 W를 나타내는 항목 이름<br>터미널 3: `energy_policy_notification`에 정책 값 `3`이 오는지 확인한다<br>터미널 1: `set_ems_energy_policy() energy policy: 3 notification sent`, `send_pcs_command() pcs_mode[...]` 로그를 확인한다<br>Web HMI: 배터리가 충전 중인지 확인한다 |
+| 14 | `EMS Energy Policy`를 Manual Discharge(4)로 바꾸고 `Apply Changes`를 누른다 | | 터미널 2: 2초 안에 `PMU_Control_Data_01`이 인버터 기준, 시스템 목표 `+38400`으로 나가는지 확인한다<br>[추론] 운전 명령이 이미 MANUAL이므로 `MPU_Operation_CMD`는 다시 나가지 않는다 (REQ-SID0601-13)<br>[확인 필요] 인버터 기준 `Power_Control_Point` 값, 시스템 목표 항목 이름<br>터미널 3: `energy_policy_notification`에 정책 값 `4`이 오는지 확인한다<br>터미널 1: `set_ems_energy_policy() energy policy: 4 notification sent`, `send_pcs_command() pcs_mode[...]` 로그를 확인한다<br>Web HMI: 배터리가 방전 중인지 확인한다 |
+| 15 | `EMS Energy Policy`를 Charge from Solar(6)로 바꾸고 `Apply Changes`를 누른다 | | 터미널 2: 2초 안에 `PMU_Control_Data_01`의 `Power_Control_Point` `0`, `Battery_Target_Power` `-23000`이 나가는지 확인한다<br>[추론] `MPU_Operation_CMD`는 다시 나가지 않는다 (MANUAL 유지)<br>[확인 필요] 계통 → ESS 전력 0(계통 충전 차단)을 나타내는 항목 이름<br>터미널 3: `energy_policy_notification`에 정책 값 `6`이 오는지 확인한다<br>터미널 1: `set_ems_energy_policy() energy policy: 6 notification sent`, `send_pcs_command() pcs_mode[...]` 로그를 확인한다<br>Web HMI: 배터리가 PV로만 충전되고 계통에서 충전하지 않는지 확인한다 |
+| 16 | `EMS Energy Policy`를 Charge from Solar and Grid(7)로 바꾸고 `Apply Changes`를 누른다 | | 터미널 2: 2초 안에 `PMU_Control_Data_01`의 `Power_Control_Point` `0`, `Battery_Target_Power` `-23000`이 나가는지 확인한다<br>[추론] `MPU_Operation_CMD`는 다시 나가지 않는다 (MANUAL 유지)<br>[확인 필요] PV 한도 38400 W를 나타내는 항목 이름<br>터미널 3: `energy_policy_notification`에 정책 값 `7`이 오는지 확인한다<br>터미널 1: `set_ems_energy_policy() energy policy: 7 notification sent`, `send_pcs_command() pcs_mode[...]` 로그를 확인한다<br>Web HMI: 배터리가 충전 중인지 확인한다 |
+| 17 | `EMS Energy Policy`를 9번 스텝에서 기록한 값으로 되돌리고 `Apply Changes`를 누른다 | |  |
 | 18 | 터미널 1~3에서 `Ctrl+C`로 로그·구독을 종료한다 | |  |
 
 ## TC 2
@@ -61,13 +61,13 @@
 | 3 | 터미널 2를 열고 장비에 SSH로 접속한다 | |  |
 | 4 | 터미널 2에서 MCU로 나가는 명령을 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %t %p' -t 'emsp/device_manager/energy_dispatcher/req/send_write_metric'` | |  |
 | 5 | PC 브라우저에서 Web HMI에 로그인한다 | |  |
-| 6 | Web HMI에서 `Configuration > Basic power control > Energy Policy`로 이동해 현재 값을 기록해 둔다 | | 현재 Energy Policy가 표시되는지 확인한다 |
-| 7 | (준비) Energy Policy를 Manual Charge(3)로 변경한다 (현재 값이 3이면 생략) | |  |
-| 8 | Energy Policy를 현재와 같은 Manual Charge(3)로 다시 변경을 시도한다 | | 터미널 2: `MPU_Operation_CMD`가 다시 나가지 않는지 확인한다 |
+| 6 | Web HMI에서 `Configuration > Basic power control > Power Control`로 이동해 `Operation Mode`의 `EMS Energy Policy` 현재 값을 기록해 둔다 | | 현재 Energy Policy가 표시되는지 확인한다 |
+| 7 | (준비) `EMS Energy Policy`를 Manual Charge(3)로 바꾸고 `Apply Changes`를 누른다 (현재 값이 3이면 생략) | |  |
+| 8 | `EMS Energy Policy`를 현재와 같은 Manual Charge(3)로 두고 `Apply Changes`를 누른다 | | 터미널 2: `MPU_Operation_CMD`가 다시 나가지 않는지 확인한다 |
 | 9 | 터미널 3을 열고 장비에 SSH로 접속한다 | |  |
 | 10 | 터미널 3에서 Web HMI에서 고를 수 없는 정책 값 2를 넣는다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-1101 -t 'emsp/energy_dispatcher/sqa_tester/req/update_energy_settings' -m '{"records":[{"key":"EMS_Energy_Policy","value":"2"}]}'` | | Web HMI: Energy Policy가 Manual Charge(3) 그대로인지 확인한다<br>터미널 2: 명령 변화가 없는지 확인한다<br>터미널 1: `set_ems_energy_policy() fail : wrong policy value (2)` 로그를 확인한다 |
 | 11 | 터미널 3에서 정책 값 8을 넣는다: 10번 명령에서 `"value":"2"`를 `"value":"8"`로 바꿔 실행한다 | | Web HMI: Energy Policy가 Manual Charge(3) 그대로인지 확인한다<br>터미널 2: 명령 변화가 없는지 확인한다<br>[추론] 터미널 1: `set_ems_energy_policy() fail : wrong policy value (8)` 로그를 확인한다 |
-| 12 | Web HMI에서 Energy Policy를 6번 스텝에서 기록한 값으로 되돌린다 | |  |
+| 12 | `EMS Energy Policy`를 6번 스텝에서 기록한 값으로 되돌리고 `Apply Changes`를 누른다 | |  |
 | 13 | 터미널 1·2에서 `Ctrl+C`로 로그·구독을 종료한다 | |  |
 
 ## SRS 보강 요청
@@ -85,7 +85,7 @@
 
 | # | 차이 | 내 TC (SRS 기준) | 기존 TC | 판단 | 근거 |
 |---|---|---|---|---|---|
-| 1 | 정책 변경 방법 | `mosquitto_pub` (SRS 검증 방법 예시) | WebHMI `Configuration > Basic power control > Energy Policy` | **기존 TC가 맞음 → 반영** | 실제 화면 경로는 SRS에 없는 정보(실행해 본 흔적). 규칙 6-1에 따라 Web HMI로 고쳤다 |
+| 1 | 정책 변경 방법 | `mosquitto_pub` (SRS 검증 방법 예시) | WebHMI `Configuration > Basic power control > Energy Policy` (실제 화면: `Power Control` 탭 > `Operation Mode` > `EMS Energy Policy`) | **기존 TC가 맞음 → 반영** | 실제 화면 경로는 SRS에 없는 정보(실행해 본 흔적). 규칙 6-1에 따라 Web HMI로 고쳤다 |
 | 2 | 정책 변경 후 DB 확인 | 시작할 때만 확인 | 변경 후 `EMS_Energy_Policy` 확인 | **기존 TC가 맞음** | 설정이 실제로 저장됐는지 보는 확인 수단으로 유효 |
 | 3 | REQ-11 운전 명령·목표값 | 정책별 `MPU_Operation_CMD`·`PMU_Control_Data_01` 값과 충·방전 방향 확인 | 확인 안 함 (정책 변경·알림만) | **내 TC가 맞음** | REQ-11의 핵심(표의 명령·목표값이 MCU로 나감)이 기존 TC에 없음. 단, 정책 3 외 값은 SRS에도 없어 `[확인 필요]` |
 | 4 | REQ-12 2초 | MCU 명령이 2초 안에 나가는지 | "정책이 2초 이내 변경" (DB) | **내 TC가 맞음** | SRS 기준은 "2초 안에 MCU에 새 명령" |

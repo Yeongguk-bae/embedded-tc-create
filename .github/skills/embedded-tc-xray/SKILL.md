@@ -90,6 +90,7 @@ SRS가 이 문서의 규칙(이후 추가되는 규칙 포함)대로 TC를 작�
   - SRS 연결 예외 TC(4번)는 제목 대분류로 매칭한다.
   - `Intergration`은 대응 Feature가 없으므로 **자동 생성에서 사용하지 않는다** (필요 시 사용자가 수동 작성).
 - System = Embedded, Device Required = YES, 이슈 타입 = Xray Test (레이블 `N/A` 금지)
+- **보고자는 항상 `youngguk.bae`** (`config.json` `fixed_fields.reporter`). 지정하지 않으면 Xray API 키 소유자가 보고자가 된다.
 
 ### 4. SRS 연결
 - 링크 타입 **`Test`** (TC `tests` SRS) 1개만 생성. AGSRS 외 이슈에 `Test` 링크를 걸지 않는다.
@@ -254,9 +255,10 @@ python3 upload.py --review [--create]  # 검토용 ('검토 대기' 초안, 링�
 - 차단(업로드 안 함): `[확인 필요]`/`[첨부 필요]` 남음, 제목·Level1 Category가 Feature/Epic과 불일치, `Intergration`, 첨부 파일 없음, Action 빈 스텝, 같은 제목 TC 존재(대소문자 무시), SRS에 이미 연결된 다른 TC 존재.
   - 개발 티켓 TC: 제목이 `[AC GEN2][<개발 티켓 키>][NEW] Summary`가 아님, Level1 Category가 채워짐, 개발 티켓 키가 AGSRS.
   - 제목 접두는 대소문자까지 `title_prefix`(`[AC GEN2]`)와 같아야 한다.
-- 필드: `fixed_fields`(System·TC Owner·Device Required YES·Labels) + Level1 Category·Gen2 Project를 옵션 ID로 설정.
+- 필드: `fixed_fields`(System·TC Owner·Device Required YES·Labels·보고자 youngguk.bae) + Level1 Category·Gen2 Project를 옵션 ID로 설정.
 - 개발 티켓 TC: Level1 Category는 보내지 않고, 레이블 `SRS-Pending`을 추가하며, 개발 티켓에 `Relates` 링크(`config.json`의 `dev_link_type`)를 건다. 폴더는 `xray_folder` 최상위.
 - SRS 링크: `jira.update.issuelinks`로 `Test` 링크(개발 티켓 TC는 `Relates`)를 함께 보내고, 생성 후 JQL `linkedIssues`로 확인한다. Xray GraphQL에는 링크 mutation이 없으므로, 링크가 없으면 MCP로 추가한다.
 - 폴더: SRS TC는 `<xray_folder>/<대분류> (AI)/<중분류> (AI)` (없으면 상위부터 생성), 개발 티켓 TC는 `xray_folder` 최상위.
+- 보고자: 생성 후 JQL로 확인한다. 지정이 거부되면 보고자 없이 다시 생성하고 `⚠ 보고자가 youngguk.bae이 아님`을 출력한다 → MCP `editJiraIssue`로 `reporter: {"accountId": "63f2d4f6526117e1514b1315"}` 설정.
 - 생성 후 초안에 G2T 키, 모든 TC 완료 시 상태 `업로드 완료`(`--review`면 `검토 중`)를 기록한다.
 - `--review`: 대상 상태 `검토 대기`. 마커가 있어도 차단하지 않고 제목에 ` (검토중)`을 붙인다. 링크를 보내지 않으며, SRS에 이미 연결된 TC는 알림만 한다 (같은 제목 TC는 여전히 차단).

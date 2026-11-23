@@ -228,7 +228,7 @@ def summary_sheet(wb, folder, tests, tree, cfg):
         body_row(ws, [f"B{r}", f"C{r}"], ("    " + name, sub))
     if root[3]:
         r += 1
-        body_row(ws, [f"B{r}", f"C{r}"], (f"    ({root[1]} 폴더에 바로 있는 TC)", root[3]))
+        body_row(ws, [f"B{r}", f"C{r}"], ("    미분류", root[3]))
     ws.page_setup.fitToWidth, ws.page_setup.fitToHeight = 1, 0
     ws.sheet_properties.pageSetUpPr.fitToPage = True
 

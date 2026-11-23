@@ -22,9 +22,13 @@
     },
     "labels": [
       "Embedded"
-    ]
+    ],
+    "reporter": {
+      "accountId": "63f2d4f6526117e1514b1315"
+    }
   },
-  "_fixed_fields_note": "System=Embedded, TC Owner=QCells (Tata 13379, Avigna 13504), Device Required=YES (G2T는 Fleet·Mobile 공용 프로젝트라 이 필드는 그쪽용. Embedded는 항상 YES)",
+  "reporter_name": "youngguk.bae",
+  "_fixed_fields_note": "보고자=youngguk.bae 고정(Xray 키 소유자 대신), System=Embedded, TC Owner=QCells (Tata 13379, Avigna 13504), Device Required=YES (G2T는 Fleet·Mobile 공용 프로젝트라 이 필드는 그쪽용. Embedded는 항상 YES)",
   "level1_field": "customfield_14100",
   "level1": {
     "Interface": "13368",

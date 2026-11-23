@@ -390,7 +390,14 @@ def main():
     failed = 0
     for d, tc, payload, label in ready:
         try:
-            key, warnings = x.create_test(payload, payload["folder"])
+            try:
+                key, warnings = x.create_test(payload, payload["folder"])
+            except RuntimeError as e:
+                if "reporter" not in str(e).lower() or "reporter" not in payload["jira"]["fields"]:
+                    raise
+                print(f"  ⚠ 보고자 지정 거부 → 보고자 없이 재시도: {e}")
+                payload["jira"]["fields"].pop("reporter")
+                key, warnings = x.create_test(payload, payload["folder"])
         except RuntimeError as e:
             failed += 1
             print(f"✗ 생성 실패 {label}: {e}")
@@ -403,6 +410,9 @@ def main():
             lk = payload["link"]
             ok = x.tests(f'key = {key} AND issue in linkedIssues("{lk["key"]}", "{lk["inward"]}")')
             note = " | 링크 OK" if ok else f" | ⚠ {lk['key']} {lk['name']} 링크 없음 → MCP로 연결 필요"
+        rep = cfg["fixed_fields"].get("reporter", {}).get("accountId")
+        if rep and not x.tests(f"key = {key} AND reporter = {rep}"):
+            note += f" | ⚠ 보고자가 {cfg['reporter_name']}이 아님 → MCP로 변경 필요"
         print(f"✓ {key} {payload['title']}{note}" + (f" | warnings {warnings}" if warnings else ""))
         if all(t["fields"].get("G2T") for t in d["tcs"]) and "상태" in d["meta_lines"]:
             set_cell(d, d["meta_lines"]["상태"], "검토 중" if args.review else "업로드 완료")

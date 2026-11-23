@@ -5,8 +5,8 @@
   python3 export.py "/Gen2 - Embedded(AI Generated)"  # 다른 폴더
   python3 export.py -o out.xlsx                       # 출력 파일 지정
 
-시트 1개: Key / Summary / Gen2 Project / System / Priority / Action / Data / Expected Result.
-스텝 1개 = 1행, Key~Priority는 TC의 첫 스텝 행에만 표시. 읽기 전용 (Jira/Xray에 쓰지 않음).
+시트 1개: Key / Summary / Action / Data / Expected Result / Gen2 Project / System / Priority.
+스텝 1개 = 1행. Key·Summary는 TC 단위로 셀 병합, Gen2 Project~Priority는 첫 스텝 행에만 표시. 읽기 전용 (Jira/Xray에 쓰지 않음).
 환경변수 XRAY_CLIENT_ID, XRAY_CLIENT_SECRET 필요. 의존성: openpyxl.
 """
 import argparse
@@ -62,6 +62,7 @@ def sheet(wb, title, header, rows, widths):
             c.alignment = Alignment(wrap_text=True, vertical="top")
     ws.freeze_panes = "A2"
     ws.auto_filter.ref = ws.dimensions
+    return ws
 
 
 def main():
@@ -76,19 +77,25 @@ def main():
     tests = fetch(Xray(), pid, args.folder, cfg)
     tests.sort(key=lambda t: (t["folder"]["path"] if t.get("folder") else "", int(t["jira"]["key"].split("-")[1])))
 
-    rows = []
+    rows, spans = [], []
     for t in tests:
         j = t["jira"]
-        head = [j["key"], j.get("summary"), opt(j.get(cfg["gen2_project_field"])), opt(j.get("customfield_13867")),
-                opt(j.get("priority"))]
-        for n, s in enumerate(t.get("steps") or [{}]):
-            rows.append((head if n == 0 else [""] * len(head)) +
-                        [s.get("action") or "", s.get("data") or "", s.get("result") or ""])
+        steps = t.get("steps") or [{}]
+        info = [opt(j.get(cfg["gen2_project_field"])), opt(j.get("customfield_13867")), opt(j.get("priority"))]
+        spans.append((len(rows) + 2, len(rows) + len(steps) + 1))
+        for n, s in enumerate(steps):
+            rows.append([j["key"] if n == 0 else "", j.get("summary") if n == 0 else "",
+                         s.get("action") or "", s.get("data") or "", s.get("result") or ""] +
+                        (info if n == 0 else [""] * len(info)))
 
     wb = Workbook()
     wb.remove(wb.active)
-    sheet(wb, "Tests", ["Key", "Summary", "Gen2 Project", "System", "Priority", "Action", "Data", "Expected Result"],
-          rows, [11, 60, 12, 11, 9, 60, 30, 60])
+    ws = sheet(wb, "Tests", ["Key", "Summary", "Action", "Data", "Expected Result", "Gen2 Project", "System", "Priority"],
+               rows, [11, 60, 60, 30, 60, 12, 11, 9])
+    for first, last in spans:
+        if last > first:
+            for col in "AB":
+                ws.merge_cells(f"{col}{first}:{col}{last}")
 
     out = Path(args.output) if args.output else (
         ROOT / "exports" / f"{args.folder.strip('/').replace('/', '_')}_{datetime.date.today():%Y%m%d}.xlsx")

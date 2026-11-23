@@ -210,7 +210,7 @@ SRS가 이 문서의 규칙(이후 추가되는 규칙 포함)대로 TC를 작�
   - 제목을 `[AC GEN2][<Feature>][<Epic>] Summary`(2번)로 바꾸고, Level1 Category를 설정한다 (3번).
   - SRS에 `Test` 링크를 걸고 `SRS-Pending` 레이블을 뗀다.
   - `<Feature> (AI)/<Epic> (AI)` 하위 폴더로 옮긴다.
-- upload.py는 아직 임시 TC를 업로드하지 않는다 (SRS 키가 AGSRS가 아니면 차단). 지원은 추후 추가.
+- 초안은 `drafts/<개발 티켓 키>.md` (템플릿 [`drafts/_TEMPLATE_DEV.md`](../../../drafts/_TEMPLATE_DEV.md)). upload.py가 위 규칙(제목 형식, Category 비움, `SRS-Pending` 레이블, `Relates` 링크)을 적용한다.
 
 ## 초안 형식
 - 파일: `drafts/<SRS키>.md` (SRS 1개 = 파일 1개, TC 여러 개는 `## TC n` 섹션으로). 템플릿: [`drafts/_TEMPLATE.md`](../../../drafts/_TEMPLATE.md)
@@ -218,6 +218,7 @@ SRS가 이 문서의 규칙(이후 추가되는 규칙 포함)대로 TC를 작�
 - 머리 표(`| 항목 | 값 |`): `SRS` / `Epic` / `Feature`는 `<키> <Jira 제목 그대로>`, `Test Case 필드`, `기존 연결 TC`, `상태`.
   - 상태: `검토 대기` → `승인`(사용자) → `업로드 완료`(upload.py) / `보강 요청`
   - SRS 연결 예외 TC(4번)는 `SRS` 칸을 비워도 된다.
+  - 개발 티켓 기반 임시 TC(10번): 파일 `drafts/<개발 티켓 키>.md`, 머리 표는 `SRS`/`Epic`/`Feature` 대신 `개발 티켓` (`<키> <Jira 제목 그대로>`). `Level1 Category`는 비운다. 템플릿: [`drafts/_TEMPLATE_DEV.md`](../../../drafts/_TEMPLATE_DEV.md)
 - `## TC n` 섹션: 필드 표(`제목`, `검증 REQ`, `Level1 Category`, `Gen2 Project`, `G2T`) + 스텝 표 `| # | Action | Data | Expected Result |`.
   - `G2T`는 비워 둔다. 업로드 후 upload.py가 키를 기록하고, 키가 있는 TC는 다시 올리지 않는다.
   - 셀 안 `|`는 `\|`, 줄바꿈은 `<br>`. `` `명령어` ``는 업로드 시 Jira wiki `{{명령어}}`로 바뀐다.
@@ -245,6 +246,9 @@ python3 upload.py drafts/AGSRS-685.md  # 특정 초안만
 ```
 - 대상: 상태 `승인` + `G2T` 칸이 빈 TC.
 - 차단(업로드 안 함): `[확인 필요]`/`[첨부 필요]` 남음, 제목·Level1 Category가 Feature/Epic과 불일치, `Intergration`, 첨부 파일 없음, Action 빈 스텝, 같은 제목 TC 존재(대소문자 무시), SRS에 이미 연결된 다른 TC 존재.
+  - 개발 티켓 TC: 제목이 `[AC GEN2][<개발 티켓 키>][NEW] Summary`가 아님, Level1 Category가 채워짐, 개발 티켓 키가 AGSRS.
+  - 제목 접두는 대소문자까지 `title_prefix`(`[AC GEN2]`)와 같아야 한다.
 - 필드: `fixed_fields`(System·TC Owner·Device Required YES·Labels) + Level1 Category·Gen2 Project를 옵션 ID로 설정.
-- SRS 링크: `jira.update.issuelinks`로 `Test` 링크를 함께 보내고, 생성 후 JQL `linkedIssues`로 확인한다. Xray GraphQL에는 링크 mutation이 없으므로, 링크가 없으면 MCP로 추가한다.
+- 개발 티켓 TC: Level1 Category는 보내지 않고, 레이블 `SRS-Pending`을 추가하며, 개발 티켓에 `Relates` 링크(`config.json`의 `dev_link_type`)를 건다. 폴더는 `xray_folder` 최상위.
+- SRS 링크: `jira.update.issuelinks`로 `Test` 링크(개발 티켓 TC는 `Relates`)를 함께 보내고, 생성 후 JQL `linkedIssues`로 확인한다. Xray GraphQL에는 링크 mutation이 없으므로, 링크가 없으면 MCP로 추가한다.
 - 생성 후 초안에 G2T 키, 모든 TC 완료 시 상태 `업로드 완료`를 기록한다.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""drafts/<SRS키>.md 초안을 G2T Xray Test로 업로드한다.
+"""drafts/<SRS키>.md (또는 개발 티켓 기반 drafts/<개발 티켓 키>.md) 초안을 G2T Xray Test로 업로드한다.
 
   python3 upload.py                      # dry: 검사 + 생성될 내용 출력 (쓰기 없음)
   python3 upload.py --create --limit 1   # 1건만 생성
@@ -57,8 +57,8 @@ def strip_tags(title):
 
 
 def parse_ref(value):
-    m = re.match(r"^\s*([A-Z][A-Z0-9]+-\d+)\s+(.*)$", value or "")
-    return (m.group(1), m.group(2).strip()) if m else (None, (value or "").strip())
+    m = re.match(r"^\s*([A-Z][A-Z0-9]+-\d+)(?:\s+(.*))?$", value or "")
+    return (m.group(1), (m.group(2) or "").strip()) if m else (None, (value or "").strip())
 
 
 def parse_draft(path):
@@ -120,18 +120,40 @@ def attachments_of(draft, srs_key, step, errors):
     return out
 
 
+def check_dev(meta, title, cat, cfg, errors):
+    """개발 티켓 기반 임시 TC (SKILL.md 10번): [AC GEN2][<티켓 키>][NEW] Summary, Level1 Category 비움."""
+    dev_key, _ = parse_ref(meta.get("개발 티켓"))
+    if not dev_key:
+        errors.append(f"개발 티켓 키 형식 오류: {meta.get('개발 티켓')!r} (10. 개발 티켓)")
+    elif dev_key.startswith(cfg["srs_project"]["key"] + "-"):
+        errors.append(f"{dev_key}는 SRS → 'SRS' 항목으로 작성 (10. 개발 티켓)")
+    m = re.match(r"^(\[[^\]]+\])\[([^\]]+)\]\[([^\]]+)\]\s+(\S.*)$", title)
+    if not m:
+        errors.append(f"제목 형식 오류: {title!r} → {cfg['title_prefix']}[<개발 티켓 키>][NEW] Summary (10. 개발 티켓)")
+    else:
+        if m.group(1) != cfg["title_prefix"]:
+            errors.append(f"제목 접두 {m.group(1)!r} ≠ {cfg['title_prefix']!r}")
+        if dev_key and m.group(2) != dev_key:
+            errors.append(f"제목 티켓 키 {m.group(2)!r} ≠ 개발 티켓 {dev_key!r}")
+        if m.group(3) != "NEW":
+            errors.append(f"제목 세 번째 태그 {m.group(3)!r} ≠ 'NEW'")
+    if cat:
+        errors.append(f"개발 티켓 TC는 Level1 Category를 비움 (현재 {cat!r}, 10. 개발 티켓)")
+    return dev_key
+
+
 def build(draft, tc, cfg):
     """TC 1건의 업로드 payload를 만들고 규칙 위반을 errors로 반환."""
     errors, meta, f = [], draft["meta"], tc["fields"]
+    if "개발 티켓" in meta:
+        dev_key = check_dev(meta, f.get("제목", ""), f.get("Level1 Category", ""), cfg, errors)
+        return build_common(draft, tc, cfg, errors, None, dev_key)
     srs_key, srs_title = parse_ref(meta.get("SRS"))
     _, epic_title = parse_ref(meta.get("Epic"))
     _, feat_title = parse_ref(meta.get("Feature"))
     feature, epic = strip_tags(feat_title), strip_tags(epic_title)
     exempt = feature in cfg["srs_exempt_features"] or epic in cfg["srs_exempt_epics"]
 
-    for m in MARKERS:
-        if m in tc["text"]:
-            errors.append(f"{m} 표시가 남아 있음")
     if not exempt:
         if not (srs_key and srs_key.startswith(cfg["srs_project"]["key"] + "-")):
             errors.append(f"SRS 키 형식 오류: {meta.get('SRS')!r} (4. SRS 연결)")
@@ -160,7 +182,15 @@ def build(draft, tc, cfg):
         errors.append("Intergration은 자동 생성에서 사용하지 않음 (3. Jira 필드)")
     elif cat not in cfg["level1"]:
         errors.append(f"Level1 Category {cat!r}가 config.json level1에 없음 → 보강 요청")
+    return build_common(draft, tc, cfg, errors, None if exempt else srs_key, None)
 
+
+def build_common(draft, tc, cfg, errors, srs_key, dev_key):
+    """규칙 공통 검사(Gen2 Project·스텝) + payload. srs_key/dev_key 중 하나로 링크한다 (둘 다 없으면 SRS 연결 예외)."""
+    f, title, cat = tc["fields"], tc["fields"].get("제목", ""), tc["fields"].get("Level1 Category", "")
+    for m in MARKERS:
+        if m in tc["text"]:
+            errors.append(f"{m} 표시가 남아 있음")
     gp = f.get("Gen2 Project") or cfg["defaults"]["gen2_project"]
     if gp not in cfg["gen2_project"]:
         errors.append(f"Gen2 Project {gp!r} 값 오류 ({'/'.join(cfg['gen2_project'])})")
@@ -172,7 +202,7 @@ def build(draft, tc, cfg):
         if not s["action"]:
             errors.append(f"스텝 {s['no']}: Action 비어 있음 (6. 스텝)")
         step = {"action": wiki(s["action"]), "data": wiki(s["data"]), "result": wiki(s["result"])}
-        att = attachments_of(draft, srs_key, s, errors)
+        att = attachments_of(draft, srs_key or dev_key, s, errors)
         if att:
             step["attachments"] = att
         steps.append(step)
@@ -181,15 +211,21 @@ def build(draft, tc, cfg):
     fields.update({
         "summary": title,
         "project": {"key": cfg["tc_project"]["key"]},
-        cfg["level1_field"]: {"id": cfg["level1"].get(cat, "")},
         cfg["gen2_project_field"]: {"id": cfg["gen2_project"].get(gp, "")},
     })
+    if cat:
+        fields[cfg["level1_field"]] = {"id": cfg["level1"].get(cat, "")}
+    link = None
+    if srs_key:
+        link = {"key": srs_key, **cfg["srs_link_type"]}
+    elif dev_key:
+        link = {"key": dev_key, **cfg["dev_link_type"]}
+        fields["labels"] = fields.get("labels", []) + [cfg["srs_pending_label"]]
     jira = {"fields": fields}
-    if not exempt and srs_key:
-        jira["update"] = {"issuelinks": [{"add": {"type": {"name": cfg["srs_link_type"]["name"]},
-                                                   "outwardIssue": {"key": srs_key}}}]}
-    return {"srs": None if exempt else srs_key, "title": title, "jira": jira, "steps": steps,
-            "summary": {"Level1": cat, "Gen2 Project": gp}}, errors
+    if link:
+        jira["update"] = {"issuelinks": [{"add": {"type": {"name": link["name"]}, "outwardIssue": {"key": link["key"]}}}]}
+    return {"srs": srs_key, "dev": dev_key, "link": link, "title": title, "jira": jira, "steps": steps,
+            "summary": {"Level1": cat or "(비움)", "Gen2 Project": gp, "Labels": ",".join(fields.get("labels", []))}}, errors
 
 
 # ---------- Xray ----------
@@ -314,7 +350,8 @@ def main():
     print(f"{'생성' if args.create else 'DRY'} 대상 {len(ready)}건 (차단 {blocked}건)\n")
     for d, tc, payload, label in ready:
         print(f"• {label}: {payload['title']}")
-        print(f"    SRS {payload['srs'] or '연결 예외'} | " + " | ".join(f"{k} {v}" for k, v in payload["summary"].items())
+        ref = f"개발 티켓 {payload['dev']} ({payload['link']['name']})" if payload["dev"] else f"SRS {payload['srs'] or '연결 예외'}"
+        print(f"    {ref} | " + " | ".join(f"{k} {v}" for k, v in payload["summary"].items())
               + f" | 스텝 {len(payload['steps'])}")
         if not args.create:
             for i, s in enumerate(payload["steps"], 1):
@@ -340,9 +377,10 @@ def main():
             set_cell(d, tc["field_lines"]["G2T"], key)
         tc["fields"]["G2T"] = key
         note = ""
-        if payload["srs"]:
-            ok = x.tests(f'key = {key} AND issue in linkedIssues("{payload["srs"]}", "{cfg["srs_link_type"]["inward"]}")')
-            note = " | 링크 OK" if ok else f" | ⚠ {payload['srs']} Test 링크 없음 → MCP로 연결 필요"
+        if payload["link"]:
+            lk = payload["link"]
+            ok = x.tests(f'key = {key} AND issue in linkedIssues("{lk["key"]}", "{lk["inward"]}")')
+            note = " | 링크 OK" if ok else f" | ⚠ {lk['key']} {lk['name']} 링크 없음 → MCP로 연결 필요"
         print(f"✓ {key} {payload['title']}{note}" + (f" | warnings {warnings}" if warnings else ""))
         if all(t["fields"].get("G2T") for t in d["tcs"]) and "상태" in d["meta_lines"]:
             set_cell(d, d["meta_lines"]["상태"], "업로드 완료")

@@ -67,6 +67,11 @@
     "outward": "tests",
     "inward": "is tested by"
   },
+  "dev_link_type": {
+    "name": "Relates",
+    "outward": "relates to",
+    "inward": "relates to"
+  },
   "srs_pending_label": "SRS-Pending",
   "_srs_pending_note": "SRS 없이 개발 티켓으로 작성한 임시 TC 표시 (SKILL.md 10번)",
   "srs_test_case_field": "customfield_13900",

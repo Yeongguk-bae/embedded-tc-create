@@ -44,7 +44,7 @@
 | 14 | `Power Control Point`를 Battery로 바꾼다 | |  |
 | 15 | `Battery Target Power`에 -3000을 입력하고 `Apply Changes`를 누른다 (강제 충·방전 전 제어: 배터리 충전 3000 W) | | 터미널 4의 `send_write_metric`에 `MPU_Operation_CMD` MANUAL, 배터리 충전 -3000 W가 담기는지 확인한다 |
 | 16 | 터미널 5에서 목표 SoC 60%로 강제 충·방전을 시작한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-5001 -t 'emsp/energy_dispatcher/sqa_tester/req/set_force_charge_discharge_mode' -m '{"mode":true,"target_soc":60}'` | | 터미널 2에 `sqa-5001` 응답이 출력되고, 터미널 1에 `Force charge/discharge mode ENABLED, target_soc=60` 로그가 출력되는지 확인한다 |
-| 17 | 터미널 3·4 출력을 확인한다 | | 터미널 3에 `force_charge_discharge_status` 알림이 1초마다 출력되고(상태 1 진행 중), 터미널 4의 `send_write_metric`에 `MPU_Operation_CMD` MANUAL, 배터리 충전 -3000 W가 담겨 있는지 확인한다 |
+| 17 | 터미널 3·4 출력을 확인한다 | | 터미널 3에 `force_charge_discharge_status` 알림이 1초마다 출력되고(상태 1 진행 중), 터미널 4의 `send_write_metric`에 `MPU_Operation_CMD` MANUAL, 배터리 충전 -3000 W가 담겨 있고, 터미널 1에 `Invalid SOC data` 경고가 없는지 확인한다 |
 | 18 | 터미널 5에서 EnergyControl 상태를 조회한다: `sqlite3 /edge/db/edge_storage.db "SELECT key,value FROM persistent_state WHERE key='EnergyControl_Status';"` | | 상태 14(Engineer 모드)인지 확인한다 |
 | 19 | 터미널 5에서 강제 충·방전 상태를 조회한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-5004 -t 'emsp/energy_dispatcher/sqa_tester/req/get_force_charge_discharge_mode' -m '{}'` | | 터미널 2에 `sqa-5004` 응답이 출력되고, 사용 여부 `true`, 목표 SoC 60, 상태 1이 담겨 있는지 확인한다 |
 | 20 | Web HMI에서 `Engineer Control Mode`를 Disable로 바꾸고 `Apply Changes`를 누른다 | | Engineer 해제 요청이 거부되어 `Engineer Control Mode`가 Enable로 유지되는지, 18번 명령 재실행 시 상태 14가 유지되는지 확인한다 |
@@ -53,7 +53,7 @@
 | 23 | 완료 후 2초 안에 Web HMI 화면을 새로고침해 확인한다 | | 강제 충·방전 전 제어로 돌아가 터미널 4의 `send_write_metric`이 배터리 방전 +3000 W에서 충전 -3000 W로 바뀌고, Web HMI의 `Engineer Control Mode` Enable, `MPU Operation CMD` Manual, `Power Control Point` Battery, `Battery Target Power` -3000이 유지되는지 확인한다 |
 | 24 | 배터리 SoC를 8%로 맞춘다 (6-2 수동 제어로 방전해 맞춘다) | | 배터리 SoC가 8%인지 확인한다 |
 | 25 | 터미널 5에서 목표 SoC 20%로 강제 충·방전을 시작한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-5006 -t 'emsp/energy_dispatcher/sqa_tester/req/set_force_charge_discharge_mode' -m '{"mode":true,"target_soc":20}'` | | 터미널 4의 `send_write_metric`에 배터리 충전 -500 W가 담기는지 확인한다 |
-| 26 | 터미널 5에서 강제 충·방전을 중지한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-5003 -t 'emsp/energy_dispatcher/sqa_tester/req/set_force_charge_discharge_mode' -m '{"mode":false,"target_soc":60}'` | | 터미널 3 알림의 상태가 3(취소)으로 바뀌고, 터미널 4의 `send_write_metric`이 충전 -500 W에서 강제 충·방전 전 제어인 충전 -3000 W로 바뀌는지 확인한다 |
+| 26 | 터미널 5에서 강제 충·방전을 중지한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-5003 -t 'emsp/energy_dispatcher/sqa_tester/req/set_force_charge_discharge_mode' -m '{"mode":false,"target_soc":60}'` | | 터미널 3 알림의 상태가 3(취소)으로 바뀌고, 터미널 4의 `send_write_metric`이 충전 -500 W에서 강제 충·방전 전 제어인 충전 -3000 W로 바뀌며, 터미널 1에 취소 로그가 남는지 확인한다 [확인 필요: 취소 로그 문구] |
 | 27 | Web HMI에서 `Engineer Control Mode`를 Disable로 바꾸고 `Apply Changes`를 눌러 원상 복구한다 | |  |
 | 28 | 터미널 1~4에서 `Ctrl+C`로 로그·구독을 종료한다 | |  |
 
@@ -61,14 +61,9 @@
 
 | TC | 규칙 | 부족한 내용 | 필요한 보강 |
 |---|---|---|---|
-| 1 | 6 | 시작·중지·조회 성공 응답의 형식(`error_code` 등)과 기대 값이 없음 (REQ-01 `INVALID_REQUEST`만 있음) | 성공 응답 예시 |
-| 1 | 6 | REQ-02 '상태 14'를 확인하는 방법이 없음 (Epic SRS의 `EnergyControl_Status` 조회 명령을 사용) | 이 SRS에 상태 14 확인 명령 |
-| 1 | 6 | REQ-03 SoC 평균(ESS1~4)을 확인하는 시험·주입 예시가 없음 (실장치에서 SoC 조건을 만드는 방법 포함, 초안은 실물 배터리 SoC를 수동 제어로 맞춤) | 다중 ESS 평균 확인 방법, 실장치 SoC 조건 구성 방법 |
-| 1 | 6 | REQ-07 '강제 충·방전 전 제어로 복귀'를 확인할 로그·값이 없음 (TOU 복귀는 TOU 등록 방법 없음, 초안은 Engineer + Manual(배터리 충전 -3000 W) 기준) | 복귀 확인 로그 문구·기대 값, TOU 스케줄 등록 방법 |
-| 1 | 6 | REQ-08 진행 중 TOU·VPP·Storm Cover 스케줄 미실행 확인 방법(VPP dispatch 명령 등)이 없음 | VPP dispatch 등 스케줄 주입 방법 |
-| 1 | 6 | REQ-12 취소·시작·완료 로그 중 취소 로그 문구가 없음 (시작·완료만 예시) | 취소 로그 문구 |
-| 1 | 6 | REQ-09 `force_charge_discharge_status` 알림이 1초 간격인지 확인하는 기준(허용 오차)이 없음 | 간격 허용 오차 |
-| 1 | 6 | REQ-02·07 검증 방법은 TOU 중 시작(Engineer 자동 전환)을 가정하나, 운용상 강제 충·방전은 Engineer Enable + `MPU Operation CMD` Manual에서만 가능함 | 시작 전제 조건(Engineer·Manual) 명시, REQ-07 'TOU 복귀' 시험 조건 정정 |
+| 1 | 6 | REQ-02·07 검증 방법은 TOU 중 시작(Engineer 자동 전환) → 완료 후 TOU 복귀를 가정하나, 운용상 강제 충·방전은 Engineer Enable + `MPU Operation CMD` Manual에서만 가능함 | 시작 전제 조건(Engineer·Manual) 명시, REQ-07 'TOU 중 시작 → TOU 복귀' 시험 조건 정정 |
+| 1 | 6 | REQ-08 진행 중 TOU·VPP·Storm Cover 스케줄을 발생시키는 방법(VPP dispatch 명령 등)이 없어 미실행을 확인할 수 없음 | VPP dispatch 등 스케줄 발생 방법 |
+| 1 | 6 | REQ-12 시작·완료 로그 문구는 있으나 취소 로그 문구가 없음 | 취소 로그 문구 |
 
 ## 기존 TC 비교
 

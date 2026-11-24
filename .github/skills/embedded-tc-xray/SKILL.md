@@ -54,6 +54,7 @@ SRS가 이 문서의 규칙(이후 추가되는 규칙 포함)대로 TC를 작�
 7. **업로드**: `python3 upload.py` (dry) → `--create --limit 1` → 사용자 확인 → `--create`.
 8. **링크 확인**: upload.py가 `⚠ Test 링크 없음`을 출력하면 Atlassian MCP로 `Test` 링크(TC `tests` SRS)를 추가한다.
 9. **결과 보고**: 생성된 G2T 키·차단 건·보강 요청 목록을 보고하고, G2T 키가 기록된 초안을 commit·push.
+10. **SRS 상태 갱신** (11번): 연결된 TC가 모두 `TEST READY FOR EXECUTION`이 되면 SRS를 `DONE`·`Test Case = Ready`로 바꾸고 코멘트를 남긴다.
 
 ## 작성 규칙
 > 기본 룰 출처: [Yeongguk-bae/g2t-tc-review](https://github.com/Yeongguk-bae/g2t-tc-review) SKILL.md.
@@ -106,7 +107,7 @@ SRS가 이 문서의 규칙(이후 추가되는 규칙 포함)대로 TC를 작�
 ### 4. SRS 연결
 - 링크 타입 **`Test`** (TC `tests` SRS) 1개만 생성. AGSRS 외 이슈에 `Test` 링크를 걸지 않는다.
 - 연결 대상 SRS는 상위 Epic·Feature가 모두 있어야 한다. 없으면 생성하지 않고 **SRS 보강 요청** (대전제, 검토 분류 E).
-- 예외(SRS 연결 안 함): 중분류 `Sanity Check`, `Performance and Stability`의 중분류 `Long Term` (SRS Epic 없는 폴더). `Long Term`은 **TC를 더 만들지 않는다** (자동 생성 대상 아님). g2t-tc-review는 `Performance and Stability` 전체를 예외로 두지만 Long Term 외에는 TC를 만들지 않으므로 그대로 둔다.
+- 예외(SRS 연결 안 함): 중분류 `Sanity Check`, `Performance and Stability`의 중분류 `Long Term` (SRS Epic 없는 폴더). `Long Term`은 **TC를 더 만들지 않는다** (자동 생성 대상 아님). g2t-tc-review는 `Performance and Stability` 전체를 예외로 두지만 수정하지 않는다 (사용자 결정).
 
 ### 5. 중복 방지
 - 생성 전 대상 SRS에 `is tested by`로 연결된 G2T TC가 있는지 확인한다. (예: AGSRS-684에 G2T-2810, G2T-2817 중복)
@@ -243,6 +244,22 @@ SRS는 **무엇을 확인할지**(MQTT·로그·DB)는 쓰지만 **시험자가 
   - SRS에 `Test` 링크를 걸고 `SRS-Pending` 레이블을 뗀다.
   - `<Feature> (AI)/<Epic> (AI)` 하위 폴더로 옮긴다.
 - 초안은 `drafts/<개발 티켓 키>.md` (템플릿 [`drafts/_TEMPLATE_DEV.md`](../../../drafts/_TEMPLATE_DEV.md)). upload.py가 위 규칙(제목 형식, Category 비움, `SRS-Pending` 레이블, `Relates` 링크)을 적용한다.
+
+### 11. SRS 상태 갱신 (TC 작성 완료 후)
+- **선행 조건**: SRS에 `is tested by`로 연결된 G2T TC가 **모두** 작성 완료여야 한다.
+  - TC 작성 완료 = G2T 티켓 상태가 `TEST READY FOR EXECUTION` (`config.json`의 `tc_ready_status`).
+  - TC가 여러 개면 하나라도 미완료면 SRS를 바꾸지 않는다.
+- **변경** (Atlassian MCP):
+  1. SRS 상태 `DEV DONE` → `DONE` (`transitionJiraIssue`). SRS가 `DEV DONE`이 아니면 바꾸지 않고 사용자에게 보고한다.
+  2. `Test Case` 필드(customfield_13900) → `Ready` (`config.json`의 `srs_test_case.Ready`).
+  3. SRS에 코멘트 추가 (`addOrEditJiraIssueComment`). 날짜는 작업일 `YY-MM-DD`:
+     ```
+     YY-MM-DD
+     AC Gen2 SRS 최신화
+     SQA TestCase -> Ready
+     SRS -> DONE & TestCase Ready
+     ```
+- 확인 JQL: `issue in linkedIssues("<SRS>", "is tested by")` (TC 상태), `key = <SRS>` (SRS 상태·Test Case).
 
 ## 초안 형식
 - 파일: `drafts/<SRS키>.md` (SRS 1개 = 파일 1개, TC 여러 개는 `## TC n` 섹션으로). 템플릿: [`drafts/_TEMPLATE.md`](../../../drafts/_TEMPLATE.md)

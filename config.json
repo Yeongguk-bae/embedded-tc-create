@@ -82,6 +82,7 @@
   "srs_pending_label": "SRS-Pending",
   "_srs_pending_note": "SRS 없이 개발 티켓으로 작성한 임시 TC 표시 (SKILL.md 10번)",
   "srs_test_case_field": "customfield_13900",
+  "tc_ready_status": "TEST READY FOR EXECUTION",
   "srs_test_case": {
     "Required": "12998",
     "Ready": "12999",

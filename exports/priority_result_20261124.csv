@@ -1,0 +1,456 @@
+﻿Key,Summary,변경 전,변경 후,근거,모호,모호 사유,연결 SRS
+G2T-2722,[AC GEN2][Energy Control][VPP Operation & Status Reporting] VPP Dispatch Registration and Stop,Medium,Medium,"VPP 디스패치 등록, 전용 프로그램 기능",Y,기준이 전사 도메인용이라 Embedded 안전·프로그램 한정 기능 경계 모호,Test:AGSRS-137 [SRS][SID0603] VPP Dispatch Registration and Stop
+G2T-2648,[AC GEN2][Log][External device log data collection] MI Device Info 로그 관리 정책 확인,Medium,Low,"MI 디바이스 로그 보관 정책, 운영 영향 적음",,,Test:AGSRS-509 [SRS][SID0201] 디바이스 데이터 자동 수집 및 로그 생성 
+G2T-2681,[AC GEN2][INTERGRATION TEST] Site Manage (Fleet),Medium,Medium,"Fleet 사이트 관리 통합, 우회 가능",,,
+G2T-2650,[AC GEN2][Log][External device log data collection] EMSP Installation 로그 관리 정책 확인,Medium,Low,"EMSP 설치 로그 정책, 운영 영향 적음",,,Test:AGSRS-509 [SRS][SID0201] 디바이스 데이터 자동 수집 및 로그 생성 
+G2T-2700,[AC GEN2][INTERGRATION TEST] Report (Fleet),Medium,Low,"Fleet 리포트 통합, 부가 기능",,,
+G2T-2658,[AC GEN2][WebHMI][Basic Installation & Settings] SEP2 Controller 설정 확인,Medium,Medium,"SEP2 설정, 특정 규격 환경 한정",,,Test:AGSRS-518 [SRS][SID0103] Basic Installation & Settings
+G2T-2692,[AC GEN2][INTERGRATION TEST] Energy Policy - Time of Use_Charge From Solar 동작 (TPO) ,Medium,High,"TOU 태양광 충전 정책 동작, 핵심 에너지 제어",,,
+G2T-2647,[AC GEN2][Log][External device log data collection] MI Monitoring 로그 관리 정책 확인,Medium,Low,"MI 모니터링 로그 정책, 운영 영향 적음",,,Test:AGSRS-509 [SRS][SID0201] 디바이스 데이터 자동 수집 및 로그 생성 
+G2T-2729,[AC GEN2][Energy Control][Storm Protect Operation Handling] Storm Protect Execution,Medium,High,"폭풍 대비 백업 실행, 안전·고객 영향 큼",,,Test:AGSRS-142 [SRS][SID0604] Storm Cover Execution
+G2T-2699,[AC GEN2][INTERGRATION TEST] Operations (Fleet),Medium,Medium,"Fleet 운영 명령 통합, 우회 가능",,,
+G2T-2686,[AC GEN2][INTERGRATION TEST] Energy Policy - Charge From Solar and Grid 동작 (TPO) ,Medium,High,"태양광+계통 충전 정책 동작, 핵심 제어",,,
+G2T-2815,[AC GEN2][Energy Control][Energy Dispatcher] Force Charge/Discharge Control,Medium,High,"강제 충방전 제어, 핵심 에너지 제어",,,Test:AGSRS-686 [SRS][SID0607] Force Charge/Discharge Control
+G2T-2708,[AC GEN2][INTERGRATION TEST] Site Control MI IRD Release (Fleet),Medium,Medium,"MI IRD 해제 원격 제어, 특정 상황",,,
+G2T-2813,[AC GEN2][Energy Control][Energy Policy Operation] Engineer Manual Control,Medium,High,"엔지니어 수동 제어, 핵심 제어 경로",,,Test:AGSRS-681 [SRS][SID0601] Engineer Manual Control
+G2T-2747,[AC GEN2][Real-time monitor][Periodic Report] Periodic Report Transmission,Medium,Medium,"주기 보고 전송, 모니터링 지연 영향",,,Test:AGSRS-676 [SRS][SID1102] Periodic Report Transmission
+G2T-2676,[AC GEN2][INTERGRATION TEST] Commissioning List - Validation (App) ,Medium,Medium,"커미셔닝 목록 검증, 설치 단계 영향",,,
+G2T-2683,[AC GEN2][INTERGRATION TEST] Energy Policy - Self Consumption 동작 (Solar) ,Medium,High,"자가소비 정책 동작, 기본 운전 모드",,,
+G2T-2792,[AC GEN2][Real-time Monitoring Data Query] Real-time Monitoring Data Query Response,Medium,Medium,"실시간 데이터 조회 응답, 모니터링 기능",,,Test:AGSRS-494 [SRS][SID1101] Real-time Monitoring Data Query Response
+G2T-2727,[AC GEN2][Unified Edge Platform][Telemetry foundation]  Instantaneous Value Aggregation,Medium,Medium,"순간값 집계, 텔레메트리 정확도",,,Test:AGSRS-689 [SRS][SID1008] Instantaneous Value Aggregation
+G2T-2712,[AC GEN2][INTERGRATION TEST] MSA High Temp Fault Release (Fleet),Medium,Medium,"MSA 고온 Fault 해제, 제한 상황",,,
+G2T-2724,[AC GEN2][Energy Control][Storm Protect Operation Handling] Storm Protect Schedule Registration,Medium,Medium,"폭풍 대비 스케줄 등록, 우회 가능",,,Test:AGSRS-141 [SRS][SID0604] Storm Cover Schedule Registration
+G2T-2644,[AC GEN2][Log][External device log data collection] PMU Monitoring 로그 관리 정책 확인,Medium,Low,"PMU 모니터링 로그 정책, 영향 적음",,,Test:AGSRS-509 [SRS][SID0201] 디바이스 데이터 자동 수집 및 로그 생성 
+G2T-2666,[AC GEN2][NEW][NEW] Whole Home Backup 동작 확인 (Mini HUB),Medium,Highest,전체 백업 불가 시 정전 시 부하 단전,Y,기준이 전사 도메인용이라 Embedded 안전·프로그램 한정 기능 경계 모호,
+G2T-2662,[AC GEN2][Unified Edge Platform][Host Service] Wifi ip 할당 확인,Medium,High,WiFi AP IP 할당 실패 시 현장 접속 불가,,,Test:AGSRS-299 [SRS][SID1005] WiFi AP 관리
+G2T-2649,[AC GEN2][Log][External device log data collection] EMSP Maintenance 로그 관리 정책 확인,Medium,Low,"EMSP 유지보수 로그 정책, 영향 적음",,,Test:AGSRS-509 [SRS][SID0201] 디바이스 데이터 자동 수집 및 로그 생성 
+G2T-2645,[AC GEN2][Log][External device log data collection] PMU Fault 로그 관리 정책 확인,Medium,Low,"PMU Fault 로그 정책, 영향 적음",,,Test:AGSRS-509 [SRS][SID0201] 디바이스 데이터 자동 수집 및 로그 생성 
+G2T-2710,[AC GEN2][INTERGRATION TEST]  BPU Fault Release (Fleet),Medium,High,BPU Fault 해제 실패 시 시스템 운전 불가,,,
+G2T-2678,[AC GEN2][INTERGRATION TEST] Site Monitoring (App),Medium,Medium,"앱 사이트 모니터링, 제어 영향 없음",,,
+G2T-2809,[AC GEN2][Energy Control][Energy Policy Operation] Control Mode Arbitration and Status Reporting,Medium,High,"제어모드 중재 오류 시 오동작, 핵심",,,Test:AGSRS-343 [SRS][SID0601] Control Mode Arbitration and Status Reporting
+G2T-2694,[AC GEN2][INTERGRATION TEST] Engineer Control Mode - Time of Use_Maximize Export (TPO),Medium,Medium,"TOU 최대 수출 모드, 특정 시장 한정",,,
+G2T-2791,[AC GEN2][Real-time Monitoring Data Query] Periodic Report Start/Stop Command Handling,Medium,Medium,"주기보고 시작/정지 명령, 모니터링 한정",,,Test:AGSRS-495 [SRS][SID1102] Periodic Report Start/Stop Command Handling
+G2T-2721,[AC GEN2][Energy Control][VPP Operation & Status Reporting] VPP Dispatch Execution and Status,Medium,Medium,"VPP 디스패치 실행, 특정 프로그램 한정",Y,기준이 전사 도메인용이라 Embedded 안전·프로그램 한정 기능 경계 모호,Test:AGSRS-136 [SRS][SID0603] VPP Dispatch Execution and Status
+G2T-2713,[AC GEN2][INTERGRATION TEST] System Reboot (Fleet),Medium,High,시스템 재부팅 실패 시 원격 복구 불가,,,
+G2T-2685,[AC GEN2][INTERGRATION TEST] Energy Policy - Charge From Solar 동작 (TPO) ,Medium,High,"태양광 충전 정책 동작, 핵심 에너지 제어",,,
+G2T-2723,[AC GEN2][Unified Edge Platform][NEW] Periodic Telemetry Report,Medium,Medium,"주기 텔레메트리 보고, 모니터링 한정",,,Test:AGSRS-692 [SRS][SID1008] Periodic Telemetry Report
+G2T-2812,[AC GEN2][Energy Control][Energy Policy Operation]  ESS Operating Mode and Power Limits,Medium,Highest,운전모드·전력한도 오류 시 설비 보호/안전 위반,Y,기준이 전사 도메인용이라 Embedded 안전·프로그램 한정 기능 경계 모호,Test:AGSRS-680 [SRS][SID0601] ESS Operating Mode and Power Limits
+G2T-2748,[AC GEN2][Energy Control][Energy Policy Operation] Energy Policy Execution,Medium,High,"에너지 정책 실행, 핵심 기능",,,Test:AGSRS-679 [SRS][SID0601] Energy Policy Execution
+G2T-2725,[AC GEN2][Unified Edge Platform][Telemetry foundation] Calculated Points and Precision,Medium,Low,"계산 포인트 정밀도, 서비스 지장 적음",,,Test:AGSRS-691 [SRS][SID1008] Calculated Points and Precision
+G2T-2643,[AC GEN2][Log][External device log data collection] PCS Fault 로그 관리 정책 확인,Medium,Low,"로그 보관 정책, 서비스 영향 적음",,,Test:AGSRS-509 [SRS][SID0201] 디바이스 데이터 자동 수집 및 로그 생성 
+G2T-2709,[AC GEN2][INTERGRATION TEST] MCU Fault Release (Fleet),Medium,High,MCU Fault 해제 실패 시 운전 복구 불가,,,
+G2T-2656,[AC GEN2][WebHMI][Basic Installation & Settings] External Connection 확인,Medium,Medium,"외부 연결 설정, 제한적 영향",,,Test:AGSRS-518 [SRS][SID0103] Basic Installation & Settings
+G2T-2697,[AC GEN2][INTERGRATION TEST] Sites (Fleet),Medium,Medium,"Fleet 사이트 조회, 로컬 운전 무관",,,
+G2T-2695,[AC GEN2][INTERGRATION TEST] Engineer Control Mode - Time of Use_Maximize Self Consumption (TPO),Medium,High,Engineer 모드 TPO 자가소비 제어 핵심,,,
+G2T-2698,[AC GEN2][INTERGRATION TEST] Alerts (Fleet),Medium,Medium,Fleet 알림 표시 기능,,,
+G2T-2817,[AC GEN2][Energy Control][Energy Policy Operation] Installer Reset of Energy Settings,Medium,Medium,"설치자 설정 리셋, 우회 가능",Y,리셋 범위(설정 전체/일부)에 따라 영향 달라 기준 보강 필요,Test:AGSRS-684 [SRS][SID0601] Installer Reset of Energy Settings
+G2T-2718,[AC GEN2][Energy Control][TOU Support] TOU Schedule Registration and Query,Medium,High,"TOU 스케줄 등록/조회, 에너지 제어 핵심",,,Test:AGSRS-135 [SRS][SID0602] TOU Schedule Registration and Query
+G2T-2653,[AC GEN2][WebHMI][Configuration-Basic Power Control] Power Control 설정 ,Medium,High,"기본 전력제어 설정, 운전에 직접 영향",,,Test:AGSRS-508 [SRS][SID0102] Configuration-Basic power control | Defect:G2S-2562 [Embedded][X11.10.29-AC] Sub Panel Busbar Rating 설정 제한 없음
+G2T-2745,[AC GEN2][Energy Control][Energy Policy Operation] Pre-PTO Mode,Medium,High,"Pre-PTO 모드, 계통연계 승인 관련",Y,Pre-PTO 영향도 기준 불명확,Test:AGSRS-382 [SRS][SID0601] Pre-PTO Mode
+G2T-2793,[AC GEN2][Energy Control][Energy Dispatcher] Energy Settings Query and Update,Medium,High,"에너지 설정 조회/변경, 제어 핵심",,,Test:AGSRS-344 [SRS][SID0601] Energy Settings Query and Update
+G2T-2715,[AC GEN2][INTERGRATION TEST] Access Local Device (Fleet),Medium,Medium,원격 로컬 디바이스 접근 편의 기능,,,
+G2T-2667,[AC GEN2][NEW][NEW] Partial Home Backup 동작 확인 (Mini HUB),Medium,High,"부분 백업 전원 동작, 정전 시 부하 보호",,,
+G2T-2693,[AC GEN2][INTERGRATION TEST] Energy Policy - Time of Use_Charge From Solar and Grid 동작 (TPO) ,Medium,High,TOU 태양광+계통 충전 동작 검증,,,
+G2T-2746,[AC GEN2][Unified Edge Platform][Telemetry foundation]  Telemetry Point Definition,Medium,Medium,"텔레메트리 포인트 정의, 모니터링 지원",,,Test:AGSRS-687 [SRS][SID1008] Telemetry Point Definition
+G2T-2789,[AC GEN2][Real-time Monitoring Data Query] Monitoring Point Values,Medium,Medium,실시간 모니터링 값 조회,,,Test:AGSRS-675 [SRS][SID1101] Monitoring Point Values
+G2T-2720,[AC GEN2][Unified Edge Platform][Telemetry foundation] Accumulated Value Retention,Medium,Medium,"누적값 유지, 정산/통계 영향",,,Test:AGSRS-693 [SRS][SID1008] Accumulated Value Retention
+G2T-2652,[AC GEN2][Log][External device log data collection] C Box Monitoring 로그 관리 정책 확인,Medium,Low,"C Box 로그 정책, 서비스 영향 적음",,,Test:AGSRS-509 [SRS][SID0201] 디바이스 데이터 자동 수집 및 로그 생성 
+G2T-2671,[AC GEN2][INTERGRATION TEST] Commissioning List - Verification (App),Medium,Medium,커미셔닝 검증 목록 확인,,,
+G2T-2711,[AC GEN2][INTERGRATION TEST] PCS Fault Release (Fleet),Medium,High,PCS Fault 해제 실패 시 운전 복구 불가,,,
+G2T-2674,[AC GEN2][INTERGRATION TEST] Commissioning List - Internet Access (App) ,Medium,Medium,커미셔닝 인터넷 접속 체크 항목,,,
+G2T-2719,[AC GEN2][Configuration][NEW] Configuration and Setting Changes,Medium,Medium,설정 변경 이력/반영 일반 기능,Y,설정 변경의 대상 범위 불명,Test:AGSRS-694 [SRS][SID1008] Configuration and Setting Changes
+G2T-2690,[AC GEN2][INTERGRATION TEST] Engineer Control Mode - Manual Charge (TPO),Medium,High,수동 충전 제어 동작 핵심,,,
+G2T-2677,[AC GEN2][INTERGRATION TEST] Commissioning List - Commissioning Done (App),Medium,High,"커미셔닝 완료 처리, 설치 마무리 핵심",Y,커미셔닝 완료가 서비스 불가인지 모호,
+G2T-2657,[AC GEN2][WebHMI][Basic Installation & Settings] ESS 설정 확인,Medium,High,"ESS 설치 설정, 운전 전제 조건",,,Test:AGSRS-518 [SRS][SID0103] Basic Installation & Settings
+G2T-2688,[AC GEN2][INTERGRATION TEST] Engineer Control Mode - Auto (Solar),Medium,High,Auto(Solar) 제어 모드 핵심 동작,,,
+G2T-2663,[AC GEN2][Unified Edge Platform][Host Service] Cellular 기본 동작 확인,Medium,High,"셀룰러 통신 기본, 원격 연결 핵심",Y,셀룰러 단독 연결 의존 여부 기준 필요,Test:AGSRS-301 [SRS][SID1005] LTE Modem 관리
+G2T-2684,[AC GEN2][INTERGRATION TEST] Energy Policy - Self Consumption 동작 (TPO) ,Medium,High,자가소비 정책 핵심 동작,,,
+G2T-2701,[AC GEN2][Interface][Wireless Interface] LTE Modem Driver,Medium,High,"LTE 모뎀 드라이버, 통신 불가 위험",,,Test:AGSRS-367 [SRS][SID0005] LTE Modem Driver
+G2T-2668,[AC GEN2][INTERGRATION TEST] Site Creation (App) ,Medium,Medium,"앱 사이트 생성, 우회 가능",,,
+G2T-2642,[AC GEN2][Log][External device log data collection] PCS CAN Monitoring 로그 관리 정책 확인,Medium,Low,"PCS CAN 로그 정책, 서비스 영향 적음",,,Test:AGSRS-509 [SRS][SID0201] 디바이스 데이터 자동 수집 및 로그 생성 
+G2T-2691,[AC GEN2][INTERGRATION TEST] Energy Policy - Time of Use Schedule 설정 (TPO),Medium,High,TOU 스케줄 설정 핵심,,,
+G2T-2696,[AC GEN2][INTERGRATION TEST] Energy Policy - Time of Use_Limit Export 동작 (TPO) ,Medium,High,"수출 제한 동작, 계통 규정 관련",,,
+G2T-2673,[AC GEN2][INTERGRATION TEST] Commissioning List - Firmware Update (App) ,Medium,High,"펌웨어 업데이트, 실패 시 유지보수 불가",,,
+G2T-2654,[AC GEN2][WebHMI][Basic Installation & Settings] Nameplate 설정 확인,Medium,High,"Nameplate 설정, 용량/정격 기준값",Y,Nameplate 오설정 안전영향 기준 필요,Test:AGSRS-518 [SRS][SID0103] Basic Installation & Settings
+G2T-2665,[AC GEN2][NEW][NEW] Partial Home Backup 동작 확인 (MSC/MSP),Medium,High,"부분 백업 전원 동작, 정전 시 부하 보호",,,
+G2T-2669,[AC GEN2][INTERGRATION TEST] Commissioning List - Site Access (App),Medium,Medium,사이트 접근 권한 기능,,,Defect:G2S-2156 [Q.Pro][iOS][QA] Company 추가/삭제 시 즉시 반영 되지 않는 현상
+G2T-2659,[AC GEN2][WebHMI][Basic Installation & Settings] 입력 값 검증,Medium,Medium,"입력 값 검증, 제한적 영향",,,Test:AGSRS-518 [SRS][SID0103] Basic Installation & Settings | Defect:G2S-2721 [Embedded][R11.00.25-AC] Web HMI > 유니코드 문자 저장 가능 함
+G2T-2660,[AC GEN2][Unified Edge Platform][Host Service] Wifi Dongle Router 동작 확인,Medium,Medium,WiFi 동글 라우터 부가 기능,,,Test:AGSRS-299 [SRS][SID1005] WiFi AP 관리
+G2T-2810,[AC GEN2][Energy Control][Energy Policy Operation] Installer Reset of Energy Settings,Medium,Medium,"설치자 에너지 설정 초기화, 우회 가능",,,Test:AGSRS-684 [SRS][SID0601] Installer Reset of Energy Settings
+G2T-2680,[AC GEN2][INTERGRATION TEST] Site Monitoring (Fleet),Medium,Medium,"Fleet 모니터링 통합, 관리 기능",Y,"SRS 링크 없음/스텝 빈약, 통합·모드 TC 기준 보강 필요",
+G2T-2679,[AC GEN2][INTERGRATION TEST] Site Manage (App),Medium,High,"앱 사이트 관리 통합 흐름, 주요 기능",Y,"SRS 링크 없음/스텝 빈약, 통합·모드 TC 기준 보강 필요",
+G2T-2714,[AC GEN2][INTERGRATION TEST] Reverse SSH Connection (Fleet),Medium,Low,원격 SSH 지원용 보조 기능,Y,"SRS 링크 없음/스텝 빈약, 통합·모드 TC 기준 보강 필요",
+G2T-2687,"[AC GEN2][INTERGRATION TEST] Engineer Control Mode - NOP (Solar, TPO)",Medium,High,Engineer 제어모드 NOP 동작 오류 시 에너지 제어 영향,Y,"SRS 링크 없음/스텝 빈약, 통합·모드 TC 기준 보강 필요",
+G2T-2728,[AC GEN2][Unified Edge Platform][Telemetry foundation] Source Data Collection,Medium,High,"텔레메트리 원천 데이터 수집, 후속 데이터 기반",,,Test:AGSRS-688 [SRS][SID1008] Source Data Collection
+G2T-2672,[AC GEN2][INTERGRATION TEST] Commissioning List - Intallation Details (App),Medium,Low,설치 상세정보 표시,Y,"SRS 링크 없음/스텝 빈약, 통합·모드 TC 기준 보강 필요",
+G2T-2682,"[AC GEN2][INTERGRATION TEST] Energy Policy - Standby 동작 (Solar, TPO)",Medium,High,Standby 에너지 정책 동작,Y,"SRS 링크 없음/스텝 빈약, 통합·모드 TC 기준 보강 필요",
+G2T-2675,[AC GEN2][INTERGRATION TEST] Commissioning List - System Settings (App) ,Medium,Medium,커미셔닝 시스템 설정 표시/입력,Y,"SRS 링크 없음/스텝 빈약, 통합·모드 TC 기준 보강 필요",
+G2T-2858,[AC GEN2][Performance and Stability][Storage Device Reliability] Storage Device Validation Feature,Low,Medium,"저장장치 검증, 신뢰성 보조 기능",,,Test:AGSRS-397 [SRS][SID0910] Storage Device Validation Feature
+G2T-2814,[AC GEN2][Energy Control][Energy Policy Operation] Control Command Delivery to MCU,Medium,Highest,MCU 제어명령 전달 실패 시 에너지 제어 불가,,,Test:AGSRS-682 [SRS][SID0601] Control Command Delivery to MCU
+G2T-2670,[AC GEN2][INTERGRATION TEST] Commissioning List - Configuration (App),Medium,High,"커미셔닝 설정 적용, 설치 핵심 단계",Y,"SRS 링크 없음/스텝 빈약, 통합·모드 TC 기준 보강 필요",
+G2T-2726,[AC GEN2][Unified Edge Platform][Telemetry foundation] Energy Accumulation,Medium,High,에너지 적산값 오류 시 정산/데이터 신뢰 영향,,,Test:AGSRS-690 [SRS][SID1008] Energy Accumulation
+G2T-2664,[AC GEN2][NEW][NEW] Whole Home Backup 동작 확인 (MSC/MSP),Medium,Highest,정전 시 전체 백업 불가 = 핵심 안전 기능,Y,"SRS 링크 없음/스텝 빈약, 통합·모드 TC 기준 보강 필요",
+G2T-2651,[AC GEN2][Log][External device log data collection] BPU Fault 로그 관리 정책 확인,Medium,Low,"BPU Fault 로그 정책, 서비스 영향 적음",,,Test:AGSRS-509 [SRS][SID0201] 디바이스 데이터 자동 수집 및 로그 생성 
+G2T-2661,[AC GEN2][Unified Edge Platform][Host Service] Wifi 연결해제 동작 확인 ,Medium,Low,WiFi 연결해제 부가 동작,,,Test:AGSRS-299 [SRS][SID1005] WiFi AP 관리
+G2T-2655,[AC GEN2][WebHMI][Basic Installation & Settings] System Setting 확인,Medium,Medium,"WebHMI 시스템 설정, 제한적 영향",,,Test:AGSRS-518 [SRS][SID0103] Basic Installation & Settings
+G2T-2818,[AC GEN2][Energy Control][Energy Policy Operation] Energy Control During Software Update,Medium,High,SW 업데이트 중 에너지 제어 유지,,,Test:AGSRS-683 [SRS][SID0601] Energy Control During Software Update
+G2T-2646,[AC GEN2][Log][External device log data collection] Meter 로그 관리 정책 확인,Medium,Low,"Meter 로그 정책, 서비스 영향 적음",,,Test:AGSRS-509 [SRS][SID0201] 디바이스 데이터 자동 수집 및 로그 생성 
+G2T-2689,[AC GEN2][INTERGRATION TEST] Engineer Control Mode - Auto (TPO),Medium,High,Engineer Auto 모드 제어 동작,Y,"SRS 링크 없음/스텝 빈약, 통합·모드 TC 기준 보강 필요",
+G2T-2811,[AC GEN2][Energy Control][JA12 Backup SoC Limit] JA12 Backup SoC Limit Enforcement,Medium,Highest,백업 SoC 한계 위반 시 정전 대비 상실,,,Test:AGSRS-403 [SRS][SID0608] JA12 Backup SoC Limit Enforcement
+G2T-2816,[AC GEN2][Energy Control][TOU Support] TOU Schedule Execution,Medium,High,"TOU 스케줄 미실행 시 비용 영향, 우회 가능",,,Test:AGSRS-685 [SRS][SID0602] TOU Schedule Execution
+G2T-2790,[AC GEN2][Real-time Monitoring Data Query] Monitoring Point Configuration,Medium,Medium,모니터링 포인트 설정 기능,,,Test:AGSRS-674 [SRS][SID1101] Monitoring Point Configuration
+G2T-2416,[AC GEN2][Unified Edge Platform][Host Service] eMMC Health 모니터링,Medium,Medium,eMMC 상태 모니터링 예방 기능,,,Test:AGSRS-303 [SRS][SID1005] System Info 모니터링
+G2T-2549,[AC GEN2][WebHMI][System Management] MI Scan & Multi & Monitoring,Medium,Medium,WebHMI 스캔/모니터링 관리 기능,,,Test:AGSRS-525 [SRS][SID0111] System management
+G2T-2635,[AC GEN2][Energy Control][Power Control] Operation] CHARGE_FROM_SOLAR 동작 확인,Medium,High,태양광 충전 핵심 전력제어 모드,Y,"SRS 링크 없음/스텝 빈약, 통합·모드 TC 기준 보강 필요",
+G2T-2594,[AC GEN2][Energy Control][Power Control] MANUAL(Battery)] Manual 충전 (PV < Battery),Medium,High,수동 충전 전력제어 동작,Y,"SRS 링크 없음/스텝 빈약, 통합·모드 TC 기준 보강 필요",
+G2T-2401,[AC GEN2][Log][External Device Log Data Collection] 디바이스 데이터 자동 수집 및 로그 생성,Medium,Medium,"로그 자동 수집 기본, 직접 서비스 영향 낮음",,,Test:AGSRS-509 [SRS][SID0201] 디바이스 데이터 자동 수집 및 로그 생성 
+G2T-2405,[AC GEN2][WebHMI][SW Update feature] Web-HMI Software Update Progress & Result Display,Medium,Medium,"Web-HMI 업데이트 진행 표시, 표시 기능",,,Test:AGSRS-526 [SRS][SID0112] Web-HMI Software Update Progress & Result Display
+G2T-2402,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][READY_TO_INSTALL & Maintenance-Gated Install] Maintenance Window & Install Gate",Medium,High,설치 게이트 오류 시 부적절 시점 설치 위험,,,Test:AGSRS-574 [SRS][SID0712] Maintenance Window & Install Gate
+G2T-2610,[AC GEN2][WebHMI][Real-time Device Monitoring] PCS Monitoring 확인,Medium,Medium,PCS 모니터링 표시,,,Test:AGSRS-507 [SRS][SID0101] Real-time device monitoring
+G2T-2517,[AC GEN2][WebHMI][Advanced Monitoring & Dashboard] Protocol Version Info 확인,Medium,Low,프로토콜 버전 정보 표시,,,Test:AGSRS-522 [SRS][SID0107] Advanced monitoring & dashboard
+G2T-2578,[AC GEN2][WebHMI][System Management] Configuration History 동작 확인,Medium,Low,설정 이력 조회 부가 기능,,,Test:AGSRS-525 [SRS][SID0111] System management
+G2T-2432,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][OTA Download Session & Artifact Cache] Persistent Download State & .part File Management_persistent 경로에서 중단 후 이어받기",Medium,Medium,"OTA 중단 후 이어받기, 재다운로드로 우회",,,Test:AGSRS-569 [SRS][SID0711] Persistent Download State & .part File Management
+G2T-2641,[AC GEN2][Log][External device log data collection] BMS Lifecycle 로그 관리 정책 확인,Medium,Low,BMS Lifecycle 로그 정책,,,Test:AGSRS-509 [SRS][SID0201] 디바이스 데이터 자동 수집 및 로그 생성 
+G2T-2431,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][OTA Download Session & Artifact Cache] SAS Token Refresh & Same-Offset Resume Loop_실패 시 중단",Medium,Medium,SAS 토큰 재시도 루프 중단 처리,,,Test:AGSRS-571 [SRS][SID0711] SAS Token Refresh & Same-Offset Resume Loop
+G2T-2636,[AC GEN2][Energy Control][Power Control] Operation CHARGE_FROM_SOLAR_AND_GRID 동작 확인,Medium,High,태양광+계통 충전 핵심 전력제어 모드,Y,"SRS 링크 없음/스텝 빈약, 통합·모드 TC 기준 보강 필요",
+G2T-2614,[AC GEN2][WebHMI][Real-time Device Monitoring] MCU Info 확인,Medium,Low,"MCU 정보 조회 화면, 부가 모니터링",,,Test:AGSRS-507 [SRS][SID0101] Real-time device monitoring
+G2T-2597,[AC GEN2][WebHMI][System Management] Installer Reset 동작 확인,Medium,Medium,"Installer Reset, 설정 초기화 관리 기능",,,Test:AGSRS-525 [SRS][SID0111] System management
+G2T-2575,[AC GEN2][WebHMI][System Management] DB Records - All Records 메뉴 값 변경 확인,Medium,Low,"DB Records 조회 화면 값 확인, 진단용",,,Test:AGSRS-525 [SRS][SID0111] System management
+G2T-2403,[AC GEN2][Energy Control][Integration Of Energy Schedule in DB] Integration of Energy Schedule in DB,Medium,High,"에너지 스케줄 DB 통합, 제어 동작 근간",Y,Embedded 제어/진단 기능의 중요도 기준(현장 영향 vs 엔지니어 전용) 보강 필요,
+G2T-2542,[AC GEN2][WebHMI][System Management] CAN Read Metric 조회,Medium,Low,"CAN Read Metric 조회, 진단용",,,Test:AGSRS-525 [SRS][SID0111] System management
+G2T-2609,[AC GEN2][WebHMI][Real-time Device Monitoring] MicroInverter Monitoring 확인,Medium,Medium,"MicroInverter 모니터링, 주요 장치 데이터 표시",,,Test:AGSRS-507 [SRS][SID0101] Real-time device monitoring
+G2T-2584,[AC GEN2][WebHMI][Login] 로그인 실패 횟수 기반 계정 잠금 및 잠금 해제 정책 검증,Medium,High,"로그인 잠금 정책, 보안 핵심 기능",,,Test:AGSRS-521 [SRS][SID0106] Login
+G2T-2577,[AC GEN2][WebHMI][System Management] DB Records Export & Export Schema 실행,Medium,Low,"DB Records Export, 부가 기능",,,Test:AGSRS-525 [SRS][SID0111] System management
+G2T-2412,[AC GEN2][System][Wireless Service] LTE Activation 로직 개선 추가,Medium,High,"LTE Activation 로직, 통신 연결 영향",,,Test:AGSRS-373 [SRS][SID0303] LTE Service
+G2T-2430,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][OTA Download Session & Artifact Cache] Artifact Identity Model & Validation_검증 실패 시 처리",Medium,High,"OTA 다운로드/아티팩트 캐시, 업데이트 핵심",,,Test:AGSRS-570 [SRS][SID0711] Artifact Identity Model & Validation
+G2T-2548,[AC GEN2][WebHMI][System Management] MCU Memory에 정상 주소 쓰기 확인,Medium,Medium,"MCU 메모리 쓰기, 엔지니어용 진단 기능",Y,Embedded 제어/진단 기능의 중요도 기준(현장 영향 vs 엔지니어 전용) 보강 필요,Test:AGSRS-525 [SRS][SID0111] System management
+G2T-2543,[AC GEN2][WebHMI][System Management] CAN Write 명령 수행 및 쓰기 결과 확인,Medium,Medium,"CAN Write 명령, 엔지니어용 진단 기능",Y,Embedded 제어/진단 기능의 중요도 기준(현장 영향 vs 엔지니어 전용) 보강 필요,Test:AGSRS-525 [SRS][SID0111] System management
+G2T-2427,[AC GEN2][WebHMI][System Management] Configuration 정보 History 추가 확인,Medium,Low,"설정 History 기록 확인, 부가 기능",,,Test:AGSRS-525 [SRS][SID0111] System management
+G2T-2419,[AC GEN2][Unified Edge Platform][Telemetry Foundation] ACCUM Data 저장 방식 변경,Medium,High,"ACCUM 데이터 저장 방식, 데이터 정합성 영향",Y,Embedded 제어/진단 기능의 중요도 기준(현장 영향 vs 엔지니어 전용) 보강 필요,
+G2T-2414,[AC GEN2][Unified Edge Platform][Host Service] Wi-Fi SSID 공백 ,Medium,Medium,"Wi-Fi SSID 공백 처리, 제한된 상황",,,Test:AGSRS-299 [SRS][SID1005] WiFi AP 관리
+G2T-2637,[AC GEN2][WebHMI][Real-time Device Monitoring] Device Versions 확인,Medium,Low,"Device Versions 표시, 정보성 조회",,,Test:AGSRS-507 [SRS][SID0101] Real-time device monitoring
+G2T-2613,[AC GEN2][WebHMI][Real-time Device Monitoring] MPU Info 확인,Medium,Low,"MPU 정보 조회, 정보성 화면",,,Test:AGSRS-507 [SRS][SID0101] Real-time device monitoring
+G2T-2596,[AC GEN2][Energy Control][Power Control] MANUAL(Battery)] Manual 방전 (PV > Battery),Medium,High,"수동 방전 제어, 에너지 제어 핵심 동작",,,
+G2T-2406,[AC GEN2][Log][Automatic File Deletion] 2.5GB 상한 시의 system log file 생성 가드,Medium,Medium,"system log 용량 상한 가드, 저장공간 보호",,,Test:AGSRS-664 [SRS][SID0203] system log 2.5GB 상한 시 파일 생성 가드
+G2T-2423,[AC GEN2][WebHMI][Real-time Device Monitoring] System Health 확인,Medium,Medium,"System Health 모니터링, 상태 파악용",,,Test:AGSRS-507 [SRS][SID0101] Real-time device monitoring
+G2T-2568,[AC GEN2][WebHMI][System Management] Simulation Mode 범위값 초과 테스트,Medium,Low,Simulation Mode 범위 초과 입력 검증,,,Test:AGSRS-525 [SRS][SID0111] System management
+G2T-2634,[AC GEN2][Energy Control][Power Control] Operation] MANUAL_DISCHARGE 동작 확인,Medium,High,"MANUAL_DISCHARGE 동작, 에너지 제어 핵심",,,
+G2T-2601,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][PCS/BMS/BPU/CBOX Update, Backup & Recovery] BMS Firmware Update Error",Medium,High,"BMS FW 업데이트, 실패 시 장치 영향 큼",,,Test:AGSRS-167 [SRS][SID0705] BMS Firmware Update & A/B Auto-Recovery
+G2T-2581,[AC GEN2][WebHMI][Login] 로그인 요청 시 비밀번호 암호화 전송 검증,Medium,High,"비밀번호 암호화 전송, 보안 핵심",,,Test:AGSRS-521 [SRS][SID0106] Login
+G2T-2586,[AC GEN2][WebHMI][Login] 로그아웃 및 로그아웃 확인 동작 검증,Medium,Medium,"로그아웃 동작, 일반 인증 기능",,,Test:AGSRS-521 [SRS][SID0106] Login
+G2T-2513,[AC GEN2][Log][Automatic File Deletion] device_log 로그 용량 3.5 GiB 상한 확인,Medium,Medium,"device_log 용량 상한, 저장공간 보호",,,Test:AGSRS-661 [SRS][SID0203] device log 할당 용량 초과 시 삭제
+G2T-2632,[AC GEN2][Energy Control][Power Control] Operation Standby 동작 확인,Medium,High,"Operation Standby 동작, 제어 모드 핵심",,,
+G2T-2446,[AC GEN2][Energy Control][Integration Of Energy Schedule in DB] Integration of Energy Schedule in DB_VPP,Medium,High,"에너지 스케줄 DB 통합, 제어 동작 근간",Y,Embedded 제어/진단 기능의 중요도 기준(현장 영향 vs 엔지니어 전용) 보강 필요,
+G2T-2638,[AC GEN2][Log][External device log data collection] BMS Operation 로그 관리 정책 확인,Medium,Medium,"BMS 로그 관리 정책, 로깅 기능",,,Test:AGSRS-509 [SRS][SID0201] 디바이스 데이터 자동 수집 및 로그 생성 
+G2T-2572,[AC GEN2][WebHMI][System Management] Command - EMS (MPU + MCU) Rebooting CMD,Medium,Medium,"EMS 재부팅 명령, 관리 기능 우회 가능",Y,Embedded 제어/진단 기능의 중요도 기준(현장 영향 vs 엔지니어 전용) 보강 필요,Test:AGSRS-525 [SRS][SID0111] System management
+G2T-2563,[AC GEN2][WebHMI][System Management] Wi-Fi 비밀번호 유무에 따른 연결 및 해제 검증,Medium,Medium,"Wi-Fi 연결/해제 검증, 일반 통신 기능",,,Test:AGSRS-525 [SRS][SID0111] System management
+G2T-2413,[AC GEN2][CMC][Site Control From Cloud] Reverse SSH를 통한 WebHMI Page 접속 기능 추가,Medium,High,"Reverse SSH 원격 접속, 원격 엔지니어링 핵심",,,Test:AGSRS-79 [SRS][SID0401] 서버 및 엔지니어 원격 Engineer Page 접속 기능
+G2T-2428,[AC GEN2][WebHMI][System Management] Product Serial Number 변경 시 Reboot 요청 팝업 확인,Medium,Low,"시리얼 변경 시 재부팅 팝업, UI 안내",,,Test:AGSRS-525 [SRS][SID0111] System management
+G2T-2404,[AC GEN2][WebHMI][SW Update feature] Web-HMI Update Execution & Status Integration,Medium,High,"Web-HMI 업데이트 실행/상태, 업데이트 핵심",,,Test:AGSRS-474 [SRS][SID0112] Web-HMI Update Execution & Status Integration
+G2T-2411,[AC GEN2][System][Wireless Service] USB Power on시 모뎀 인식시간 20초 추가,Medium,Medium,"USB 전원 후 모뎀 인식 대기, 제한 상황",,,Test:AGSRS-373 [SRS][SID0303] LTE Service
+G2T-2630,[AC GEN2][WebHMI][Real-time Device Monitoring] Protocol Compatibility 확인,Medium,Medium,"프로토콜 호환성 확인, 모니터링 영향",Y,Embedded 제어/진단 기능의 중요도 기준(현장 영향 vs 엔지니어 전용) 보강 필요,Test:AGSRS-507 [SRS][SID0101] Real-time device monitoring
+G2T-2591,[AC GEN2][Energy Control][TOU Support] Add Schedule 중복 확인,Medium,Medium,"TOU 스케줄 중복 검증, 입력 검증",,,
+G2T-2611,[AC GEN2][WebHMI][Real-time Device Monitoring] JF2S BMS Monitoring 확인,Medium,Medium,"JF2S BMS 모니터링, 주요 장치 데이터 표시",,,Test:AGSRS-507 [SRS][SID0101] Real-time device monitoring
+G2T-2593,[AC GEN2][Energy Control][Power Control] MANUAL(Inverter)] Manual 충전 (Inverter 제어),Medium,High,수동 충전 제어 실패 시 주요 에너지 제어 불가,,,
+G2T-2574,[AC GEN2][WebHMI][System Management] Command - BPU Rebooting CMD,Medium,Medium,"BPU 재부팅 명령, 유지보수성 기능",,,Test:AGSRS-525 [SRS][SID0111] System management
+G2T-2425,"[AC GEN2][WebHMI][System Management] CBOX S/N Write, Relay동작, Calibration UI 확인",Medium,Medium,"CBOX S/N·캘리브레이션 UI, 설치/서비스 한정",,,Test:AGSRS-525 [SRS][SID0111] System management
+G2T-2560,[AC GEN2][WebHMI][System Management] Fault Release 취소 및 해제 동작 검증,Medium,High,Fault 해제 실패 시 운전 재개 불가,,,Test:AGSRS-525 [SRS][SID0111] System management
+G2T-2640,[AC GEN2][Log][External device log data collection] BMS Monitoring 로그 관리 정책 확인,Medium,Low,"BMS 모니터링 로그 보관 정책, 운전 영향 없음",,,Test:AGSRS-509 [SRS][SID0201] 디바이스 데이터 자동 수집 및 로그 생성 
+G2T-2633,[AC GEN2][Energy Control][Power Control] Operation] MANUAL_CHARGE 동작 확인,Medium,High,수동 충전 동작 실패 시 주요 제어 불가,,,
+G2T-2631,[AC GEN2][Energy Control][Power Control] Operation Self Consumption 동작 확인,Medium,High,Self Consumption 핵심 운전 모드,,,
+G2T-2603,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][EMS/MPU Software, Container & Boot Update] SWUpdate-Based MPU Update Error",Medium,Highest,MPU 업데이트 실패 시 부팅/서비스 불가 위험,Y,Embedded 펌웨어 업데이트/복구·운전모드 영향 기준 보강 필요,Test:AGSRS-457 [SRS][SID0704] SWUpdate-Based MPU Update
+G2T-2424,[AC GEN2][WebHMI][System Management] WebHMI DB records page에 Configuration / Register Map export 기능 확인,Medium,Low,"DB records 조회 UI, 운영 영향 적음",,,Test:AGSRS-525 [SRS][SID0111] System management
+G2T-2582,[AC GEN2][WebHMI][Login] 정상 로그인 후 메인 화면 및 API 접근 검증,Medium,High,로그인/API 접근 불가 시 WebHMI 사용 불가,,,Test:AGSRS-521 [SRS][SID0106] Login
+G2T-2422,[AC GEN2][Unified Edge Platform][Web Interface] SHUTDOWN APPLICATION 중에 API 호출 거절 확인,Medium,Medium,"종료 중 API 거절, 제한된 상황",,,Test:AGSRS-663 [SRS][SID1009] 종료 요청 시 API·WebSocket 요청 거절
+G2T-2565,[AC GEN2][WebHMI][System Management] Servicve -NTP 비활성화 상태에서 Date Time 및 Time Zone 설정 저장 검증,Medium,Medium,"NTP 해제 시 시간 설정, 제한 상황",,,Test:AGSRS-525 [SRS][SID0111] System management
+G2T-2585,[AC GEN2][WebHMI][Login] 로그인 세션 유지 및 만료 정책 검증,Medium,Medium,"세션 유지/만료 정책, 일반 기능",,,Test:AGSRS-521 [SRS][SID0106] Login
+G2T-2559,[AC GEN2][WebHMI][System Management] 모듈별 로그 레벨 설정 변경 및 저장 검증,Medium,Low,"로그 레벨 설정, 서비스 영향 적음",,,Test:AGSRS-525 [SRS][SID0111] System management
+G2T-2551,[AC GEN2][WebHMI][System Management] Error code bit 확인,Medium,Low,Error code bit 표시 확인,,,Test:AGSRS-525 [SRS][SID0111] System management
+G2T-2583,[AC GEN2][WebHMI][Login] 로그인 실패 조건별 오류 메시지 검증,Medium,Low,로그인 실패 오류 메시지 표시,,,Test:AGSRS-521 [SRS][SID0106] Login
+G2T-2429,[AC GEN2][WebHMI][System Management] SSH Enable/Disable 기능,Medium,Medium,"SSH 활성화 설정, 서비스용 접근",,,Test:AGSRS-525 [SRS][SID0111] System management
+G2T-2410,[AC GEN2][WebHMI][System Management] PCS Reboot 이후 Opertaion Mode 유지 기능 추가,Medium,High,"재부팅 후 운전 모드 유지, 정전 복구 핵심",Y,Embedded 펌웨어 업데이트/복구·운전모드 영향 기준 보강 필요,Test:AGSRS-525 [SRS][SID0111] System management
+G2T-2558,[AC GEN2][WebHMI][System Management] PCS 탭과 Battery Pack 탭 확인,Medium,Low,PCS/배터리 탭 표시 확인,,,Test:AGSRS-525 [SRS][SID0111] System management
+G2T-2639,[AC GEN2][Log][External device log data collection] BMS Fault 로그 관리 정책 확인,Medium,Low,BMS Fault 로그 보관 정책,,,Test:AGSRS-509 [SRS][SID0201] 디바이스 데이터 자동 수집 및 로그 생성 
+G2T-2576,[AC GEN2][WebHMI][System Management] Configuration JSON 편집 및 변경사항 적용 검증,Medium,Medium,"Configuration 편집/적용, 제한된 사용자",,,Test:AGSRS-525 [SRS][SID0111] System management
+G2T-2573,[AC GEN2][WebHMI][System Management] Command - All PCS Rebooting CMD,Medium,Medium,"전체 PCS 재부팅 명령, 서비스 기능",,,Test:AGSRS-525 [SRS][SID0111] System management
+G2T-2540,[AC GEN2][WebHMI][System Management] SPI Read 동작 및 Metric 값 조회 확인,Medium,Low,SPI Read 진단 조회,,,Test:AGSRS-525 [SRS][SID0111] System management
+G2T-2571,[AC GEN2][WebHMI][System Management] Command - MCU Rebooting CMD,Medium,Medium,"MCU 재부팅 명령, 서비스 기능",,,Test:AGSRS-525 [SRS][SID0111] System management
+G2T-2557,[AC GEN2][WebHMI][System Management] 정상 SN 및 PCS 수 설정 저장·조회 검증,Medium,Medium,"SN/PCS 수 설정, 설치 시 필요",,,Test:AGSRS-525 [SRS][SID0111] System management
+G2T-2552,[AC GEN2][WebHMI][System Management] TEST Mode OFF test,Medium,Medium,"TEST Mode 해제, 미해제 시 운전 영향 가능",Y,Embedded 펌웨어 업데이트/복구·운전모드 영향 기준 보강 필요,Test:AGSRS-525 [SRS][SID0111] System management
+G2T-2407,[AC GEN2][Energy Control][TOU Support] TOU Seasonal 날짜 설정 방식 개선,Medium,High,TOU 계절 설정 오류 시 요금제 운전 오동작,,,
+G2T-2418,[AC GEN2][Energy Control][Storm Protect Operation Handling] Storm Protect 유효성 검증 기능,Medium,High,"Storm Protect 유효성, 정전 대비 핵심",,,
+G2T-2409,[AC GEN2][Energy Control][Storm Protect Operation Handling] Storm Protect Start/End Time Gating 기능 추가,Medium,High,"Storm Protect 시간 설정, 정전 대비",,,
+G2T-2566,[AC GEN2][WebHMI][System Management] Force Update 토글 버튼 확인,Medium,Low,Force Update 토글 UI,,,Test:AGSRS-525 [SRS][SID0111] System management
+G2T-2567,[AC GEN2][WebHMI][System Management] Export System Log 동작 확인,Medium,Low,"시스템 로그 내보내기, 지원 기능",,,Test:AGSRS-525 [SRS][SID0111] System management
+G2T-2569,[AC GEN2][WebHMI][System Management] SSH Access 동작 확인,Medium,Medium,"SSH 접근 동작, 서비스용",,,Test:AGSRS-525 [SRS][SID0111] System management
+G2T-2564,[AC GEN2][WebHMI][System Management] Network - Cellular 탭 확인,Medium,Low,Cellular 탭 표시 확인,,,Test:AGSRS-525 [SRS][SID0111] System management
+G2T-2562,[AC GEN2][WebHMI][System Management] Static IP 및 DHCP 네트워크 설정 전환 검증,Medium,High,네트워크 설정 오류 시 원격 접속 두절,,,Test:AGSRS-525 [SRS][SID0111] System management
+G2T-2400,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][Firmware Backup, Recovery & Rollback Policy] Recovery Flag Directory & Atomic State",Medium,Highest,복구/롤백 실패 시 장비 복구 불가 위험,Y,Embedded 펌웨어 업데이트/복구·운전모드 영향 기준 보강 필요,Test:AGSRS-577 [SRS][SID0713] Recovery Flag Directory & Atomic State
+G2T-2417,[AC GEN2][Unified Edge Platform][Host Service] Cellular 비활성화시 wwan0 오복구 방지 기능 / USB OC 자동 복구 기능,Medium,Medium,"LTE 모뎀 오복구 방지, 통신 한정 영향",,,Test:AGSRS-301 [SRS][SID1005] LTE Modem 관리
+G2T-2580,[AC GEN2][WebHMI][Login] 로그인 입력값 유효성 및 공백 처리 검증,Medium,Low,로그인 입력값 유효성 검증,,,Test:AGSRS-521 [SRS][SID0106] Login
+G2T-2595,[AC GEN2][Energy Control][Power Control] Manual 방전 (PV < Battery),Medium,High,"수동 방전 제어, 주요 에너지 제어",,,
+G2T-2426,[AC GEN2][WebHMI][Real-time Device Monitoring] MPU Monitoring 확인,Medium,Medium,"모니터링 표시 확인, 제어 영향 없음",,,Test:AGSRS-507 [SRS][SID0101] Real-time device monitoring
+G2T-2408,[AC GEN2][Unified Edge Platform][System Log] OLD ID의 journal 폴더 삭제 기능 추가,Medium,Low,구 ID journal 폴더 정리 부가 기능,,,Test:AGSRS-319 [SRS][SID1002] Rotation
+G2T-2570,[AC GEN2][WebHMI][System Management] Command - MPU Rebooting CMD,Medium,Medium,"MPU 재부팅 명령, 운영 보조 기능",,,Test:AGSRS-525 [SRS][SID0111] System management
+G2T-2561,[AC GEN2][WebHMI][System Management] Static IP 입력값 유효성 검증,Medium,Medium,"IP 입력 유효성, 설정 오류 방지",,,Test:AGSRS-525 [SRS][SID0111] System management
+G2T-2399,[AC GEN2][Log][Handling Network Disruption] 로컬 파일 업로드 재시도,Medium,Medium,"로그 업로드 재시도, 재시도 실패 시 지연",,,Test:AGSRS-540 [SRS][SID0205] 로컬 파일 업로드 재시도
+G2T-2579,[AC GEN2][WebHMI][Login] 로그인 화면 및 비밀번호 마스킹 검증,Medium,Medium,"로그인 UI/마스킹, 보안성 UI 수준",,,Test:AGSRS-521 [SRS][SID0106] Login | Defect:G2S-2723 [Embedded][R11.00.25-AC] Login page 눈아이콘 관련
+G2T-2541,[AC GEN2][WebHMI][System Management] SPI Write 동작 및 쓰기 값 반영 확인,Medium,Medium,"SPI Write 엔지니어 기능, 제한적 영향",,,Test:AGSRS-525 [SRS][SID0111] System management
+G2T-2602,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][PCS/BMS/BPU/CBOX Update, Backup & Recovery] PCS Firmware Update Error",Medium,High,"PCS FW 업데이트 오류 처리, 장비 업데이트 실패 위험",,,"Test:AGSRS-169 [SRS][SID0705] PCS Firmware Update, Backup & Recovery"
+G2T-2599,[AC GEN2][Unified Edge Platform][DB Manager] Site setting 값 확인,Medium,Medium,Site 설정 값 DB 전달 확인,,,Test:AGSRS-240 [SRS][SID1004] System setting 변경 정보 전달
+G2T-2556,[AC GEN2][WebHMI][System Management] Product SN 및 Cbox SN 입력값 유효성 검증,Medium,Medium,"SN 입력 유효성, 설정 오류 방지",,,Test:AGSRS-525 [SRS][SID0111] System management
+G2T-2392,[AC GEN2][Unified Edge Platform][DB Manager] Device info 초기화,Medium,High,"Device info 초기화, 설정 데이터 손실/오동작",Y,초기화 영향 범위 기준 불명확,Test:AGSRS-480 [SRS][SID1004] Device info 초기화
+G2T-2265,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][PCS/BMS/BPU/CBOX Update, Backup & Recovery] CBOX Firmware Update & Manual Rollback",Medium,High,"CBOX FW 업데이트/롤백, 실패 시 복구 불가 위험",,,Test:AGSRS-562 [SRS][SID0705] CBOX Firmware Update & Manual Rollback
+G2T-2398,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][Firmware Backup, Recovery & Rollback Policy] Next-boot Recovery Dispatch",Medium,Highest,다음 부팅 복구 디스패치 실패 시 기기 brick 위험,Y,"브릭 가능성의 Highest 여부, 기준에 펌웨어 복구 불능 항목 필요",Test:AGSRS-662 [SRS][SID0713] Next-boot Recovery Dispatch | Defect:G2S-2805 [Embedded][R11.00.27-AC] MCU Recovery 실패 시 Last Error 정상 기록 되지 않음
+G2T-2396,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][OTA Download Session & Artifact Cache] Artifact Identity Model & Validation",Medium,High,"아티팩트 신원 검증, 잘못된 펌웨어 설치 방지",,,Test:AGSRS-570 [SRS][SID0711] Artifact Identity Model & Validation
+G2T-2389,[AC GEN2][Log][Automatic File Deletion] 보관 정책 초과 시 삭제,Medium,Medium,"보관 정책 삭제, 저장공간 관리",,,Test:AGSRS-545 [SRS][SID0203] 	 보관 정책 초과 시 삭제
+G2T-2386,[AC GEN2][Log][External Device Log Data Collection] 모든 로그 타입 수집,Medium,Medium,"로그 수집 범위, 진단용 로그",,,Test:AGSRS-510 [SRS][SID0201] 모든 로그 타입 수집
+G2T-1959,[AC GEN2][CMC][Site Control From Cloud] Engineer Mode 수동 제어 명령 처리,Medium,High,"Engineer Mode 수동 제어 명령, 현장 제어 영향",,,Test:AGSRS-74 [SRS][SID0401] Engineer Mode 수동 제어 명령 처리
+G2T-2382,[AC GEN2][Log][Handling Network Disruption] 네트워크 중단 시 업로드 동작,Medium,Medium,네트워크 중단 시 업로드 동작,,,Test:AGSRS-537 [SRS][SID0205] 네트워크 중단 시 업로드 동작
+G2T-2372,[AC GEN2][Log][Mass Production Feature] EOL 로그 추출,Medium,Low,EOL 양산용 로그 추출 보조 기능,,,Test:AGSRS-549 [SRS][SID0208] EOL 로그 추출
+G2T-2368,[AC GEN2][Log][File Creation & Naming] 로그 생성 주기 정확성,Medium,Low,"로그 생성 주기 정확성, 서비스 영향 미미",,,Test:AGSRS-534 [SRS][SID0202] 로그 생성 주기 정확성
+G2T-2330,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][Remote Update Download, Resume & Install Policy] ADU Agent Notification Mapping",Medium,Medium,"ADU 이벤트 매핑, 상태 통지 정확성",,,Test:AGSRS-358 [SRS][SID0708] ADU Agent Event Monitoring & Notification Mapping
+G2T-1464,[AC GEN2][Log][Cloud upload and deletion] 다수의 로그 업로드,Medium,Medium,"다수 로그 업로드, 진단 기능",,,Test:AGSRS-512 [SRS][SID0204] 다수의 로그 업로드 | Defect:G2S-1339 [Embedded][R10.00.09-AC] GEN2 LOG관련
+G2T-2370,[AC GEN2][Log][External device log data collection] 로그 데이터 순서 무결성,Medium,Low,"로그 순서 무결성, 분석 편의",,,Test:AGSRS-533 [SRS][SID0201] 로그 데이터 순서 무결성
+G2T-1457,[AC GEN2][Diagnosis][Diagnostic Monitor] Error Code Cloud 전송,Medium,Medium,"Error Code 클라우드 전송, 모니터링 영향",,,Test:AGSRS-517 [SRS][SID1301] Generate the Error Code | Defect:G2S-2256 [Embedded] [Y10.10.04-AC]  Generate the Error Code 불가현상
+G2T-2334,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][EMS/MPU Software, Container & Boot Update] Signing(RSA) 검증 – 서명 불일치(변조) 시 설치 실패",Medium,Highest,"서명 변조 패키지 설치 차단, 보안/브릭 위험",Y,보안 검증을 Highest로 볼지 기준 보강 필요,"Test:AGSRS-460 [SRS][SID0704] Update Package Security, Signing & Encryption Verification"
+G2T-1818,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][Site Update Trigger & Request Contract] ADU Trigger 중복/재시도 처리",Medium,High,"업데이트 트리거 중복 처리, 중복 설치 방지",,,Test:AGSRS-555 [SRS][SID0701] ADU Trigger 중복/재시도 처리
+G2T-2333,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][EMS/MPU Software, Container & Boot Update] MPU 업데이트 실패 시 MQTT 통신 검증",Medium,Medium,업데이트 실패 시 MQTT 통지 확인,,,Test:AGSRS-467 [SRS][SID0704] External Communication Compatibility (MQTT)
+G2T-1960,[AC GEN2][External Interface][BMS Configuration/Monitoring] BMS에 대한 설정/제어 값을 전달,Medium,High,"BMS 설정/제어 값 전달, 핵심 ESS 제어",,,Test:AGSRS-111 [SRS][SID0503] BMS에 대한 설정/제어 값을 전달
+G2T-1953,[AC GEN2][CMC][Setting from Cloud] 서버를 통한 Setting 동작 처리,Medium,High,"서버 Setting 처리, 원격 설정 반영",,,Test:AGSRS-476 [SRS][SID0402] 서버를 통한 Setting 동작 처리
+G2T-1963,[AC GEN2][Unified Edge Platform][Flexible Connectivity] Connection status Report,Medium,Medium,"연결 상태 리포트, 모니터링 성격",,,Test:AGSRS-276 [SRS][SID1007] Connection status Report
+G2T-2362,[AC GEN2][Log][Upload With Data Traffic Calculation] 재부팅 후 업로드 설정 파일 유지,Medium,Medium,재부팅 후 업로드 설정 유지,,,Test:AGSRS-541 [SRS][SID0206] 재부팅 후 업로드 설정 파일 유지
+G2T-2266,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][Site Update Orchestration, State & Recovery Process] SWUpdate CLI Execution Chain, Completion Judgment & Failure Handling ",Medium,High,"SWUpdate 실행/완료 판정/실패 처리, 업데이트 핵심",,,"Test:AGSRS-353 [SRS][SID0702] SWUpdate CLI Execution Chain, Completion Judgment & Failure Handling"
+G2T-916,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][Common Update Logging, Result, History & Diagnostics Sink] 정상 배치 업데이트 결과 기록 검증",Medium,Medium,"업데이트 결과 기록, 이력 확인용",,,Test:AGSRS-361 [SRS][SID0710] last_update.json Result Snapshot Management
+G2T-2136,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][Remote Update Download, Resume & Install Policy] ADU Agent Event Monitoring",Medium,Medium,"ADU 이벤트 모니터링, 상태 통지",,,Test:AGSRS-358 [SRS][SID0708] ADU Agent Event Monitoring & Notification Mapping
+G2T-1447,[AC GEN2][Log][Upload With Data Traffic Calculation] 1일 root 폴더 업로드 제한,Medium,Low,"일일 업로드 제한, 트래픽 절감 부가 기능",,,Test:AGSRS-514 [SRS][SID0206] 1일 root 폴더 업로드 제한
+G2T-2380,[AC GEN2][CMC][Site Control From Cloud] 서버 및 엔지니어 원격 Engineer Page 접속 기능,Medium,Medium,"원격 Engineer Page 접속, 유지보수 기능",,,Test:AGSRS-79 [SRS][SID0401] 서버 및 엔지니어 원격 Engineer Page 접속 기능
+G2T-2373,[AC GEN2][Log][Cloud Upload and Deletion] 네트워크 끊김 시 미업로드,Medium,Medium,네트워크 끊김 시 미업로드 동작,,,Test:AGSRS-536 [SRS][SID0204] 네트워크 끊김 시 미업로드
+G2T-2397,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][OTA Download Session & Artifact Cache] SAS Token Refresh & Same-Offset Resume Loop",Medium,High,"SAS 토큰 갱신/재개, 다운로드 무한루프 방지",,,Test:AGSRS-571 [SRS][SID0711] SAS Token Refresh & Same-Offset Resume Loop
+G2T-1445,[AC GEN2][WebHMI][Grid Profile Management] Grid profile Default 확인,Medium,Medium,"Grid profile 기본값 표시 확인, 제한적 영향",,,Test:AGSRS-519 [SRS][SID0104] Grid profile management
+G2T-2393,[AC GEN2][Unified Edge Platform][DB Manager] Device info 테이블 생성,Medium,High,Device info DB 테이블 생성 실패 시 기기정보 저장 불가,,,Test:AGSRS-479 [SRS][SID1004] Device info 테이블 생성
+G2T-1817,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][Site Update Trigger & Request Contract] ADU Site Update Trigger Payload 계약",Medium,High,OTA 트리거 payload 계약 오류 시 업데이트 시작 불가,,,Test:AGSRS-554 [SRS][SID0701] ADU Trigger Payload & StartFirmwareDownload Contract
+G2T-2379,[AC GEN2][Log][Upload With Data Traffic Calculation] 한 달 후 로그 카운트 초기화,Medium,Low,"월별 로그 카운트 초기화, 서비스 영향 적음",,,Test:AGSRS-542 [SRS][SID0206] 한 달 후 로그 카운트 초기화
+G2T-1820,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][Site Update Trigger & Request Contract] Swu 파일 업데이트 확인",Medium,High,SWU 업데이트 요청 처리 실패 시 펌웨어 업데이트 불가,,,"Test:AGSRS-350 [SRS][SID0701] Update Request Reception, Validation & Single-Instance Dispatch"
+G2T-1957,[AC GEN2][External Interface][PCS Configuration/Control/Monitoring] 외부 LED 기능 지원,Medium,Low,"외부 LED 표시 기능, 동작 무관 보조",Y,"외부 LED가 안전 경보용이면 상향, 용도 기준 필요",Test:AGSRS-59 [SRS][SID0502] 외부 LED 기능 지원
+G2T-893,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][Common Update Logging, Result, History & Diagnostics Sink] A/B 파티션 이력 기록 검증",Medium,Medium,"A/B 파티션 이력 기록, 감사용 부가기능",,,Test:AGSRS-362 [SRS][SID0710] Update History (history.jsonl) & Audit Trail Management
+G2T-2135,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][Remote Update Download, Resume & Install Policy] Manifest Parsing & result.json Generation",Medium,High,Manifest 파싱/result 생성 실패 시 업데이트 결과 오류,,,Test:AGSRS-357 [SRS][SID0708] Manifest Parsing & result.json Generation
+G2T-2395,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][OTA Download Session & Artifact Cache] Persistent Download State & .part File Management",Medium,Medium,".part 다운로드 상태 보존, 재개 편의 기능",,,Test:AGSRS-569 [SRS][SID0711] Persistent Download State & .part File Management
+G2T-2134,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][Site Update Orchestration, State & Recovery Process] Update Lifecycle MQTT Notification & Progress Broadcasting (Fail Case)",Medium,Medium,"업데이트 실패 알림 MQTT, 알림 누락 위주",,,Test:AGSRS-354 [SRS][SID0702] Update Lifecycle MQTT Notification & Progress Broadcasting
+G2T-2381,[AC GEN2][Performance And Stability][Data Collection Performance] Device Data Collection Performance,Medium,High,장비 데이터 수집 성능 저하 시 핵심 모니터링 영향,,,Test:AGSRS-528 [SRS][SID0901] Device Data Collection Performance
+G2T-2375,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][Firmware Backup, Recovery & Rollback Policy] Manual Rollback API & Scope",Medium,High,수동 롤백 실패 시 복구 수단 상실,,,Test:AGSRS-580 [SRS][SID0713] Manual Rollback API & Scope
+G2T-1961,[AC GEN2][External Interface][Microinverter Configuration/Control/Monitoring] MI에 대한 설정/제어 값을 전달,Medium,Highest,MI 설정/제어 값 전달 실패 시 전력 제어 불능,Y,MI 제어 중요도(전 사이트 영향 여부) 기준 필요,Test:AGSRS-112 [SRS][SID0504] MI에 대한 설정/제어 값을 전달
+G2T-2366,[AC GEN2][Log][Upload With Data Traffic Calculation] 자정에 로컬 파일 업로드 재시도,Medium,Medium,"자정 로컬 로그 업로드 재시도, 지연 복구 가능",,,Test:AGSRS-544 [SRS][SID0206] 자정에 로컬 파일 업로드 재시도
+G2T-2332,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][EMS/MPU Software, Container & Boot Update] MPU 업데이트 실패 시 MQTT 통신 검증",Medium,Medium,MPU 업데이트 실패 MQTT 통보 확인,,,Test:AGSRS-467 [SRS][SID0704] External Communication Compatibility (MQTT)
+G2T-1955,[AC GEN2][System][Wireless Service] WiFi Station Service,Medium,High,WiFi Station 연결 실패 시 현장 통신 단절,,,Test:AGSRS-41 [SRS][SID0303] WiFi Station Service
+G2T-2319,[AC GEN2][Log][External Device Log Data Collection] 로그 데이터 필드 정확성,Medium,Medium,"로그 필드 정확성, 분석용 데이터 오류",,,Test:AGSRS-532 [SRS][SID0201] 로그 데이터 필드 정확성
+G2T-1952,[AC GEN2][CMC][Site Control From Cloud] 서버 재부팅 명령 수신 후 안전 종료 및 재시작,Medium,High,"서버 재부팅 명령 처리, 원격 운영 핵심 기능",,,Test:AGSRS-78 [SRS][SID0401] 서버 재부팅 명령 수신 후 안전 종료 및 재시작
+G2T-2133,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][Site Update Orchestration, State & Recovery Process] Update Lifecycle MQTT Notification & Progress Broadcasting (Success Case)",Medium,Medium,업데이트 성공 MQTT 진행 알림,,,Test:AGSRS-354 [SRS][SID0702] Update Lifecycle MQTT Notification & Progress Broadcasting
+G2T-1822,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][Site Update Orchestration, State & Recovery Process] Update History Record, Session Metadata & Restart Recovery Policy",Medium,High,업데이트 세션/재시작 복구 정책 실패 시 불일치 상태,,,"Test:AGSRS-558 [SRS][SID0702] Update History Record, Session Metadata & Restart Recovery Policy"
+G2T-2132,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][Site Update Trigger & Request Contract] Concurrent Execution Lock & Single-Instance Guarantee",Medium,High,동시 업데이트 방지 실패 시 펌웨어 손상 위험,,,Test:AGSRS-352 [SRS][SID0701] Concurrent Execution Lock & Single-Instance Guarantee
+G2T-1967,[AC GEN2][WebHMI][Configuration-Basic Power Control] Engineer Control Mode Interlock 확인,Medium,Highest,Engineer 제어 모드 인터락 실패 시 안전/제어 충돌,,,Test:AGSRS-508 [SRS][SID0102] Configuration-Basic power control
+G2T-892,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][Common Update Logging, Result, History & Diagnostics Sink] Update History 누적 생성 검증",Medium,Medium,"업데이트 이력 누적 기록, 감사용",,,Test:AGSRS-362 [SRS][SID0710] Update History (history.jsonl) & Audit Trail Management
+G2T-1448,[AC GEN2][Log][Handling Network Disruption] 네트워크 복구 시 업로드 재개,Medium,High,"네트워크 복구 후 로그 업로드 재개, 결함 이력 있음",,,Test:AGSRS-513 [SRS][SID0205] 네트워크 복구 시 업로드 재개 | Defect:G2S-1339 [Embedded][R10.00.09-AC] GEN2 LOG관련
+G2T-2390,[AC GEN2][CMC][Site Control From Cloud] Reverse SSH 기반 EMS 원격 접속 기능,Medium,High,Reverse SSH 원격 접속 불가 시 현장 지원 곤란,,,Test:AGSRS-75 [SRS][SID0401] Reverse SSH 기반 EMS 원격 접속 기능
+G2T-2335,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][Remote Update Download, Resume & Install Policy] Remote Artifact Integrity & TLS Security Verification",Medium,Highest,아티팩트 무결성/TLS 검증 실패 시 보안·변조 펌웨어 위험,,,Test:AGSRS-559 [SRS][SID0708] Remote Artifact Integrity & TLS Security Verification
+G2T-890,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][USB, Offline & Secure Rescue Update] Field USB 업데이트 지원 (업데이트 실패 Case)",Medium,High,"USB 업데이트 실패 시 자동복구 안 되면 장비 불능, 결함 이력",,,Test:AGSRS-177 [SRS][SID0706] Field USB Update  | Defect:G2S-821 [Embedded][Y08.05.31-AC] USB 업데이트 실패 시 자동 복구 되지 않음
+G2T-2131,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][Site Update Trigger & Request Contract] Update Request Reception, Validation & Single-Instance Dispatch",Medium,High,업데이트 요청 수신/검증/디스패치 실패 시 업데이트 불가,,,"Test:AGSRS-350 [SRS][SID0701] Update Request Reception, Validation & Single-Instance Dispatch"
+G2T-1446,[AC GEN2][WebHMI][Grid Profile Management] Grid Profile 값 변경,Medium,High,"Grid Profile 값 변경, 범위초과 결함 이력, 계통 설정",,,Test:AGSRS-519 [SRS][SID0104] Grid profile management | Defect:G2S-2323 [Embedded][R11.00.01-AC] Web HMI Grid Control 범위 값 초과 적용시 그대로 남아있는 현상
+G2T-1964,[AC GEN2][CMC][Device Information Synchronization With Server] Device Info 서버 동기화,Medium,High,Device Info 서버 동기화 실패 시 서버 관리 불일치,,,Test:AGSRS-477 [SRS][SID0405] Device Info 서버 동기화
+G2T-1455,[AC GEN2][CMC][Setting From Cloud] 서버 간 Configuration & RegisterMap 송/수신 처리,Medium,High,서버 Configuration/RegisterMap 송수신 핵심 설정 경로,,,Test:AGSRS-496 [SRS][SID0401] 서버 간 Configuration & RegisterMap 송/수신 처리
+G2T-1460,[AC GEN2][CMC][Site Control From Cloud]  IRD Clear 명령 수신 및 실행,Medium,Medium,"IRD Clear 명령 실행, 제한적 상황 기능",,,Test:AGSRS-455 [SRS][SID0401] IRD Clear 명령 수신 및 실행
+G2T-2331,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][Remote Update Download, Resume & Install Policy] ADU Remote Update Retry, Resume & Recovery Policy",Medium,Medium,"원격 업데이트 재시도/재개 정책, 우회 가능",,,"Test:AGSRS-560 [SRS][SID0708] ADU Remote Update Retry, Resume & Recovery Policy"
+G2T-2318,[AC GEN2][Unified Edge Platform][DB Manager] Device info 시작 시점 정보 전달,Medium,Medium,"Device info 시작 시점 전달, 제한적 영향",,,Test:AGSRS-481 [SRS][SID1004] Device info 시작 시점 정보 전달
+G2T-1965,[AC GEN2][CMC][Periodic Telemetry Data Upload to Server] Telemetry feature for Azure,Medium,High,Azure 텔레메트리 업로드 실패 시 서버 모니터링 단절,,,Test:AGSRS-501 [SRS][SID1003] Telemetry feature for Azure
+G2T-2048,[AC GEN2][Performance And Stability][Long Term] EMS+ Resource Test (Tier A),Medium,High,"EMS+ 장기 리소스 안정성, 누수 시 장시간 장애",Y,"SRS 링크 없어 범위 불명, 장기 테스트 기준 보강 필요",
+G2T-1968,[AC GEN2][WebHMI][Basic Installation & Settings] Basic Setting 확인,Medium,High,기본 설치 설정 실패 시 초기 설치 불가,,,Test:AGSRS-518 [SRS][SID0103] Basic Installation & Settings
+G2T-1966,[AC GEN2][WebHMI][Real-time Device Monitoring] MCU Monitoring 확인,Medium,High,MCU 실시간 모니터링 오류 시 주요 기능 영향,,,Test:AGSRS-507 [SRS][SID0101] Real-time device monitoring
+G2T-1456,[AC GEN2][Diagnosis][Diagnostic Monitor] Generate the Error Code,Medium,Medium,"에러코드 생성: 진단 보조, 제한적 영향",,,Test:AGSRS-517 [SRS][SID1301] Generate the Error Code
+G2T-1451,[AC GEN2][Log][System Monitoring & Reporting] 웹 강제 업로드,Medium,Low,웹 강제 업로드: 부가 운영 기능,,,Test:AGSRS-515 [SRS][SID0207] 웹 강제 업로드
+G2T-1962,[AC GEN2][Unified Edge Platform][Flexible Connectivity] MQTT Report,Medium,High,MQTT Report 실패 시 클라우드 모니터링 단절,,,Test:AGSRS-275 [SRS][SID1007] MQTT Report
+G2T-1450,[AC GEN2][Log][Mass Production Feature] EOL 로그 생성,Medium,Low,EOL 로그 생성: 양산 부가 로그,,,Test:AGSRS-516 [SRS][SID0208] EOL 로그 생성
+G2T-1458,[AC GEN2][CMC][Site Control From Cloud] PCS Protection 해제 명령 수신 및 실행,Medium,High,PCS 보호 해제 원격 명령: 제어 오류 시 설비 복구 불가,,,Test:AGSRS-77 [SRS][SID0401] PCS Protection 해제 명령 수신 및 실행
+G2T-917,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][Common Update Logging, Result, History & Diagnostics Sink] 부분 실패 결과 기록 검증",Medium,Medium,부분 실패 결과 기록: 진단용 기록,,,Test:AGSRS-361 [SRS][SID0710] last_update.json Result Snapshot Management
+G2T-906,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][Common Update Logging, Result, History & Diagnostics Sink] Update History 생성 및 관리",Medium,Medium,업데이트 이력 생성: 감사용 기록,,,Test:AGSRS-362 [SRS][SID0710] Update History (history.jsonl) & Audit Trail Management
+G2T-1418,[AC GEN2][WebHMI][Error Display] Error Display,Medium,Medium,웹 에러 표시: 사용자 안내 기능,,,Test:AGSRS-520 [SRS][SID0105]Error display
+G2T-1956,[AC GEN2][System][Wireless Service] WiFi AP Service,Medium,Medium,"WiFi AP: 현장 접속 수단, LAN 등 우회 존재",,,Test:AGSRS-42 [SRS][SID0303] WiFi AP Service
+G2T-891,[AC GEN2][Performance and Stability][Software Update Performance & Time Budget] Software Update Speed,Medium,Low,업데이트 소요시간 성능: 동작엔 지장 없음,,,Test:AGSRS-530 End-to-End Software Update Duration Performance
+G2T-2317,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][Remote Update Download, Resume & Install Policy] Docker Pull Container Remote Update Verification",Medium,High,Docker 원격 업데이트 실패 시 SW 갱신 불가,,,Test:AGSRS-561 [SRS][SID0708] Docker Pull Container Remote Update Verification
+G2T-2049,[AC GEN2][Performance And Stability][Long Term] EMS+ Resource Test (Tier B),Medium,High,장시간 자원 누수 시 EMS 서비스 불안정,Y,"링크 SRS 없음, 장기 자원 TC 기준 필요",
+G2T-2369,[AC GEN2][Log][File Creation & Naming] 파일명 중복 확인,Medium,Low,로그 파일명 중복: 영향 제한적,,,Test:AGSRS-535 [SRS][SID0202] 파일명 중복 없음
+G2T-2394,[AC GEN2][CMC][Update The Data from Cloud] UTC / Timezone 처리,Medium,High,UTC/타임존 오류 시 스케줄·로그 시각 전반 오류,,,Test:AGSRS-92 [SRS][SID0403] UTC / Timezone 처리
+G2T-2383,[AC GEN2][Log][Handling Network Disruption] 재부팅 후 업로드 재개,Medium,Medium,재부팅 후 업로드 재개: 제한 상황,,,Test:AGSRS-539 [SRS][SID0205] 재부팅 후 업로드 재개
+G2T-2388,[AC GEN2][WebHMI][Advanced Monitoring & Dashboard] Advanced monitoring & dashboard,Medium,Medium,고급 모니터링 대시보드: 결함 이력 있으나 일반 기능,,,Test:AGSRS-522 [SRS][SID0107] Advanced monitoring & dashboard | Defect:G2S-2412 [Embedded][R11.00.07-AC] Web HMI Dashboard에 Network 정보 표시 되지 않음 
+G2T-2359,[AC GEN2][Performance And Stability][User Interface Responsiveness] Monitoring(WebHMI) page responsiveness,Medium,Low,모니터링 페이지 응답속도: 성능 지표,,,Test:AGSRS-583 [SRS][SID0904] Monitoring(WebHMI) page responsiveness
+G2T-1969,[AC GEN2][CMC][Site Control From Cloud] 서버로의 로그 업로드 명령 처리 (Hubstub),Medium,Medium,서버 로그 업로드 명령: 진단 지원 기능,,,Test:AGSRS-550 [SRS][SID0401] 서버로의 로그 업로드 명령 처리
+G2T-1958,[AC GEN2][CMC][Site Control From Cloud] 실시간 에너지 모니터링 요청 처리 및 상태 응답,Medium,High,실시간 모니터링 요청/응답: 클라우드 핵심 기능,,,Test:AGSRS-72 [SRS][SID0401] 실시간 에너지 모니터링 요청 처리 및 상태 응답
+G2T-1821,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][Site Update Orchestration, State & Recovery Process] 일괄 SWU 업데이트 순서 및 Continue-on-fail",Medium,High,일괄 SWU 순서·실패 계속 정책: 업데이트 핵심 흐름,,,"Test:AGSRS-557 [SRS][SID0702] Batch SWU Input Validation, Priority Sorting & Continue-on-Fail Policy"
+G2T-1819,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][Site Update Orchestration, State & Recovery Process] Download, Batch & Device Update State Model Definition",Medium,Medium,업데이트 상태 모델 정의 확인,,,"Test:AGSRS-556 [SRS][SID0702] Download, Batch & Device Update State Model Definition"
+G2T-907,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][Common Update Logging, Result, History & Diagnostics Sink] last_update.info 생성 및 관리",Medium,Medium,last_update 결과 스냅샷: 기록용,,,Test:AGSRS-361 [SRS][SID0710] last_update.json Result Snapshot Management
+G2T-1420,[AC GEN2][Unified Edge Platform][Flexible Connectivity] Configuration 기반 Device 연결,Medium,High,설정 기반 Device 연결: 통신 기반 기능,,,Test:AGSRS-267 [SRS][SID1007] Configuration 기반 Device 연결
+G2T-2264,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][Site Update Orchestration, State & Recovery Process] Batch SWU Input Validation, Priority Sorting & Continue-on-Fail Policy",Medium,High,일괄 SWU 입력검증/정렬/실패정책: 업데이트 핵심,,,"Test:AGSRS-557 [SRS][SID0702] Batch SWU Input Validation, Priority Sorting & Continue-on-Fail Policy"
+G2T-1459,[AC GEN2][CMC][Site Control From Cloud] BMS Protection 해제 명령 수신 및 실행,Medium,High,BMS 보호 해제 원격 명령: 제어 오류 영향,,,Test:AGSRS-76 [SRS][SID0401] BMS Protection 해제 명령 수신 및 실행
+G2T-1422,[AC GEN2][Unified Edge Platform][Flexible Connectivity] CAN 프로토콜,Highest,Highest,CAN 프로토콜 실패 시 BMS/PCS 통신 불가,,,Test:AGSRS-269 [SRS][SID1007] CAN 프로토콜
+G2T-2360,[AC GEN2][Performance And Stability][User Interface Responsiveness] User Interface Responsiveness,Medium,Low,UI 응답성: 성능 지표,,,Test:AGSRS-531 [SRS][SID0904] User Interface Responsiveness
+G2T-1417,[AC GEN2][Security][Secure Boot] Secure Boot Support,Medium,High,Secure Boot 실패 시 보안 위협 또는 부팅 불가,,,Test:AGSRS-199 [SRS][SID0803] Secure Boot Support
+G2T-2391,[AC GEN2][Log][File Creation & Naming] 재부팅 후 로깅 재개,Medium,Medium,재부팅 후 로깅 재개: 제한 상황,,,Test:AGSRS-546 [SRS][SID0202] 	 재부팅 후 로깅 재개
+G2T-2387,[AC GEN2][Log][Automatic File Deletion] 파일 개수 초과 시 삭제,Medium,Medium,파일 개수 초과 삭제: 저장공간 관리,,,Test:AGSRS-511 [SRS][SID0203] 	 파일 개수 초과 시 삭제
+G2T-2364,[AC GEN2][Log][Upload With Data Traffic Calculation] 1일별 archieve 폴더 업로드 제한,Medium,Low,archive 업로드 제한: 트래픽 부가 기능,,,Test:AGSRS-543 [SRS][SID0206] 1일별 archieve 폴더 업로드 제한
+G2T-1443,[AC GEN2][Unified Edge Platform][Flexible Connectivity] On-Demand Read 처리,Medium,High,On-Demand Read: 장치 데이터 조회 핵심,,,Test:AGSRS-272 [SRS][SID1007] On-Demand Read 처리
+G2T-1444,[AC GEN2][Unified Edge Platform][Flexible Connectivity] On-Demand Write 처리,Medium,High,On-Demand Write: 장치 제어 핵심,,,Test:AGSRS-273 [SRS][SID1007] On-Demand Write 처리
+G2T-1419,[AC GEN2][Unified Edge Platform][Flexible Connectivity] Device 정보 파악,Medium,High,Device 정보 파악: 연결 선행 기능,,,Test:AGSRS-266 [SRS][SID1007] Device 정보 파악
+G2T-256,[AC GEN2][WebHMI][Sanity Check] FND 상태 값 확인,Medium,Medium,WebHMI FND 상태값 확인: Sanity,,,
+G2T-153,[AC GEN2][External Interface][MCU configuration/control/monitoring] MCU Initialize Sequence,Medium,High,MCU 초기화 시퀀스 실패 시 제어 불가,,,Test:AGSRS-349 [SRS][SID0501] MCU Initialize Sequence
+G2T-238,[AC GEN2][Web HMI][Sanity Check] Version 확인,Medium,Medium,버전 확인 Sanity,,,Defect:G2S-2234 [Embedded] [Y10.10.04-AC] Register Map Unysnc 현상
+G2T-109,[AC GEN2][Unified Edge Platform][UniEP Update Adapter & Installed-Criteria Handling] Azure IoT Hub 연동 지원,Highest,High,"Azure IoT Hub 연동: 클라우드 연결 핵심, Highest 가능",Y,"클라우드 단일 연동 경로 여부에 따라 Highest 가능, 기준 보강 필요",Test:AGSRS-290 [SRS][SID1006] Azure IoT Hub 연동 지원
+G2T-79,[AC GEN2][Unified Edge Platform][UniEP Update Adapter & Installed-Criteria Handling]  업데이트 진행률 실시간 확인,Medium,Medium,"진행률 표시, 업데이트 자체는 무관",,,Test:AGSRS-282 [SRS][SID1006] 업데이트 진행률 실시간 확인
+G2T-380,[AC GEN2][Web HMI][Web HMI Update] SWU 업데이트 후 docker version 확인,Medium,Medium,"업데이트 후 docker 버전 확인, 보조 검증",,,
+G2T-150,[AC GEN2][Energy Control][Storm Protect Operation Handling] Storm Protect Operation,Medium,High,"폭풍 대비 충전 보호 동작, 우회 어려움",,,
+G2T-140,[AC GEN2][Energy Control][TOU Support] Limit Export 동작 확인,Medium,High,"TOU Limit Export PCS 제어, 주요 기능",,,
+G2T-81,[AC GEN2][Unified Edge Platform][UniEP Update Adapter & Installed-Criteria Handling] 컨테이너 기반 배포,Highest,High,"컨테이너 기반 업데이트 수행, 핵심 업데이트 경로",,,Test:AGSRS-284 [SRS][SID1006] 컨테이너 기반 배포
+G2T-729,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][USB, Offline & Secure Rescue Update] USB 자동 업데이트 실행 (장치)",Medium,Medium,"USB 자동 업데이트, 복구/오프라인 경로",,,Test:AGSRS-174 [SRS][SID0706] USB Automatic Update Execution & Force-Install Policy
+G2T-80,[AC GEN2][Unified Edge Platform][UniEP Update Adapter & Installed-Criteria Handling] 무결성 검증 지원,Highest,High,"SWU 무결성 검증, 업데이트 성공/보안 핵심",Y,업데이트/보안 TC의 Highest vs High 경계 기준 필요,Test:AGSRS-283 [SRS][SID1006] 무결성 검증 지원
+G2T-390,[AC GEN2][Interface][Communication Interface] CAN Driver,Medium,Highest,CAN 드라이버 불가 시 PCS/BMS 통신 전체 불가,Y,CAN 드라이버를 Highest로 볼지 High로 볼지 Embedded 기준 필요,Test:AGSRS-2 [SRS][SID0001] CAN Driver
+G2T-531,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][Site Update Orchestration, State & Recovery Process] 복구용 펌웨어 이미지 저장",Medium,Medium,"복구용 FW 백업 저장, 평상시 영향 제한",,,Test:AGSRS-164 [SRS][SID0702] Firmware Backup Image Storage & Recovery Retention | Defect:G2S-797 [Embedded] [Y08.05.31-AC] 간헐적 PCS Update Error 현상
+G2T-417,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][USB, Offline & Secure Rescue Update] 업데이트 시 Internal LED 표시 (공통, 장치)",Medium,Low,"업데이트 LED 표시, 기능 영향 없음",,,Test:AGSRS-171 [SRS][SID0706] Update Status LED Indication (Common) | Defect:G2S-623 [Embedded][R07.00.15-AC] Field USB 업데이트 불가 함 | Defect:G2S-737 [Embedded] [R08.00.07-AC] FW Update 실패 시 Red LED 점등되지 않음 | Defect:G2S-1031 [Embedded] [Y09.06.28-AC] FW Update 실패 시 Red LED 점등되지 않음
+G2T-239,[AC GEN2][WebHMI][Real-time device monitoring] Product Info 확인,Medium,Low,WebHMI 제품 정보 표시,,,Test:AGSRS-507 [SRS][SID0101] Real-time device monitoring
+G2T-347,[AC GEN2][System][System Service] Logging,Medium,Medium,"로그 레벨 동작, 운영 진단용",,,Test:AGSRS-376 [SRS][SID0302] Logging
+G2T-100,[AC GEN2][Unified Edge Platform][Host Service] System Time 관리,Highest,High,"NTP/시스템 시간 관리, 전반 시간 의존",,,Test:AGSRS-305 [SRS][SID1005] System Time 관리
+G2T-87,[AC GEN2][Unified Edge Platform][DB Manager]  Persistent state  변경 정보 전달,Highest,High,"Persistent state 변경 전파, 설정 반영 핵심",,,Test:AGSRS-241 [SRS][SID1004] Persistent state 변경 정보 전달
+G2T-344,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][EMS/MPU Software, Container & Boot Update] Update Progress Visibility",Medium,Low,업데이트 진행 상태 표시(UI),,,Test:AGSRS-458 [SRS][SID0704] MPU Update Progress & State Visibility
+G2T-251,[AC GEN2][WebHMI][Sanity Check] Self Consumption_value 값 확인 ,Medium,High,"Energy Policy 변경 미반영 결함 이력, 핵심 제어",,,Defect:G2S-311 [Embedded][X04.03.16-AC] Energy Policy 변경되지 않는 현상 | Defect:G2S-1082 [Embedded] [Y09.06.28-AC] Energy Policy 변경 되지 않음 
+G2T-147,[AC GEN2][Energy Control][VPP Operation & Status Reporting] VPP 상태 업로드,Medium,Medium,"VPP 상태 업로드, 모드 한정 기능",,,
+G2T-85,[AC GEN2][Unified Edge Platform][DB Manager] Persistent state 시작 시점 정보 전달,Highest,Highest,부팅 시 Persistent state 전달 실패 시 전 앱 영향,,,Test:AGSRS-239 [SRS][SID1004] Persistent state 시작 시점 정보 전달
+G2T-149,[AC GEN2][Energy Control][Storm Protect Operation Handling] Storm Protect Mode,Medium,High,"Storm Protect 모드 전환, 주요 보호 기능",,,
+G2T-370,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][PCS/BMS/BPU/CBOX Update, Backup & Recovery] BPU 업데이트 지원",Medium,High,BPU FW 업데이트/백업/실패 복구,,,"Test:AGSRS-168 [SRS][SID0705] BPU Firmware Update, Backup & Recovery"
+G2T-104,[AC GEN2][Unified Edge Platform][Host Service] 악성 코드 관리 ,Highest,Medium,"악성코드 탐지, 보안 보조 기능",,,Test:AGSRS-307 [SRS][SID1005] 악성 코드 관리 | Defect:G2S-930 [Embedded][R09.00.01-AC] 악성 코드 감지 되지 않는 현상
+G2T-730,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][USB, Offline & Secure Rescue Update] 런타임 USB 감지 및 재부팅 (장치)",Medium,Medium,"런타임 USB 감지, 보조 업데이트 경로",,,"Test:AGSRS-173 [SRS][SID0706] Runtime USB Detection, Validation & Safe Reboot"
+G2T-457,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][PCS/BMS/BPU/CBOX Update, Backup & Recovery] BMS 업데이트 지원",Medium,High,BMS 업데이트 및 A/B 자동 복구,,,Test:AGSRS-167 [SRS][SID0705] BMS Firmware Update & A/B Auto-Recovery
+G2T-443,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][USB, Offline & Secure Rescue Update] Factory USB 업데이트 지원",Medium,Medium,"Factory USB 재이미징, 생산/복구용",,,Test:AGSRS-378 [SRS][SID0706] Factory USB Full Re-Imaging (Plaintext) | Defect:G2S-751 [Embedded][R08.00.07-AC] Factory USB 업데이트 결과 기록 되지 않음 
+G2T-346,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][MCU, MI & CBOX Firmware Update]  Logging & Monitoring",Medium,Low,MCU 업데이트 로그/진행 보고,,,Test:AGSRS-402 [SRS][SID0703] MCU/MI Update Logging & MQTT Progress Reporting
+G2T-442,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][USB, Offline & Secure Rescue Update] Field USB 업데이트 지원",Medium,High,"Field USB 업데이트 불가 결함 이력, 현장 필수 경로",,,Test:AGSRS-379 [SRS][SID0706] Field SWUpdate USB Secure Installation | Defect:G2S-623 [Embedded][R07.00.15-AC] Field USB 업데이트 불가 함
+G2T-389,[AC GEN2][Interface][Pheripheral Interface] EEPROM Driver,Medium,High,EEPROM(MAC) 읽기 오류 시 네트워크 식별 영향,,,Test:AGSRS-370 [SRS][SID0002] EEPROM Driver | Defect:G2S-954 [Embedded][R09.00.05-AC] EEPROM Read 비정상 동작 함 
+G2T-372,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][MCU, MI & CBOX Firmware Update] Timing & Delay Control",Medium,Medium,MCU 업데이트 타이밍 요건,,,Test:AGSRS-154 [SRS][SID0703] MCU Update Timing & Pre/Post Delay Requirements
+G2T-253,[AC GEN2][WebHMI][Sanity Check] MPU Log 값 확인,Medium,High,"Site Setting 미반영 결함 이력, 계통 한도 설정",,,Defect:G2S-313 [Embedded][X04.03.16-AC] Site Setting 값 변경되지 않는 현상
+G2T-368,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][MCU, MI & CBOX Firmware Update] Firmware File Management",Medium,Highest,MPU 파티션 업데이트/health 커밋 실패 시 부팅 불능 위험,Y,MPU 업데이트 복구 TC의 Highest 기준 필요,"Test:AGSRS-328 [SRS][SID0703] MPU Partition-Based Update, Health Check & Commit"
+G2T-369,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][PCS/BMS/BPU/CBOX Update, Backup & Recovery] PCS 업데이트 지원",Medium,High,"PCS 펌웨어 업데이트/복구, 간헐 오류 이력",,,"Test:AGSRS-169 [SRS][SID0705] PCS Firmware Update, Backup & Recovery | Defect:G2S-797 [Embedded] [Y08.05.31-AC] 간헐적 PCS Update Error 현상"
+G2T-416,[AC GEN2][System][System Service] Read only Rootfs,Medium,Medium,"Read-only rootfs 보호, 제한적 영향",,,Test:AGSRS-492 [SRS][SID0302] Read only Rootfs
+G2T-111,[AC GEN2][Unified Edge Platform][UniEP Update Adapter & Installed-Criteria Handling] Script Manifest 단계별 상태 검증,Highest,Medium,"Script Manifest 단계 상태 검증, 시뮬레이션",,,Test:AGSRS-287 [SRS][SID1006] Script Manifest 단계별 상태 검증
+G2T-152,[AC GEN2][WebHMI][Configuration-Basic power control] Basic Energy Policy Operation 지원,Medium,Medium,Energy Policy 드롭다운 표시 확인,,,Test:AGSRS-508 [SRS][SID0102] Configuration-Basic power control
+G2T-545,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][EMS/MPU Software, Container & Boot Update] Safe Reboot Control After Update",Medium,High,A/B 전환·재부팅 실패 시 장비 복구 필요,,,Test:AGSRS-465 [SRS][SID0704] A/B Partition Switch & Safe Reboot After Update
+G2T-108,[AC GEN2][Unified Edge Platform][UniEP Update Adapter & Installed-Criteria Handling] .swu 파일 서명 및 암호화 적용,Highest,High,"SWU 서명/암호화 검증, 변조 차단 핵심",Y,업데이트/보안 TC의 Highest vs High 경계 기준 필요,Test:AGSRS-286 [SRS][SID1006] .swu 파일 서명 및 암호화 적용 | Defect:G2S-1752 [Embedded] [R10.00.19-AC] SWU 파일 용량 초과로 Update 불가함
+G2T-345,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][EMS/MPU Software, Container & Boot Update] SWUpdate-Based MPU Update Error",Medium,High,"SWUpdate MPU 업데이트 오류 처리, 핵심 경로",,,Test:AGSRS-457 [SRS][SID0704] SWUpdate-Based MPU Update
+G2T-141,[AC GEN2][Energy Control][TOU Support] Maximize Export 동작 확인,Medium,High,"TOU Maximize Export PCS 제어, 주요 기능",,,
+G2T-84,[AC GEN2][Unified Edge Platform][DB Manager] System setting 시작 시점 정보 전달,Highest,High,DB 설정 시작 시점 전달 실패 시 서비스 초기 설정 불일치,,,Test:AGSRS-238 [SRS][SID1004] System setting 시작 시점 정보 전달
+G2T-92,[AC GEN2][Unified Edge Platform][Host Service] HW 별 Configuration 지원,Highest,High,HW별 Configuration 오류 시 장비 동작 오설정,,,Test:AGSRS-293 [SRS][SID1005] HW 별 Configuration 지원
+G2T-154,[AC GEN2][External Interface][PCS Configuration/Control/Monitoring] Add ESS monitoring Data to register map json,Medium,Medium,"모니터링 레지스터맵 항목 추가, 제어 영향 제한적",,,Test:AGSRS-381 [SRS][SID0502] Add ESS monitoring Data to register map json
+G2T-392,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][MCU, MI & CBOX Firmware Update] MCU Firmware Apply Flow, Timeout & Retry Policy",Medium,Highest,MCU 적용/Recovery 실패 시 장비 복구 불가(결함 연계),,,"Test:AGSRS-329 [SRS][SID0703] MCU Firmware Apply Flow, Timeout & Retry Policy | Defect:G2S-887 [Embedded][R09.00.01-AC] MCU Recovery 실패하는 현상 "
+G2T-96,[AC GEN2][Unified Edge Platform][Host Service] Host Network Interface 관리,Highest,High,호스트 네트워크 인터페이스 관리 실패 시 통신 단절,,,Test:AGSRS-297 [SRS][SID1005] Host Network Interface 관리
+G2T-889,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][USB, Offline & Secure Rescue Update] Field USB 업데이트 지원",Medium,High,"현장 USB 업데이트 실패, 네트워크 우회 불가 시 불편 큼",,,Test:AGSRS-177 [SRS][SID0706] Field USB Update  | Defect:G2S-632 [Embedded][R08.00.01-AC] Field USB 업데이트 결과 기록 되지 않음 
+G2T-728,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][USB, Offline & Secure Rescue Update] USB 인식 및 마운트",Medium,High,USB 인식/마운트 실패 시 오프라인 업데이트 불가,,,"Test:AGSRS-178 [SRS][SID0706] USB Recognition, Hardened Mount & Untrusted Media Isolation"
+G2T-99,[AC GEN2][Unified Edge Platform][Host Service] System Info 모니터링,Highest,Medium,"시스템 정보 모니터링, 일반 기능",,,Test:AGSRS-303 [SRS][SID1005] System Info 모니터링
+G2T-105,[AC GEN2][Unified Edge Platform][UniEP Update Adapter & Installed-Criteria Handling] 네트워크 장애 복구 지원,Highest,High,네트워크 장애 후 업데이트 복구 실패 시 업데이트 중단,,,Test:AGSRS-285 [SRS][SID1006] 네트워크 장애 복구 지원
+G2T-732,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][Update Client Interface & Event Mapping] SWU 업로드·사전검증",Medium,High,SWU 업로드/검증 실패 시 WebHMI 업데이트 불가,,,"Test:AGSRS-184 [SRS][SID0707] Remote Update Control API (Validate, Start, Status)"
+G2T-367,[AC GEN2][CMC][Site Control From Cloud] 서버 기반 에너지 운영 모드 변경 명령 처리,Medium,High,서버 운영모드 변경 명령 실패 시 원격 제어 불가,,,Test:AGSRS-73 [SRS][SID0401] 서버 기반 에너지 운영 모드 변경 명령 처리
+G2T-418,[AC GEN2][External Interface][PCS Configuration/Control/Monitoring] Backup SoC clear for JA12,Medium,High,Backup SoC clear 오동작 시 백업 전력 영향,Y,링크 SRS 없음 또는 Sanity/제품 도메인 기준 보강 필요,
+G2T-383,[AC GEN2][System][System Service] Partition,Medium,High,파티션 구성 오류 시 부팅/업데이트 불가,,,Test:AGSRS-64 [SRS][SID0302] Partition
+G2T-731,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][Update Client Interface & Event Mapping] 진행률 표시",Medium,Medium,"진행률 표시는 부가 정보, 업데이트 자체 영향 없음",,,Test:AGSRS-183 [SRS][SID0707] Real-time Update Progress & Event Notification (MQTT)
+G2T-385,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][MCU, MI & CBOX Firmware Update] SPI Communication Protocol",Medium,High,SPI 프로토콜 실패 시 MCU 통신/업데이트 불가,,,Test:AGSRS-157 [SRS][SID0703] SPI Communication Protocol
+G2T-382,[AC GEN2][System][System Service] Dual Bank,Medium,Highest,"Dual Bank 전환 실패 시 부팅 불가, 우회 불가(결함 이력)",,,Test:AGSRS-65 [SRS][SID0302] Dual Bank | Defect:G2S-795 [Embedded] [Y08.05.31-AC] 부팅파티션 바뀌지 않는 현상
+G2T-342,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][EMS/MPU Software, Container & Boot Update] USB-Based MPU Update",Medium,Medium,"공장용 USB MPU 업데이트, 제한된 상황",,,Test:AGSRS-468 [SRS][SID0704] Factory USB Hot-Plug & Cold-Boot MPU Update
+G2T-240,[AC GEN2][Web HMI][Sanity Check] swu 파일 업데이트 확인,Medium,High,"Sanity: swu 업데이트 확인, 핵심 업데이트 경로",Y,링크 SRS 없음 또는 Sanity/제품 도메인 기준 보강 필요,
+G2T-242,[AC GEN2][WebHMI][Sanity Check] MCU Info 값 확인 ,Medium,Medium,"Sanity: MCU Info 값 불일치, 표시 위주",Y,링크 SRS 없음 또는 Sanity/제품 도메인 기준 보강 필요,Defect:G2S-2234 [Embedded] [Y10.10.04-AC] Register Map Unysnc 현상
+G2T-142,[AC GEN2][Energy Control][TOU Support] Charge from Solar 동작 확인,Medium,High,TOU 태양광 충전 동작은 주요 에너지 제어 기능,,,
+G2T-112,[AC GEN2][Unified Edge Platform][UniEP Update Adapter & Installed-Criteria Handling] 업데이트 스크립트 재사용성 확보,Highest,Low,"업데이트 스크립트 재사용성, 사용자 영향 미미",,,Test:AGSRS-288 [SRS][SID1006] 업데이트 스크립트 재사용성 확보
+G2T-106,[AC GEN2][Unified Edge Platform][UniEP Update Adapter & Installed-Criteria Handling] 리소스 제한,Medium,Medium,"리소스 제한, 특정 상황에서만 영향",,,Test:AGSRS-292 [SRS][SID1006] 리소스 제한
+G2T-91,[AC GEN2][Unified Edge Platform][Host Service] Safe Reboot,Highest,High,Safe Reboot 실패 시 데이터 손상/장비 재기동 위험,,,Test:AGSRS-347 [SRS][SID1005] Safe Reboot
+G2T-93,[AC GEN2][Unified Edge Platform][Host Service] Host Command 지원,Highest,Medium,Host Command 일반 기능,,,Test:AGSRS-294 [SRS][SID1005] Host Command 지원
+G2T-97,[AC GEN2][Unified Edge Platform][Host Service] Internet 연결 관리,Highest,High,인터넷 연결 관리 실패 시 클라우드 연동 단절,,,Test:AGSRS-298 [SRS][SID1005] Internet 연결 관리
+G2T-95,[AC GEN2][Unified Edge Platform][Host Service] Host Agent와의 연동,Highest,High,Host Agent 연동 실패 시 호스트-컨테이너 통신 불가,,,Test:AGSRS-296 [SRS][SID1005] Host Agent 와의 연동
+G2T-94,[AC GEN2][Unified Edge Platform][Host Service]  Host Agent Event Logging,Highest,Medium,"이벤트 로깅 누락, 서비스 지장 적음(결함 이력)",,,Test:AGSRS-295 [SRS][SID1005] Host Agent Event Logging | Defect:G2S-798 [Embedded][Y08.05.31-AC] Host Agent Event Logging 되지 않음 | Defect:G2S-2254 [Embedded] [Y10.10.04-AC]  Host Agent Event Logging 되지 않는 현상
+G2T-83,[AC GEN2][Unified Edge Platform][DB Manager] Persistent state 초기화,Highest,Medium,"Persistent state 초기화, 제한적 상황",,,Test:AGSRS-237 [SRS][SID1004] Persistent state 초기화
+G2T-110,[AC GEN2][Unified Edge Platform][UniEP Update Adapter & Installed-Criteria Handling] OTA 업데이트 지원,Highest,High,OTA 업데이트 실패 시 원격 업데이트 불가,,,Test:AGSRS-289 [SRS][SID1006] OTA 업데이트 지원
+G2T-107,"[AC GEN2][Unified Edge Platform][UniEP Update Adapter & Installed-Criteria Handling] 중단, 이어받기, 재시작 지원",Highest,Medium,"업데이트 중단/재개, 예외 상황 한정",,,"Test:AGSRS-291 [SRS][SID1006] 중단, 이어받기, 재시작 지원"
+G2T-148,[AC GEN2][Energy Control][VPP Operation & Status Reporting] VPP Schedule Management,Medium,High,VPP 스케줄 관리 실패 시 VPP 운영 불가,Y,링크 SRS 없음 또는 Sanity/제품 도메인 기준 보강 필요,
+G2T-86,[AC GEN2][Unified Edge Platform][DB Manager] System setting 변경 정보 전달,Highest,High,설정 변경 전달 실패 시 변경값 미반영,,,Test:AGSRS-240 [SRS][SID1004] System setting 변경 정보 전달
+G2T-377,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][MCU, MI & CBOX Firmware Update] MI Firmware Update",Medium,High,MI 펌웨어 업데이트/손상 이미지 거부 실패 시 장비 위험,,,Test:AGSRS-158 [SRS][SID0703] MI Firmware 3-Step Update & Corrupted Image Rejection
+G2T-371,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][MCU, MI & CBOX Firmware Update] High-Speed Data Transfer Performance",Medium,Medium,"고속 전송 성능, 기능 동작엔 영향 적음",,,Test:AGSRS-153 [SRS][SID0703] MCU/MI High-Speed Data Transfer Performance Requirements
+G2T-252,[AC GEN2][WebHMI][Sanity Check] Energy_Control_mode 값 확인,Medium,High,"Energy Control mode 값 오류, 결함 반복 이력",Y,링크 SRS 없음 또는 Sanity/제품 도메인 기준 보강 필요,Defect:G2S-311 [Embedded][X04.03.16-AC] Energy Policy 변경되지 않는 현상 | Defect:G2S-1082 [Embedded] [Y09.06.28-AC] Energy Policy 변경 되지 않음 
+G2T-98,[AC GEN2][Unified Edge Platform][Host Service] EEPROM Nameplate 관리,Highest,Medium,"EEPROM Nameplate 관리, 일반 기능",,,Test:AGSRS-302 [SRS][SID1005] EEPROM Nameplate 관리
+G2T-78,[AC GEN2][Unified Edge Platform][UniEP Update Adapter & Installed-Criteria Handling] 기존 컨테이너 및 볼륨 데이터 보존,Medium,High,업데이트 후 컨테이너/볼륨 데이터 유실 위험,,,Test:AGSRS-281 [SRS][SID1006] 기존 컨테이너 및 볼륨 데이터 보존
+G2T-414,[AC GEN2][CMC][Upload the Monitoring Data to Cloud] periodic real-time monitoring data,Medium,High,주기 실시간 모니터링 업로드 실패 시 클라우드 가시성 상실,,,
+G2T-254,[AC GEN2][WebHMI][Sanity Check] LED 상태 값 확인,Medium,Low,"LED 표시 색상 확인, 서비스 영향 적음",Y,LED 표시가 Low인지 상태 안내 기능인지 기준 필요,
+G2T-387,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][EMS/MPU Software, Container & Boot Update] Update Boot Stability & Boot Loop Prevention",Medium,Highest,업데이트 후 부팅 실패/부트루프는 장비 불가 상태,,,Test:AGSRS-472 [SRS][SID0704] Post-Update Boot Stability & Boot Loop Prevention
+G2T-250,[AC GEN2][WebHMI][Sanity Check] Standby_value 값 확인 ,Medium,Medium,"Standby 정책 설정 반영, 일반 설정 기능",,,Defect:G2S-311 [Embedded][X04.03.16-AC] Energy Policy 변경되지 않는 현상
+G2T-736,[AC GEN2][WebHMI][Sanity Check] System LED 상태 값 확인,Medium,Low,"System LED 표시 확인, 동작 영향 없음",Y,동일: LED 기준 보강 필요,
+G2T-415,[AC GEN2][CMC][Mobile Communication Management] on-demand real-time monitoring data,Medium,Medium,"모바일 실시간 모니터링 조회, 제어와 무관",,,
+G2T-151,[AC GEN2][Energy Control][Basic Energy Policy Operation] Energy Control Mode Logic 지원,Medium,High,"에너지 제어 모드 우선순위 로직, 핵심 제어",,,
+G2T-343,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][EMS/MPU Software, Container & Boot Update] Update Status Indication (LED Control)",Medium,Low,"업데이트 상태 LED 표시, 부가 기능",Y,업데이트 실패 LED 결함 이력 있어 Medium 가능,Test:AGSRS-466 [SRS][SID0704] Update Status Indication (LED Control) | Defect:G2S-737 [Embedded] [R08.00.07-AC] FW Update 실패 시 Red LED 점등되지 않음 | Defect:G2S-1031 [Embedded] [Y09.06.28-AC] FW Update 실패 시 Red LED 점등되지 않음
+G2T-136,[AC GEN2][Energy Control][TOU Support] 스케쥴 설정 ,Medium,High,TOU 스케줄 설정 실패 시 운전 스케줄 오동작,,,Defect:G2S-557 [Embedded][R07.00.07-AC] TOU Json 파일로 설정 불가한 현상 
+G2T-82,[AC GEN2][Unified Edge Platform][DB Manager] System setting 초기화,Highest,Medium,"설정 초기화 기능, 제한적 상황",,,Test:AGSRS-236 [SRS][SID1004] System setting 초기화
+G2T-90,[AC GEN2][Unified Edge Platform][DB Manager] history 정보 전달,Highest,Medium,"DB history 중복 버전 처리, 제한적 상황",,,Test:AGSRS-246 [SRS][SID1004] history 정보 전달
+G2T-391,[AC GEN2][System][Communication Service] Ethernet Service,Medium,High,이더넷 서비스 실패 시 통신/접속 불가,,,Test:AGSRS-40 [SRS][SID0301] Ethernet Service
+G2T-386,[AC GEN2][Security][Secure Data Protection] 보안 데이터 저장,Medium,High,"보안 키 노출 여부, 보안 핵심 요구",,,Test:AGSRS-198 [SRS][SID0802] 보안 데이터 저장 | Defect:G2S-527 [Embedded][R06.00.05-AC] 보안 저장 데이터 관련 key 가 검색되는 현상
+G2T-384,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][MCU, MI & CBOX Firmware Update] MCU Firmware 6-Step SPI Update Process",Medium,High,MCU 펌웨어 업데이트 실패 시 갱신 불가/브릭 위험,,,Test:AGSRS-155 [SRS][SID0703] MCU Firmware 6-Step SPI Update Process
+G2T-103,[AC GEN2][Unified Edge Platform][Host Service] 방화벽 관리,Highest,High,"방화벽 규칙 관리, 보안 기본 방어",,,Test:AGSRS-306 [SRS][SID1005] 방화벽 관리
+G2T-255,[AC GEN2][Unified Edge Platform][DB Manager] Configuration 테이블 생성,Highest,High,Configuration 테이블 생성 실패 시 설정 저장 불가,,,Test:AGSRS-242 [SRS][SID1004] Configuration 테이블 생성 | Defect:G2S-2755 [Embedded] [R11.00.27-AC] Configuration 테이블 생성 결과 오류
+G2T-155,[AC GEN2][Energy Control][Basic Energy Policy Operation] Support the Pre-PTO mode,Medium,High,Pre-PTO 모드 설정 불가는 계통연계 운전 영향,,,Defect:G2S-553 [Embedded][R06.00.07-AC] API로 Pre-PTO 설정 및 확인 불가 함
+G2T-139,[AC GEN2][Energy Control][TOU Support] Maximize_Self-Consumption 동작 확인,Medium,High,"자가소비 운전모드 동작, 핵심 에너지 제어",,,Defect:G2S-542 [Embedded][R06.00.07-AC] TOU 항목 중 일부 미노출 현상
+G2T-381,[AC GEN2][Unified Edge Platform][UniEP Update Adapter & Installed-Criteria Handling] docker pull SWU 업데이트 후 docker version 확인,Highest,High,docker SWU 업데이트 실패 시 SW 갱신 불가,,,Test:AGSRS-277 [SRS][SID1006] Docker Load 및 Pull 지원
+G2T-376,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][MCU, MI & CBOX Firmware Update] Data Integrity & Verification",Medium,High,"MCU FW 전송 무결성/CRC, 손상 이미지 방지",,,Test:AGSRS-156 [SRS][SID0703] MCU Firmware Transfer Data Integrity & CRC Verification
+G2T-341,"[AC GEN2][Software Update Lifecycle, Recovery & Audit Management][EMS/MPU Software, Container & Boot Update] Precheck & Exceptional Case Handling",Medium,High,"업데이트 사전검증/예외 처리, 실패 시 업데이트 장애",,,Test:AGSRS-469 [SRS][SID0704] Precheck & Exceptional Case Handling
+G2T-20,[AC GEN2][Unified Edge Platform][Local Communication] MQTT 연결 관리,Highest,High,"MQTT 연결 관리, 내부 통신 핵심 (자동 복구)",,,Test:AGSRS-332 [SRS][SID1010] MQTT 연결 관리
+G2T-43,[AC GEN2][Unified Edge Platform][Web Interface] Injection 공격 방지,Highest,High,"Injection 공격 방지, 보안 요구",,,Test:AGSRS-256 [SRS][SID1009] Injection 공격 방지
+G2T-70,[AC GEN2][Unified Edge Platform][Telemetry Foundation] Azure IoT Hub 전송,Highest,High,Azure 텔레메트리 전송 실패 시 클라우드 모니터링 불가,,,
+G2T-28,[AC GEN2][Unified Edge Platform][System Log]  Log Level Control,Highest,Low,"로그 레벨 조절, 서비스 영향 적음",,,Test:AGSRS-399 [SRS][SID1002] Log Level Control
+G2T-24,[AC GEN2][Unified Edge Platform][Edge Runtime] Ready 알림 대기 타임아웃 처리,Medium,High,"Ready 타임아웃 처리, 앱 기동 복구 영향",,,Test:AGSRS-325 [SRS][SID1001] Ready 알림 대기 타임아웃 처리
+G2T-55,[AC GEN2][Unified Edge Platform][Azure Communication] TLS 1.2 이상 지원,Highest,High,TLS 1.2 이상 보안 통신 요구,,,Test:AGSRS-232 [SRS][SID1003] TLS 1.2 이상 지원 | Defect:G2S-2739 [Embedded][R11.00.27-AC] TLS 1.2 이상 지원로그 보이지 않음
+G2T-33,[AC GEN2][Unified Edge Platform][System Log] Rotation,Highest,Medium,"로그 로테이션, 저장공간 관련 일반 기능",,,Test:AGSRS-319 [SRS][SID1002] Rotation | Defect:G2S-1393 [Embedded][R10.00.09-AC] PMU_Fault LOG 삭제 관련 확인 필요
+G2T-52,[AC GEN2][CMC][Update the data from Cloud] ACR 인증 정보 수신 및 업데이트 데이터 전달,Highest,High,ACR 인증 전달 실패 시 클라우드 업데이트 불가,,,Test:AGSRS-229 [SRS][SID0403] ACR 인증 정보 수신 및 업데이트 데이터 전달
+G2T-18,[AC GEN2][Unified Edge Platform][Edge Runtime] Application 실행,Highest,Highest,애플리케이션 실행 실패 시 EMS 서비스 불가,,,Test:AGSRS-321 [SRS][SID1001] Application 실행
+G2T-44,[AC GEN2][Unified Edge Platform][Azure Communication] Azure IoT Hub 연결,Highest,High,"Azure IoT Hub 연결, 원격 모니터링/제어 핵심",,,Test:AGSRS-222 [SRS][SID1003] Azure IoT Hub 연결
+G2T-27,[AC GEN2][Unified Edge Platform][Edge Runtime] 재부팅 요청 수행,Medium,Medium,"재부팅 요청 수행, 보조 기능",,,Test:AGSRS-327 [SRS][SID1001] 재부팅 요청 수행
+G2T-37,[AC GEN2][Unified Edge Platform][Web Interface] Rate Limit,Highest,Medium,"Rate Limit, 방어 보조 기능",Y,보안 방어 기능 등급 기준 필요(Medium/High),Test:AGSRS-251 [SRS][SID1009] Rate Limit | Defect:G2S-951 [Embedded][R09.00.05-AC] 정상적인 Rate Limit 테스트 불가 현상
+G2T-13,[AC GEN2][Unified Edge Platform][Host Service] LED 밝기 경계값 제어,Medium,Low,"LED 밝기 경계값 제어, 영향 적음",Y,경계값 방어 TC의 등급 기준 필요,Test:AGSRS-304 [SRS][SID1005] LED 제어
+G2T-56,[AC GEN2][Unified Edge Platform][Web Interface] JWT 토큰 검증,Highest,High,JWT 발급 실패 시 API 인증 전체 불가,,,Test:AGSRS-258 [SRS][SID1009] JWT 토큰 검증 | Defect:G2S-2740 [Embedded] [R11.00.27-AC] JWT 토큰 발행 실패현상
+G2T-41,[AC GEN2][Unified Edge Platform][Web Interface] SSL 암호화 스위트,Highest,Medium,"SSL 암호 스위트 확인, 보안 보조",Y,보안 확인성 TC 등급 기준 필요,Test:AGSRS-254 [SRS][SID1009] SSL 암호화 스위트
+G2T-54,[AC GEN2][Unified Edge Platform][Azure Communication] Device Provisioning 요청,Highest,High,Device Provisioning 실패 시 클라우드 등록 불가,,,Test:AGSRS-231 [SRS][SID1003] Device Provisioning 요청
+G2T-47,[AC GEN2][Unified Edge Platform][Web Interface] 경로 순회 공격 방지,Highest,High,"경로 순회 공격 방지, 보안 요구",,,Test:AGSRS-257 [SRS][SID1009] 경로 순회 공격 방지
+G2T-25,[AC GEN2][Unified Edge Platform][Local Communication] MQTT Disconnect 처리,Medium,High,"MQTT 종료 시 복구 처리, 내부 통신 핵심",,,Test:AGSRS-334 [SRS][SID1010] MQTT Disconnect 처리
+G2T-40,[AC GEN2][Unified Edge Platform][System Log] Cloud Upload,Highest,Medium,"로그 클라우드 업로드, 진단용",,,Test:AGSRS-320 [SRS][SID1002] Cloud Upload
+G2T-36,[AC GEN2][Unified Edge Platform][Web Interface] XSS,Medium,High,XSS 보안 취약점 방어,Y,보안 TC의 Embedded 기준 부재,Test:AGSRS-250 [SRS][SID1009] XSS | Defect:G2S-783 [Embedded] [Y08.05.31-AC] XSS test 불가한 현상
+G2T-22,[AC GEN2][Unified Edge Platform][Edge Runtime] Heartbeat 메시지 수신,Highest,High,Heartbeat 실패 시 앱 상태 감시 불가,,,Test:AGSRS-324 [SRS][SID1001] Heartbeat 메시지 수신
+G2T-21,[AC GEN2][Unified Edge Platform][Edge Runtime] 순서별 Application 실행 및 의존성 보장,Medium,Highest,앱 기동 순서/의존성 실패 시 시스템 부팅 불가,,,Test:AGSRS-323 [SRS][SID1001] 순서별 Application 실행 및 의존성 보장
+G2T-50,[AC GEN2][Unified Edge Platform][Azure Communication] Message Queueing Logic,Highest,High,메시지 큐잉 실패 시 데이터 유실,,,Test:AGSRS-227 [SRS][SID1003] Message Queueing Logic
+G2T-62,[AC GEN2][Unified Edge Platform][DB Manager] DB 파일 관리,Highest,High,DB 파일 관리 실패 시 설정/상태 유실,,,Test:AGSRS-233 [SRS][SID1004] DB 파일 관리
+G2T-3,[AC GEN2][Unified Edge Platform][Flexible Connectivity] 주기적인 Read Data 처리,Highest,High,주기적 Read 실패 시 장비 데이터 수집 불가,,,Test:AGSRS-270 [SRS][SID1007] 주기적인 Read Data 처리
+G2T-46,[AC GEN2][Unified Edge Platform][Azure Communication] 연결 상태 모니터링,Highest,High,클라우드 연결 상태 감지/재연결 핵심,,,Test:AGSRS-224 [SRS][SID1003] 연결 상태 모니터링
+G2T-4,[AC GEN2][Unified Edge Platform][Host Service] LED 상태 시나리오 확인,Highest,Low,"LED 표시, 서비스 영향 적음",Y,LED가 장애 안내 수단일 때 상향 여부 기준 필요,Test:AGSRS-304 [SRS][SID1005] LED 제어
+G2T-59,[AC GEN2][Unified Edge Platform][Web Interface] MQTT Disconnect 시 Error Response 처리,Low,Medium,"MQTT 단절 시 에러 응답, 제한된 상황",,,Test:AGSRS-261 [SRS][SID1009] MQTT Disconnect 시 Error Response 처리
+G2T-75,[AC GEN2][Unified Edge Platform][UniEP Update Adapter & Installed-Criteria Handling] 외부 컨테이너 진행 상태 모니터링,Highest,Medium,업데이트 진행 상태 모니터링 부가기능,,,Test:AGSRS-278 [SRS][SID1006] 외부 컨테이너 진행 상태 모니터링
+G2T-49,[AC GEN2][Unified Edge Platform][Azure Communication] 서버 메시지 수신,Highest,High,서버 메시지 수신 실패 시 원격 제어 불가,,,Test:AGSRS-226 [SRS][SID1003] 서버 메시지 수신
+G2T-68,[AC GEN2][Unified Edge Platform][Telemetry Foundation] 전송 주기 조절,Highest,Medium,전송 주기 조절 일반 기능,,,Defect:G2S-2432 [Embedded][R11.00.09-AC] Sampling rate문의
+G2T-2,[AC GEN2][Unified Edge Platform][Host Service] LED 제어,Highest,Low,"LED 제어, 서비스 영향 적음",Y,LED가 장애 안내 수단일 때 상향 여부 기준 필요,Test:AGSRS-304 [SRS][SID1005] LED 제어
+G2T-19,[AC GEN2][Unified Edge Platform][Edge Runtime] Configuration 기반 Project Application 실행,Highest,Highest,Config 기반 앱 실행 실패 시 핵심 서비스 불가,,,Test:AGSRS-322 [SRS][SID1001] Configuration 기반 Project Application 실행
+G2T-31,[AC GEN2][External Interface][PCS Configuration/Control/Monitoring] PCS에 대한 설정/제어 값을 전달,Medium,Highest,PCS 설정/제어 실패 시 ESS 운전 불가,,,Test:AGSRS-110 [SRS][SID0502] PCS에 대한 설정/제어 값을 전달 | Defect:G2S-726 [Embedded][R08.00.07-AC] PCS Min SOC 설정 불가함
+G2T-57,[AC GEN2][Unified Edge Platform][Web Interface] 로깅 보안,Medium,Medium,"로그 내 민감정보 보호, 보안 보조",Y,보안 TC의 Embedded 기준 부재,Test:AGSRS-259 [SRS][SID1009] 로깅 보안
+G2T-53,[AC GEN2][Unified Edge Platform][Azure Communication] EST 서버 x.509 인증서 요청,Highest,High,EST 인증서 발급 실패 시 클라우드 연결 불가,,,Test:AGSRS-230 [SRS][SID1003] EST 서버 x.509 인증서 요청
+G2T-74,[AC GEN2][Unified Edge Platform][UniEP Update Adapter & Installed-Criteria Handling] Docker Load 및 Pull 지원,Highest,High,Docker Load/Pull 실패 시 업데이트 불가,,,Test:AGSRS-277 [SRS][SID1006] Docker Load 및 Pull 지원
+G2T-58,[AC GEN2][Unified Edge Platform][Web Interface] MQTT-HTTP Bridge 지원,Highest,Medium,MQTT-HTTP 브릿지 일반 기능,,,Test:AGSRS-260 [SRS][SID1009] MQTT-HTTP Bridge 지원
+G2T-39,[AC GEN2][Unified Edge Platform][Web Interface] TLS 1.3,Highest,High,TLS 1.3 통신 보안 필수,Y,보안 TC의 Embedded 기준 부재,Test:AGSRS-253 [SRS][SID1009] TLS 1.3
+G2T-60,[AC GEN2][Unified Edge Platform][Web Interface] API 문서 제공 적용,Highest,Low,"API 문서 제공, 기능 영향 없음",,,Test:AGSRS-262 [SRS][SID1009] API 문서 제공 적용
+G2T-26,[AC GEN2][Unified Edge Platform][Edge Runtime] 모든 앱 Ready 알림 전송,Highest,High,앱 Ready 알림 실패 시 기동 완료 판단 오류,,,Test:AGSRS-326 [SRS][SID1001] 모든 앱 Ready 알림 전송 | Defect:G2S-727 [Embedded][R08.00.07-AC] 특정 앱 Ready되지 않았을시 Red LED 점등 되지않음
+G2T-77,[AC GEN2][Unified Edge Platform][UniEP Update Adapter & Installed-Criteria Handling] 디바이스 HW 호환성 검사,Highest,High,HW 호환성 검사 실패 시 잘못된 업데이트 위험,,,Test:AGSRS-280 [SRS][SID1006] 디바이스 HW 호환성 검사
+G2T-71,[AC GEN2][Unified Edge Platform][Telemetry Foundation] Report 항목 필터링,Highest,Medium,Report 항목 필터링 일반 기능,Y,"SRS 링크 없음, 범위 불명확",
+G2T-76,[AC GEN2][Unified Edge Platform][UniEP Update Adapter & Installed-Criteria Handling] 진행 단계별 result.json 생성 및 결과 저장,Highest,Medium,"업데이트 결과 기록, 진단성",,,Test:AGSRS-279 [SRS][SID1006] 진행 단계별 result.json 생성 및 결과 저장
+G2T-35,[AC GEN2][Unified Edge Platform][Web Interface] HSTS,Highest,Medium,HSTS 보안 헤더 보조 방어,,,Test:AGSRS-249 [SRS][SID1009] HSTS
+G2T-72,[AC GEN2][Unified Edge Platform][Flexible Connectivity] JSON 기반 정보 Load,Medium,High,JSON 정보 Load 실패 시 연결 구성 불가,,,Test:AGSRS-264 [SRS][SID1007] JSON 기반 정보 Load
+G2T-73,[AC GEN2][Unified Edge Platform][Flexible Connectivity] 코드 수정 없이 구성 변경 지원 검증,Highest,Medium,"구성 변경 유연성 검증, 확장성",,,Test:AGSRS-265 [SRS][SID1007] 코드 수정 없이 구성 변경 지원
+G2T-23,[AC GEN2][Unified Edge Platform][DB Manager] 최신 정보 Cloud sync,Highest,High,최신 정보 클라우드 동기화 실패 시 불일치,,,Test:AGSRS-247 [SRS][SID1004] 최신 정보 Cloud sync | Defect:G2S-2238 [Q.Pro][iOS] Validation 오류 현상
+G2T-66,[AC GEN2][Unified Edge Platform][Telemetry Foundation] 누적값 계산 ,Highest,High,누적값 계산 오류 시 계량 데이터 부정확,Y,"SRS 링크 없음, 누적값 용도(과금/표시) 불명",
+G2T-64,[AC GEN2][Unified Edge Platform][DB Manager] Persistent state 테이블 생성,Highest,High,Persistent state 테이블 실패 시 상태 유실,,,Test:AGSRS-235 [SRS][SID1004] Persistent state 테이블 생성
+G2T-32,[AC GEN2][Unified Edge Platform][System Log] Logging,Highest,Medium,"로깅 기능, 서비스 영향 간접",,,Test:AGSRS-318 [SRS][SID1002] Logging
+G2T-63,[AC GEN2][Unified Edge Platform][DB Manager] System setting 테이블 생성,Highest,High,System setting 테이블 실패 시 설정 저장 불가,,,Test:AGSRS-234 [SRS][SID1004] System setting 테이블 생성
+G2T-45,[AC GEN2][Unified Edge Platform][Azure Communication] X.509 인증서를 통한 연결 및 관리,Highest,Highest,X.509 인증 실패 시 클라우드 접속 불가,,,Test:AGSRS-223 [SRS][SID1003] X.509 인증서를 통한 연결 및 관리 | Defect:G2S-1014 [Embedded][R09.00.07] full_chain_cert.pem 파일 유효성 검사 실패 현상
+G2T-42,[AC GEN2][Unified Edge Platform][Web Interface] CORS,Medium,Medium,CORS 정책 보안 보조,,,Test:AGSRS-255 [SRS][SID1009] CORS
+G2T-38,[AC GEN2][Unified Edge Platform][Web Interface] Content-Type 검증,Medium,Medium,Content-Type 검증 입력 방어 보조,,,Test:AGSRS-252 [SRS][SID1009] Content-Type 검증

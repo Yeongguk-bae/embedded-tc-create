@@ -199,6 +199,14 @@ TC에 **"매뉴얼로 충전/방전한다", "수동 제어", "강제 충·방전
 - 값의 범위·부호는 `docs/ui-paths.md` **MPU_Operation_CMD**·**Power_Control_Point** 행을 따른다.
 - 예: "배터리로 3 kW 방전" → Engineer Enable → Manual → Battery → `Battery Target Power` 3000 → Apply. "PV 끄고 배터리 충전 2 kW" → … → `Battery Target Power` -2000, `PV Power Limit` 0 → Apply.
 
+### 6-3. 실물 배터리 SoC (주입 금지)
+시험 장비는 **실물 배터리**를 쓴다. 배터리가 SoC를 계속 보내므로 SoC를 강제로 바꿀 수 없다 (모든 TC 공통, 2026-11-24 사용자 지침).
+
+- `telemetry` 등으로 **SoC를 주입하는 스텝을 쓰지 않는다**. SRS 검증 방법 예시의 SoC 주입은 배터리 미연결·시뮬레이터 전용이다 (예시의 **주석에 적힌 환경 조건을 반드시 읽는다**).
+- SoC가 시작 조건이면 "배터리 SoC를 40%로 맞춘다"로 쓴다 (6-2 수동 제어로 충·방전해 맞춤). Expected는 "배터리 SoC가 40%인지 확인한다".
+- 목표 SoC 도달이 확인 조건이면 "배터리 SoC가 60%에 도달할 때까지 기다린다"로 쓴다.
+- 예: "SoC 40% → 60% 충전 확인" 선행 작업은 "SoC 40% 주입"이 아니라 "SoC를 40%로 맞춘다".
+
 ### 7. Precondition
 - 자동 생성 시 **항상 비워둔다** (Precondition 이슈 생성·연결도 하지 않음).
 - 필요한 경우 사용자가 Jira에서 수동으로 작성한다.

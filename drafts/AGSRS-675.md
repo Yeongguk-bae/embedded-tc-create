@@ -11,6 +11,7 @@
 
 > 조작 방식: Web HMI·`docs/ui-paths.md`에 근거가 없어 SRS 검증 방법 예시의 `mosquitto_pub`·로그로 확인한다 (6-1 근거 4). 값 확인은 조회 요청(`get_realtime_monitoring_data`) 응답으로 한다.
 > Happy case만 작성하므로 REQ-SID1101-18(오류 로그)과 `예외` 행(값 미주입 기동, 항목 누락, 배열 value, 장치 연결 끊김)은 제외한다.
+> TC 1·3은 실험실 실물 운전 기준이다. TC 1은 측정값을 주입하지 않고 device_manager 실측 telemetry와 조회 응답을 비교하고, TC 3은 `network_info` 주입 대신 네트워크를 실제로 전환한다 (SKILL 6-4, 리뷰 지적 2026-11-24).
 > 시험 조건이 달라 3개 TC로 나눈다: TC 1 장치 측정값·계산식, TC 2 시스템 상태 DB 값, TC 3 `networkType`. 공통으로 터미널 1 로그, 터미널 2 응답 구독, 터미널 3 명령 발행.
 
 ## TC 1
@@ -32,13 +33,11 @@
 | 3 | 터미널 2를 열고 장비에 SSH로 접속한다 | |  |
 | 4 | 응답을 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %t %p' -t 'emsp/sqa_tester/+/res/#'` | |  |
 | 5 | 터미널 3을 열고 장비에 SSH로 접속한다 | |  |
-| 6 | [확인 필요] 측정값 주입 시험이 되도록 telemetry를 보내는 장치를 분리하거나 시뮬레이터 환경으로 준비한다 (실장치가 연결되면 device_manager가 같은 경로 값을 1초마다 다시 보낸다) | |  |
-| 7 | 터미널 3에서 부하 전력 1500 W를 주입한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -t 'emsp/realtime_monitor/sqa_tester/noti/telemetry' -m '[{"metricPath":"qcells_mcu/read/PMU_Monitoring_Data_01/Tot_Load_Active_Power","value":1500}]'` | |  |
-| 8 | 터미널 3에서 바로 이어서 조회 요청을 보낸다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-0301 -t 'emsp/realtime_monitor/sqa_tester/req/get_realtime_monitoring_data' -m '{}'` | | 터미널 2 응답의 `points.load_200_W`가 1500인지 확인한다 (주입 후 2초 안) |
-| 9 | 터미널 3에서 계산 지표의 입력값을 주입한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -t 'emsp/realtime_monitor/sqa_tester/noti/telemetry' -m '[{"metricPath":"qcells_mcu/read/PMU_Monitoring_Data_01/MI_Active_Power","value":1000},{"metricPath":"qcells_mcu/read/PMU_Monitoring_Data_01/Ext_PV_Active_Power","value":500}]'` | |  |
-| 10 | 터미널 3에서 조회 요청을 보낸다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-0302 -t 'emsp/realtime_monitor/sqa_tester/req/get_realtime_monitoring_data' -m '{}'` | | 터미널 2 응답의 `points.pv_200_W`가 1500(= MI PV 전력 + 외부 PV 전력), `points.extpv_200_W`가 500인지 확인한다 |
-| 11 | 터미널 3에서 조회 응답 로그의 마지막 줄을 확인한다: `journalctl -b --no-pager \| grep -a '\[RT\]' \| grep -a 'GET : Generated' \| tail -1` | | 로그의 모든 `points` 값이 숫자(number)인지 확인한다 (상태 지표 포함) |
-| 12 | 터미널 1, 2에서 `Ctrl+C`로 로그·구독을 종료한다 | |  |
+| 6 | 실측 부하·MI·외부 PV 전력을 구독한다: `mosquitto_sub -h localhost -V mqttv5 -t 'emsp/realtime_monitor/device_manager/noti/telemetry' \| grep -oE '(Tot_Load|MI|Ext_PV)_Active_Power"[^}]*'` | | 터미널 3에 실측 값이 출력되는지 확인한다 |
+| 7 | 터미널 4를 열고 장비에 SSH로 접속한다 | |  |
+| 8 | 터미널 4에서 조회 요청을 보낸다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-0301 -t 'emsp/realtime_monitor/sqa_tester/req/get_realtime_monitoring_data' -m '{}'` | | 터미널 2 응답의 `points.load_200_W`가 터미널 3의 최신(2초 안) `Tot_Load_Active_Power`와 같은지, `points.pv_200_W`가 `MI_Active_Power` + `Ext_PV_Active_Power`, `points.extpv_200_W`가 `Ext_PV_Active_Power`(없으면 0)와 같은지 확인한다 |
+| 9 | 터미널 4에서 조회 응답 로그의 마지막 줄을 확인한다: `journalctl -b --no-pager \| grep -a '\[RT\]' \| grep -a 'GET : Generated' \| tail -1` | | 로그의 모든 `points` 값이 숫자(number)인지 확인한다 (상태 지표 포함) |
+| 10 | 터미널 1~3에서 `Ctrl+C`로 로그·구독을 종료한다 | |  |
 
 ## TC 2
 
@@ -83,29 +82,26 @@
 | 2 | realtime_monitor 로그를 띄운다: `journalctl -b -f --no-pager \| grep -a '\[RT\]'` | |  |
 | 3 | 터미널 2를 열고 장비에 SSH로 접속한다 | |  |
 | 4 | 응답을 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %t %p' -t 'emsp/sqa_tester/+/res/#'` | |  |
-| 5 | 터미널 3을 열고 장비에 SSH로 접속한다 | |  |
-| 6 | 터미널 3에서 `network_info`로 ethernet을 주입한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -t 'emsp/realtime_monitor/sqa_tester/noti/network_info' -m '{"data":{"active_interface":"ethernet"}}'` | | 터미널 1에 `Network info: ethernet` 로그가 출력되는지 확인한다 |
+| 5 | 터미널 3을 장비 콘솔(시리얼 등 네트워크와 무관한 접속)로 연다 [확인 필요: 네트워크 전환 중 접속 방법] | |  |
+| 6 | [확인 필요] 장비 네트워크를 Ethernet으로 연결한다 (전환 방법 SRS에 없음) | | 터미널 1에 `Network info: ethernet` 로그가 출력되는지 확인한다 |
 | 7 | 터미널 3에서 조회 요청을 보낸다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-0304 -t 'emsp/realtime_monitor/sqa_tester/req/get_realtime_monitoring_data' -m '{}'` | | 터미널 2 응답의 `points.networkType`이 0인지 확인한다 |
-| 8 | 터미널 3에서 `network_info`로 wifi를 주입한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -t 'emsp/realtime_monitor/sqa_tester/noti/network_info' -m '{"data":{"active_interface":"wifi"}}'` | | 터미널 1에 `Network info: wifi` 로그가 출력되는지 확인한다 |
+| 8 | [확인 필요] 장비 네트워크를 Wi-Fi로 전환한다 | | 터미널 1에 `Network info: wifi` 로그가 출력되는지 확인한다 |
 | 9 | 터미널 3에서 조회 요청을 보낸다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-0305 -t 'emsp/realtime_monitor/sqa_tester/req/get_realtime_monitoring_data' -m '{}'` | | 터미널 2 응답의 `points.networkType`이 1인지 확인한다 |
-| 10 | 터미널 3에서 `network_info`로 cellular를 주입한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -t 'emsp/realtime_monitor/sqa_tester/noti/network_info' -m '{"data":{"active_interface":"cellular"}}'` | | 터미널 1에 `Network info: cellular` 로그가 출력되는지 확인한다 |
+| 10 | [확인 필요] 장비 네트워크를 LTE로 전환한다 | | 터미널 1에 `Network info: cellular` 로그가 출력되는지 확인한다 |
 | 11 | 터미널 3에서 조회 요청을 보낸다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-0306 -t 'emsp/realtime_monitor/sqa_tester/req/get_realtime_monitoring_data' -m '{}'` | | 터미널 2 응답의 `points.networkType`이 2인지 확인한다 |
-| 12 | 터미널 3에서 `network_info`로 none을 주입한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -t 'emsp/realtime_monitor/sqa_tester/noti/network_info' -m '{"data":{"active_interface":"none"}}'` | | 터미널 1에 `Network info: none` 로그가 출력되는지 확인한다 |
+| 12 | [확인 필요] 장비의 모든 네트워크 연결을 끊는다 | | 터미널 1에 `Network info: none` 로그가 출력되는지 확인한다 |
 | 13 | 터미널 3에서 조회 요청을 보낸다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-0307 -t 'emsp/realtime_monitor/sqa_tester/req/get_realtime_monitoring_data' -m '{}'` | | 터미널 2 응답의 `points.networkType`이 -1인지 확인한다 |
-| 14 | [확인 필요] 실장치의 네트워크를 Ethernet → Wi-Fi → LTE 순으로 실제 전환한다 (전환 방법 SRS에 없음) | | 전환할 때마다 다음 조회 응답의 `points.networkType`이 각각 0 → 1 → 2로 바뀌는지 확인한다 |
-| 15 | [확인 필요] 주입한 `network_info` 값을 실제 값으로 복구한다 (SRS: "네트워크를 한 번 전환하거나 realtime_monitor를 재시작", 재시작 명령 없음) | |  |
-| 16 | 터미널 1, 2에서 `Ctrl+C`로 로그·구독을 종료한다 | |  |
+| 14 | 장비 네트워크를 시험 전 연결로 되돌린다 | |  |
+| 15 | 터미널 1, 2에서 `Ctrl+C`로 로그·구독을 종료한다 | |  |
 
 ## SRS 보강 요청
 
 | TC | 규칙 | 부족한 내용 | 필요한 보강 |
 |---|---|---|---|
-| 1 | 6 | 측정값 주입 시험에서 장치를 분리하거나 시뮬레이터 환경을 만드는 방법이 없음 | 장치 분리·시뮬레이터 준비 절차 |
-| 1 | 6 | REQ-11 "2초 안에 반영" 시간 측정 방법이 없음 (주입 후 조회를 사람이 수동으로 보내면 2초 측정이 어려움) | 주입·조회를 한 줄로 묶은 명령 또는 측정 방법 |
+| 1 | 6 | REQ-11 "2초 안에 반영" 시간 측정 방법이 없음 (실측 값 변화 후 조회를 사람이 수동으로 보내면 2초 측정이 어려움) | 측정 방법 또는 판정 기준 |
 | 1 | 6 | REQ-16 "모든 지표 값이 숫자"를 로그 한 줄에서 확인하는 판정 방법이 없음 | 자동 판정 명령 또는 확인 기준 |
 | 2 | 6 | 시험 후 DB 값 복구가 SRS에 없음 (초안은 원래 값으로 되돌리는 스텝 추가) | 복구 방법 확인 |
-| 3 | 6 | REQ-15 실장치 네트워크 전환(Ethernet → Wi-Fi → LTE) 방법이 없음 | 전환 절차 (Web HMI 설정 경로 등) |
-| 3 | 6 | `network_info` 주입 후 실제 값 복구용 realtime_monitor 재시작 명령이 없음 | 재시작 명령 |
+| 3 | 6 | REQ-14·15 실장치 네트워크 전환(Ethernet → Wi-Fi → LTE → 연결 없음) 방법과 전환 중 장비 접속 방법이 없음 (SRS 예시는 `network_info` 주입) | 전환 절차 (Web HMI 설정 경로 등), 전환 중 접속 방법 |
 | 1~3 | 6-1 | 확인 수단인 Web HMI·모바일 앱·Fleet Manager의 실시간 화면 경로가 없음 | 실시간 화면 경로 (초안은 조회 응답·로그로 확인) |
 
 ## 기존 TC 비교

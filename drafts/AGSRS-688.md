@@ -38,7 +38,7 @@
 | 10 | [확인 필요] `periodMs` 없이 측정값을 주입한다 (명령·확인 대상 지표 SRS에 없음) | | [확인 필요] 에너지 적분 결과가 `periodMs` 1000으로 계산한 값과 같은지 확인한다 |
 | 11 | [확인 필요] `qcells_mpu/other_data/...` 지표를 넣은 configuration을 배포한다 (배포 방법 SRS에 없음) | | [확인 필요] 터미널 1에 `Unsupported DB-backed groupId` 경고 로그가 출력되는지 확인한다 |
 | 12 | [확인 필요] 장비에서 장치 연결을 분리한다 (분리 방법·보관 기간 SRS에 없음) | | [확인 필요] 보관 기간이 지나면 해당 값이 터미널 2의 보고 계산에 쓰이지 않는지 확인한다 |
-| 13 | [확인 필요] energy_monitor를 재기동하고 configuration 수신 전에 측정값을 주입한다 (재기동·주입 절차 SRS에 없음) | | [확인 필요] 터미널 1에 `Configuration not loaded yet, skipping telemetry` 경고 로그가 출력되는지 확인한다 |
+| 13 | [확인 필요] energy_monitor를 재기동하고 configuration 수신 전에 실측 telemetry가 들어오는지 본다 (재기동 절차 SRS에 없음) | | [확인 필요] 터미널 1에 `Configuration not loaded yet, skipping telemetry` 경고 로그가 출력되는지 확인한다 |
 | 14 | 터미널 1, 2에서 `Ctrl+C`로 로그·구독을 종료한다 | | |
 
 ## SRS 보강 요청
@@ -49,6 +49,6 @@
 | 1 | 6 | REQ-09·10 주입한 `Grid_Active_Power`가 어느 보고 지표(`rid`)로 나오는지와 `null` 주입 명령, `periodMs` 없는 주입 명령이 없음 | 확인할 지표 `rid`, 주입 명령, 기대 값 |
 | 1 | 6 | REQ-10 에너지 적분으로 확인하는 구체적 방법(지표·기대 값)이 없음 | 확인 대상 에너지 지표와 기대 값 계산 방법 |
 | 1 | 6 | REQ-12 `EnergyControl_Status` 값 `12`가 `energyControl`에 어떤 값으로 보고되는지(기대 값)가 없고, 참·거짓·숫자 문자열 변환 확인 방법이 없음 | 기대 `energyControl` 값, 변환 케이스별 주입 예시 |
-| 1 | 6 | REQ-13·15 configuration 배포 방법, 기동 직후(configuration 수신 전) 주입 시점을 만드는 재기동 절차가 없음 | configuration 배포 절차, energy_monitor 재기동·주입 절차 |
+| 1 | 6 | REQ-13·15 configuration 배포 방법, 기동 직후(configuration 수신 전) 주입 시점을 만드는 재기동 절차가 없음 | configuration 배포 절차, energy_monitor 재기동 절차 |
 | 1 | 6 | REQ-14 장치 분리 방법, 보관 기간(지표 중 가장 긴 보고 주기) 값, 확인할 지표가 없음 | 분리 절차, 시험용 보고 주기, 기대 동작 |
 | 1 | 6 | REQ-12·14 `모바일 앱 / Fleet Manager` 확인 화면 경로가 없어 MQTT 구독으로만 확인함 | 모바일 앱·Fleet Manager 확인 경로(필요 시) |

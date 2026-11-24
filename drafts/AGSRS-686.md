@@ -7,7 +7,7 @@
 | Feature | AGSRS-121 [SID0600]Energy Control |
 | Test Case 필드 | Required |
 | 기존 연결 TC | G2T-2815 (사용자 결정으로 중복 허용, 검토용 신규 TC 작성) |
-| 상태 | 검토 중 |
+| 상태 | 업로드 완료 |
 
 > 사람이 직접 시험하는 흐름: 터미널 1 로그, 터미널 2 응답 구독, 터미널 3 상태 알림 구독, 터미널 4 `send_write_metric` 구독, 터미널 5 명령. 강제 충·방전 시작·중지·조회는 `mosquitto_pub`(SRS 검증 방법 예시, 해당 설정 화면 근거 없음). Engineer 모드·정책은 Web HMI(`docs/ui-paths.md`).
 > Happy case만 작성 (REQ-01 범위 밖 target, REQ-11 SoC 미확인, 예외 제외).

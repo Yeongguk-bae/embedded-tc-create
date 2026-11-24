@@ -7,7 +7,7 @@
 | Feature | AGSRS-200 [SID0900]Performance and Stability |
 | Test Case 필드 | Required |
 | 기존 연결 TC | 없음 |
-| 상태 | 보강 요청 |
+| 상태 | 검토 중 |
 
 > 사람이 직접 시험하는 흐름: 터미널 1에 `[Health]` 로그를 띄워 두고, 터미널 2에서 계산값 확인 → CPU 부하 → 메모리 점유 순서로 시험한다. 조작·확인 모두 SRS 테스트 방법의 명령어를 그대로 쓴다 (Web HMI에 점검 실행 항목 없음, SRS 범위 참고).
 > Happy case만 작성. SRS 내용 2번(CAN, RS-485, LAN 포트 이상 진단)은 테스트 방법이 없어 TC 스텝에서 제외하고 SRS 보강 요청으로 올렸다.
@@ -24,7 +24,7 @@
 | Gen2 Project | ALL |
 | Priority | Low |
 | Priority 근거 | CPU·메모리 이상 진단은 로그 경고만 남기는 기능, 동작 안 해도 서비스 이용에 큰 지장 없음 |
-| G2T | |
+| G2T | G2T-2859 |
 
 | # | Action | Data | Expected Result |
 |---|---|---|---|

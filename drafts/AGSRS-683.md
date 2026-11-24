@@ -20,6 +20,8 @@
 | 검증 REQ | REQ-SID0601-45 ~ REQ-SID0601-52 |
 | Level1 Category | Energy Control |
 | Gen2 Project | ALL |
+| Priority | High |
+| Priority 근거 | 업데이트 중 정지·업데이트 후 복귀 실패 시 주요 기능(에너지 제어) 오류, 재부팅·수동 재설정으로 우회 가능하나 불편함 큼 |
 | G2T | G2T-2856 |
 
 | # | Action | Data | Expected Result |
@@ -53,6 +55,8 @@
 | 검증 REQ | SRS 검증 방법 표 '전체' (실제 SW 업데이트) |
 | Level1 Category | Energy Control |
 | Gen2 Project | ALL |
+| Priority | High |
+| Priority 근거 | 실제 업데이트 후 PCS 복귀 실패 시 주요 기능(에너지 제어) 오류, 재부팅·수동 재설정으로 우회 가능하나 불편함 큼 |
 | G2T | G2T-2857 |
 
 | # | Action | Data | Expected Result |

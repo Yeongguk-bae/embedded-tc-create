@@ -227,6 +227,11 @@ def build_common(draft, tc, cfg, errors, srs_key, dev_key, folder, review=False)
     gp = f.get("Gen2 Project") or cfg["defaults"]["gen2_project"]
     if gp not in cfg["gen2_project"]:
         errors.append(f"Gen2 Project {gp!r} 값 오류 ({'/'.join(cfg['gen2_project'])})")
+    pr = f.get("Priority", "")
+    if pr not in cfg["priority"]:
+        errors.append(f"Priority {pr!r} 값 오류 ({'/'.join(cfg['priority'])}, 3. Jira 필드)")
+    elif not f.get("Priority 근거"):
+        errors.append("Priority 근거 비어 있음 (3. Jira 필드)")
 
     if not tc["steps"]:
         errors.append("스텝 표 없음 (6. 스텝)")
@@ -246,6 +251,8 @@ def build_common(draft, tc, cfg, errors, srs_key, dev_key, folder, review=False)
         "project": {"key": cfg["tc_project"]["key"]},
         cfg["gen2_project_field"]: {"id": cfg["gen2_project"].get(gp, "")},
     })
+    if pr in cfg["priority"]:
+        fields["priority"] = {"name": pr}
     if cat:
         fields[cfg["level1_field"]] = {"id": cfg["level1"].get(cat, "")}
     req = request_description(draft, tc)
@@ -264,7 +271,7 @@ def build_common(draft, tc, cfg, errors, srs_key, dev_key, folder, review=False)
     if link:
         jira["update"] = {"issuelinks": [{"add": {"type": {"name": link["name"]}, "outwardIssue": {"key": link["key"]}}}]}
     return {"srs": srs_key, "dev": dev_key, "link": link, "title": title, "jira": jira, "steps": steps, "folder": folder,
-            "summary": {"Level1": cat or "(비움)", "Gen2 Project": gp, "Labels": ",".join(fields.get("labels", [])),
+            "summary": {"Level1": cat or "(비움)", "Gen2 Project": gp, "Priority": pr or "(없음)", "Labels": ",".join(fields.get("labels", [])),
                         "설명": f"AI 표시 + 보강 요청 {req.count(chr(10)) - 1}건" if req else "AI 표시"}}, errors
 
 

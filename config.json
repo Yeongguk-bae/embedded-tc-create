@@ -56,6 +56,8 @@
     "ADV": "13382",
     "ALL": "13383"
   },
+  "priority": ["Highest", "High", "Medium", "Low"],
+  "_priority_note": "객관 지표 아님. SRS를 읽고 기준표(SKILL.md 3번)로 판단해 초안 Priority·Priority 근거에 적는다",
   "device_required_field": "customfield_14193",
   "device_required": {
     "YES": "13577",

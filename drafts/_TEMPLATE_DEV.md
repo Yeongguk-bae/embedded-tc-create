@@ -14,6 +14,8 @@
 | 검증 항목 | 테스트 방법 (SQA) TC-01 |
 | Level1 Category | |
 | Gen2 Project | ALL |
+| Priority | Medium |
+| Priority 근거 | <기준표 중 어디에 해당하는지 한 줄> |
 | G2T | |
 
 | # | Action | Data | Expected Result |

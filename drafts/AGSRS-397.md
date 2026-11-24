@@ -22,6 +22,8 @@
 | 검증 REQ | SRS 테스트 방법 1~3 (REQ ID 없음) |
 | Level1 Category | Performance and Stability |
 | Gen2 Project | ALL |
+| Priority | Low |
+| Priority 근거 | eMMC 수명·쓰기량 진단은 로그 경고만 남기는 기능, 동작 안 해도 서비스 이용에 큰 지장 없음 |
 | G2T | G2T-2858 |
 
 | # | Action | Data | Expected Result |

@@ -20,6 +20,8 @@
 | 검증 REQ | REQ-SID0601-11 ~ REQ-SID0601-16 |
 | Level1 Category | Energy Control |
 | Gen2 Project | ALL |
+| Priority | Highest |
+| Priority 근거 | 에너지 정책 미실행 시 ESS 핵심 서비스(충·방전 제어) 불가, 모든 사용자 영향, 우회 불가 |
 | G2T | G2T-2854 |
 
 | # | Action | Data | Expected Result |

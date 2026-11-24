@@ -17,6 +17,8 @@
 | 검증 REQ | REQ-SID0602-01, REQ-SID0602-02 |
 | Level1 Category | Energy Control |
 | Gen2 Project | ALL |
+| Priority | High |
+| Priority 근거 | TOU 스케줄 미실행 시 주요 기능(에너지 제어) 오류, 수동 정책 변경으로 우회 가능하나 불편함 큼 |
 | G2T | |
 
 | # | Action | Data | Expected Result |

@@ -33,13 +33,14 @@
 | 5 | 터미널 3을 열고 장비에 SSH로 접속한다 | | |
 | 6 | [확인 필요] 장비를 재기동한다 (SRS에 재기동 방법·MCU 준비 전 시점을 잡는 방법 없음) | | |
 | 7 | 재기동 직후 PC 브라우저에서 Web HMI에 로그인하고 `Configuration > Basic power control > Power Control`로 이동한다 | | |
-| 8 | `EMS Energy Policy`를 MANUAL_CHARGE로 바꾸고 `Apply Changes`를 누른다 | | 터미널 2에 `send_write_metric`이 출력되지 않는지 확인한다 (MCU 준비 전) |
-| 9 | 터미널 3에서 MCU 준비 완료를 알린다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -t 'emsp/energy_dispatcher/sqa_tester/noti/mcu_setup_sequence_notification' -m '{"state":4}'` | | 터미널 2에 현재 운전 명령·제어 데이터(`MPU_Operation_CMD`, `PMU_Control_Data_01`)의 `send_write_metric`이 바로 출력되고, 터미널 1에 재송신 사유 로그가 남는지 확인한다 [확인 필요: 사유 로그 문구] |
-| 10 | 터미널 3에서 CAN 장치 LOST를 알린다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -t 'emsp/energy_dispatcher/sqa_tester/noti/can_device_heartbeat_changed' -m '{"pcs":[{"pcs_index":1,"state":2}],"bpu":[],"bms":[]}'` | | |
-| 11 | 터미널 3에서 CAN 장치 ALIVE 복구를 알린다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -t 'emsp/energy_dispatcher/sqa_tester/noti/can_device_heartbeat_changed' -m '{"pcs":[{"pcs_index":1,"state":1}],"bpu":[],"bms":[]}'` | | 터미널 2에 `send_write_metric`이 다시 출력되고, 터미널 1에 `CAN device heartbeat recovered` 로그가 남는지 확인한다 |
-| 12 | 실장치의 CAN 케이블을 분리한다 | | |
-| 13 | 분리했던 CAN 케이블을 다시 연결한다 | | 터미널 2에 `send_write_metric`이 다시 출력되고, 터미널 1에 `CAN device reconnected` 로그가 남는지 확인한다 |
-| 14 | 터미널 1, 2에서 `Ctrl+C`로 로그·구독을 종료한다 | | |
+| 8 | Battery 충방전 limit를 제한한다 (계통 수입·수출 5000 W 이내, SKILL 6-5) | | |
+| 9 | `EMS Energy Policy`를 MANUAL_CHARGE로 바꾸고 `Apply Changes`를 누른다 | | 터미널 2에 `send_write_metric`이 출력되지 않는지 확인한다 (MCU 준비 전) |
+| 10 | 터미널 3에서 MCU 준비 완료를 알린다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -t 'emsp/energy_dispatcher/sqa_tester/noti/mcu_setup_sequence_notification' -m '{"state":4}'` | | 터미널 2에 현재 운전 명령·제어 데이터(`MPU_Operation_CMD`, `PMU_Control_Data_01`)의 `send_write_metric`이 바로 출력되고, 터미널 1에 재송신 사유 로그가 남는지 확인한다 [확인 필요: 사유 로그 문구] |
+| 11 | 터미널 3에서 CAN 장치 LOST를 알린다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -t 'emsp/energy_dispatcher/sqa_tester/noti/can_device_heartbeat_changed' -m '{"pcs":[{"pcs_index":1,"state":2}],"bpu":[],"bms":[]}'` | | |
+| 12 | 터미널 3에서 CAN 장치 ALIVE 복구를 알린다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -t 'emsp/energy_dispatcher/sqa_tester/noti/can_device_heartbeat_changed' -m '{"pcs":[{"pcs_index":1,"state":1}],"bpu":[],"bms":[]}'` | | 터미널 2에 `send_write_metric`이 다시 출력되고, 터미널 1에 `CAN device heartbeat recovered` 로그가 남는지 확인한다 |
+| 13 | 실장치의 CAN 케이블을 분리한다 | | |
+| 14 | 분리했던 CAN 케이블을 다시 연결한다 | | 터미널 2에 `send_write_metric`이 다시 출력되고, 터미널 1에 `CAN device reconnected` 로그가 남는지 확인한다 |
+| 15 | 터미널 1, 2에서 `Ctrl+C`로 로그·구독을 종료한다 | | |
 
 ## SRS 보강 요청
 

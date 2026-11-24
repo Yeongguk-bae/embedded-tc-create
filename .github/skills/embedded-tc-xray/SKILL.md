@@ -197,6 +197,7 @@ TC에 **"매뉴얼로 충전/방전한다", "수동 제어"** 등이 나오면 �
 - 원상 복구는 `Engineer Control Mode`를 Disable로 바꾸고 `Apply Changes`를 누른다.
 - SID0607 강제 충·방전 명령(`set_force_charge_discharge_mode`)은 이 수동 제어와 별개다. `EMS Energy Policy`(Time of Use 등) 상태에서 시작하면 Engineer 모드(상태 14)로 바뀌고, 끝나면 **시작 전 정책으로 돌아와야** 한다. 시작 전 제어가 정책인 경우와 수동 제어인 경우를 모두 확인한다 (G2T-2871 리뷰, 2026-11-24).
 - 목표값은 **충·방전 값을 바로 입력**한다. 0으로 먼저 저장했다가 다시 바꾸는 스텝을 넣지 않는다.
+- 목표값은 UI 범위가 넓어도 **6-5 실험실 전력 한도(배터리 ±3000 W 이내)**를 지킨다.
 - 값의 범위·부호는 `docs/ui-paths.md` **MPU_Operation_CMD**·**Power_Control_Point** 행을 따른다.
 - 예: "배터리로 3 kW 방전" → Engineer Enable → Manual → Battery → `Battery Target Power` 3000 → Apply. "PV 끄고 배터리 충전 2 kW" → … → `Battery Target Power` -2000, `PV Power Limit` 0 → Apply.
 
@@ -219,6 +220,20 @@ TC에 **"매뉴얼로 충전/방전한다", "수동 제어"** 등이 나오면 �
 - 기대 값은 고정 숫자가 아니라 **실측 값과 비교**한다. 실측 값은 device_manager가 보내는 telemetry를 구독해 본다: `mosquitto_sub -h localhost -V mqttv5 -t 'emsp/<수신 서비스>/device_manager/noti/telemetry' \| grep -oE '<지표>"[^}]*'` (SRS 주입 예시 토픽의 송신자 `sqa_tester`를 `device_manager`로 바꾼 것).
 - 예: "계통 수입 1200 W 주입 → 20 Wh/분 누적"은 "수동 제어로 배터리 충전 -3000 W(PV 0) → 보고 `IncWhImp`가 실측 `Grid_Active_Power` × 60 ÷ 3600과 같은지"로 쓴다.
 - 형식 오류 메시지(숫자가 아닌 값, 배열이 아닌 메시지, 없는 경로) 주입처럼 **실측 값을 대신하지 않는 시험**은 그대로 쓸 수 있다.
+
+### 6-5. 실험실 전력 한도 (계통 5000 W 이내)
+실험실 안전을 위해 **계통(Grid) 수입·수출은 5000 W 이내**로 한다. Grid·Load·PV·Battery를 합한 전력 흐름이 이 한도를 넘지 않게 배터리 충·방전 전력을 정한다 (모든 TC 공통, 2026-11-24 사용자 지침).
+
+| 항목 | 실험실 값 | 비고 |
+|---|---|---|
+| Load | 최대 2000 W | |
+| PV(MI) | 1000~1500 W | 항상 최대 발전이다. 실험실마다 MI 개수가 달라 정확한 값은 없고, 발전량은 조절할 수 없다 |
+| Grid | 수입·수출 각 5000 W 이내 | 안전 한도 |
+
+- 계통 수입 = Load + 배터리 충전 − PV, 계통 수출 = PV + 배터리 방전 − Load. 둘 다 5000 W 이내여야 한다.
+- 예: PV 1000 W 발전, Load 2000 W 사용, 배터리 충전 → PV 1000 W는 모두 Load가 쓰고 남은 Load 1000 W는 Grid가 공급한다. 배터리 충전은 3000 W 정도로 잡는다 (Grid 수입 약 4000 W).
+- **수동 제어(6-2)**: `Battery Target Power`는 **±3000 W 이내**로 쓴다. PV가 없을 때 Load 2000 W + 충전 3000 W = 수입 5000 W이므로 3000 W가 상한이다. `System Target Power`도 계통 전력이 5000 W를 넘지 않는 값으로 잡는다.
+- **Auto(정책) 운전**: `EMS Energy Policy`(SELF_CONSUMPTION, MANUAL_CHARGE, MANUAL_DISCHARGE, TIME_OF_USE, CHARGE_FROM_SOLAR, CHARGE_FROM_SOLAR_AND_GRID 등)로 실제 충·방전이 일어나면 각 전력 수치를 직접 제어할 수 없다. 그 정책을 처음 적용하는 스텝 바로 앞에 **"Battery 충방전 limit를 제한한다"** 스텝을 넣는다. 방법·값은 테스터가 알고 있으므로 따로 적지 않는다 (참고: `docs/ui-paths.md` Battery Setting의 `BatteryN Charge Limit`·`Discharge Limit`). STANDBY처럼 충·방전이 없는 정책은 넣지 않는다.
 
 ### 7. Precondition
 - 자동 생성 시 **항상 비워둔다** (Precondition 이슈 생성·연결도 하지 않음).

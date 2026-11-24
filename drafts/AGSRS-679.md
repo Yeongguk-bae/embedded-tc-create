@@ -30,15 +30,16 @@
 | 2 | energy_dispatcher 로그를 띄운다: `journalctl -b -f --no-pager \| grep -a '\[ED\]'` | |  |
 | 3 | PC 브라우저에서 Web HMI에 로그인하고 `Configuration > Basic power control > Power Control`로 이동한다 | |  |
 | 4 | `EMS Energy Policy`를 STANDBY로 바꾸고 `Apply Changes`를 누른다 | | 2초 안에 터미널 1에 `set_ems_energy_policy() energy policy: 0 notification sent`, `send_pcs_command() pcs_mode[...]`(NOP) 로그가 출력되는지 확인한다 |
-| 5 | `EMS Energy Policy`를 SELF_CONSUMPTION로 바꾸고 `Apply Changes`를 누른다 | | 2초 안에 터미널 1에 `set_ems_energy_policy() energy policy: 1 notification sent`, `send_pcs_command() pcs_mode[...]`(AUTO) 로그가 출력되는지 확인한다 |
-| 6 | `EMS Energy Policy`를 MANUAL_CHARGE로 바꾸고 `Apply Changes`를 누른다 | | 2초 안에 터미널 1에 `set_ems_energy_policy() energy policy: 3 notification sent`, `send_pcs_command() pcs_mode[...]`(MANUAL) 로그가 출력되는지 확인한다 |
-| 7 | `EMS Energy Policy`를 MANUAL_DISCHARGE로 바꾸고 `Apply Changes`를 누른다 | | 2초 안에 터미널 1에 `set_ems_energy_policy() energy policy: 4 notification sent`, `send_pcs_command() pcs_mode[...]` 로그가 출력되는지 확인한다 |
-| 8 | `EMS Energy Policy`를 CHARGE_FROM_SOLAR로 바꾸고 `Apply Changes`를 누른다 | | 2초 안에 터미널 1에 `set_ems_energy_policy() energy policy: 6 notification sent`, `send_pcs_command() pcs_mode[...]` 로그가 출력되는지 확인한다 |
-| 9 | `EMS Energy Policy`를 CHARGE_FROM_SOLAR_AND_GRID로 바꾸고 `Apply Changes`를 누른다 | | 2초 안에 터미널 1에 `set_ems_energy_policy() energy policy: 7 notification sent`, `send_pcs_command() pcs_mode[...]` 로그가 출력되는지 확인한다 |
-| 10 | `EMS Energy Policy`를 그대로 두고 `Apply Changes`를 다시 누른다 | | 터미널 1에 `send_pcs_command()` 로그가 다시 출력되지 않는지 확인한다 |
-| 11 | 터미널 2를 열고 장비에 SSH로 접속한다 | |  |
-| 12 | 터미널 2에서 Web HMI에 없는 정책 값 2를 넣는다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-1101 -t 'emsp/energy_dispatcher/sqa_tester/req/update_energy_settings' -m '{"records":[{"key":"EMS_Energy_Policy","value":"2"}]}'` | | 터미널 1에 `set_ems_energy_policy() fail : wrong policy value (2)` 로그가 출력되는지 확인한다 |
-| 13 | 터미널 1에서 `Ctrl+C`로 로그를 종료한다 | |  |
+| 5 | Battery 충방전 limit를 제한한다 (계통 수입·수출 5000 W 이내, SKILL 6-5) | | |
+| 6 | `EMS Energy Policy`를 SELF_CONSUMPTION로 바꾸고 `Apply Changes`를 누른다 | | 2초 안에 터미널 1에 `set_ems_energy_policy() energy policy: 1 notification sent`, `send_pcs_command() pcs_mode[...]`(AUTO) 로그가 출력되는지 확인한다 |
+| 7 | `EMS Energy Policy`를 MANUAL_CHARGE로 바꾸고 `Apply Changes`를 누른다 | | 2초 안에 터미널 1에 `set_ems_energy_policy() energy policy: 3 notification sent`, `send_pcs_command() pcs_mode[...]`(MANUAL) 로그가 출력되는지 확인한다 |
+| 8 | `EMS Energy Policy`를 MANUAL_DISCHARGE로 바꾸고 `Apply Changes`를 누른다 | | 2초 안에 터미널 1에 `set_ems_energy_policy() energy policy: 4 notification sent`, `send_pcs_command() pcs_mode[...]` 로그가 출력되는지 확인한다 |
+| 9 | `EMS Energy Policy`를 CHARGE_FROM_SOLAR로 바꾸고 `Apply Changes`를 누른다 | | 2초 안에 터미널 1에 `set_ems_energy_policy() energy policy: 6 notification sent`, `send_pcs_command() pcs_mode[...]` 로그가 출력되는지 확인한다 |
+| 10 | `EMS Energy Policy`를 CHARGE_FROM_SOLAR_AND_GRID로 바꾸고 `Apply Changes`를 누른다 | | 2초 안에 터미널 1에 `set_ems_energy_policy() energy policy: 7 notification sent`, `send_pcs_command() pcs_mode[...]` 로그가 출력되는지 확인한다 |
+| 11 | `EMS Energy Policy`를 그대로 두고 `Apply Changes`를 다시 누른다 | | 터미널 1에 `send_pcs_command()` 로그가 다시 출력되지 않는지 확인한다 |
+| 12 | 터미널 2를 열고 장비에 SSH로 접속한다 | |  |
+| 13 | 터미널 2에서 Web HMI에 없는 정책 값 2를 넣는다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-1101 -t 'emsp/energy_dispatcher/sqa_tester/req/update_energy_settings' -m '{"records":[{"key":"EMS_Energy_Policy","value":"2"}]}'` | | 터미널 1에 `set_ems_energy_policy() fail : wrong policy value (2)` 로그가 출력되는지 확인한다 |
+| 14 | 터미널 1에서 `Ctrl+C`로 로그를 종료한다 | |  |
 
 ## SRS 보강 요청
 

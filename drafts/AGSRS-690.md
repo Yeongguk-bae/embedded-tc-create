@@ -64,7 +64,7 @@
 | 7 | `Engineer Control Mode`를 Enable로 바꾸고 `Apply Changes`를 누른다 | |  |
 | 8 | `MPU Operation CMD`를 Manual로 바꾼다 | |  |
 | 9 | `Power Control Point`를 Battery로 바꾼다 | |  |
-| 10 | `Battery Target Power`에 3000을 입력하고 `Apply Changes`를 누른다 (배터리 방전 3000 W, 실험실 부하가 3000 W보다 작아야 계통 수출) | | 터미널 2의 `Grid_Active_Power`가 계통 수출 방향 값으로 바뀌는지 확인한다 |
+| 10 | `Battery Target Power`에 3000을 입력하고 `Apply Changes`를 누른다 (배터리 방전 3000 W, 실험실 부하 최대 2000 W라 계통 수출, SKILL 6-5) | | 터미널 2의 `Grid_Active_Power`가 계통 수출 방향 값으로 바뀌는지 확인한다 |
 | 11 | 3분 기다린다 | | `grid_200_DailyWhExp`가 5번 스텝 값보다 늘고 `grid_200_DailyWhImp`는 변하지 않는지 확인한다 |
 | 12 | Web HMI에서 `Engineer Control Mode`를 Disable로 바꾸고 `Apply Changes`를 눌러 원상 복구한다 | |  |
 | 13 | 터미널 1, 2에서 `Ctrl+C`로 구독을 종료한다 | |  |

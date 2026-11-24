@@ -242,6 +242,16 @@ PRIORITY_RULES = [
     ("Medium", "주요 기능 아닌 일반 기능 오류 / 제한된 상황에서만 영향"),
     ("Low", "기능이 동작 안 해도 서비스 이용에 큰 지장 없음"),
 ]
+PRIORITY_RULES_EXTRA = [
+    ("SRS 링크 없음·범위 불명확 (통합·Sanity·장기 테스트)", "Medium"),
+    ("WebHMI·진단·제어, 초기화·리셋·설정 변경·Nameplate·커미셔닝", "Medium"),
+    ("펌웨어 업데이트·복구 (브릭 가능성 포함)", "High"),
+    ("LED 표시", "Low"),
+    ("보안: 업데이트 무결성·서명", "High"),
+    ("보안: 부팅·저장, 통신·인증(JWT, TLS), 로그인, SSH (엔지니어 전용)", "Medium"),
+    ("보안: 방화벽·Web 방어(Injection, XSS 등)", "일반 기준으로 판단"),
+    ("보안: X.509·EST 인증서", "미정"),
+]
 PRIORITY_NOTE = "판단 대상: 이 TC가 검증하는 기능이 실패하면 어떻게 되나. 같은 SRS에서 나온 TC라도 검증 범위가 다르면 다를 수 있다."
 
 
@@ -256,6 +266,14 @@ def rules_sheet(wb):
     ws["B3"].font = font(10, color=GRAY)
     header_cells(ws, ["B5", "C5"], ("Priority", "기준"))
     for i, (name, desc) in enumerate(PRIORITY_RULES, 6):
+        body_row(ws, [f"B{i}", f"C{i}"], (name, desc))
+        ws[f"C{i}"].alignment = Alignment(horizontal="left", vertical="center", wrap_text=True)
+        ws[f"B{i}"].alignment = Alignment(horizontal="center", vertical="center")
+    top = 6 + len(PRIORITY_RULES) + 1
+    ws[f"B{top}"] = "Embedded 보충 기준"
+    ws[f"B{top}"].font = font(11, True, MAIN)
+    header_cells(ws, [f"B{top + 1}", f"C{top + 1}"], ("Priority", "대상"))
+    for i, (desc, name) in enumerate(PRIORITY_RULES_EXTRA, top + 2):
         body_row(ws, [f"B{i}", f"C{i}"], (name, desc))
         ws[f"C{i}"].alignment = Alignment(horizontal="left", vertical="center", wrap_text=True)
         ws[f"B{i}"].alignment = Alignment(horizontal="center", vertical="center")

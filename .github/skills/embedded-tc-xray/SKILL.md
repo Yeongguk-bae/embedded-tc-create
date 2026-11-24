@@ -110,6 +110,12 @@ SRS가 이 문서의 규칙(이후 추가되는 규칙 포함)대로 TC를 작�
 | 시스템 또는 핵심 서비스 불가 상태 유발 / 모든 사용자에게 즉시 영향 / 회피·우회 불가 | 주요 기능 오류 / 우회 경로 존재하나 불편함 큼 | 주요 기능 아닌 일반 기능 오류 / 제한된 상황에서만 영향 | 기능이 동작 안 해도 서비스 이용에 큰 지장 없음 |
 
   - 판단 대상은 "이 TC가 검증하는 기능이 실패하면 어떻게 되나". SRS 1개에서 나온 TC라도 검증 범위가 다르면 다를 수 있다.
+  - **Embedded 보충 기준** (위 표는 전사 도메인 기준이라 Embedded에 맞게 보충. 2026-11-24 사용자 확정, 기준 추가 시 이 목록과 `export.py` `PRIORITY_RULES_EXTRA`를 함께 고친다):
+    - SRS 링크가 없거나 범위가 불명확한 TC(통합·Sanity·장기 테스트 등): **Medium**
+    - WebHMI·진단·제어 기능, 초기화·리셋·설정 변경·Nameplate·커미셔닝: **Medium**
+    - 펌웨어 업데이트·복구(브릭 가능성 포함): **High** (Highest 아님)
+    - LED 표시: **Low** (장애·안전 경보용이어도 상향하지 않음)
+    - 보안: 업데이트 무결성·서명 **High** / 부팅·저장, 통신·인증(JWT, TLS), 로그인, SSH(엔지니어 전용) **Medium** / 방화벽·Web 방어(Injection, XSS 등)는 일반 기준으로 판단. X.509·EST 인증서는 미정(보류)
 - **보고자는 항상 `youngguk.bae`** (`config.json` `fixed_fields.reporter`). 지정하지 않으면 Xray API 키 소유자가 보고자가 된다.
 - **설명(description) 첫 줄에 AI 생성 표시**: `**AI 생성 TC** (embedded-tc-xray, 출처 <SRS키>, 초안 drafts/<파일>)` (`config.json`의 `ai_marker`). upload.py가 생성 시 넣고, main(`/Gen2 - Embedded`)으로 옮긴 뒤에도 **지우지 않는다**. SRS 보강 요청 표는 그 아래에 둔다.
 

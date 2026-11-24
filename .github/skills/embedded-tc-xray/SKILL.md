@@ -175,7 +175,7 @@ SRS는 **무엇을 확인할지**(MQTT·로그·DB)는 쓰지만 **시험자가 
 
 ### 6-2. Web HMI 수동(Manual) 제어 공통 절차
 Web HMI `Configuration > Basic power control > Power Control` 화면의 공통 동작이다 (SRS와 무관하게 항상 적용, 2026-11-24 사용자 지침).
-TC에 **"매뉴얼로 충전/방전한다", "수동 제어", "강제 충·방전"** 등이 나오면 아래 설정을 **한 스텝에 하나씩** 순서대로 넣는다.
+TC에 **"매뉴얼로 충전/방전한다", "수동 제어"** 등이 나오면 아래 설정을 **한 스텝에 하나씩** 순서대로 넣는다.
 
 **적용 범위** — Engineer 모드는 **실제로 충·방전을 제어할 때만** 켠다.
 
@@ -187,7 +187,7 @@ TC에 **"매뉴얼로 충전/방전한다", "수동 제어", "강제 충·방전
 | 순서 | 설정 | 값 | 비고 |
 |---|---|---|---|
 | 1 | `Engineer Control Mode` | Enable → `Apply Changes` | `MPU Operation CMD`는 Engineer Enable일 때만 바꿀 수 있다 |
-| 2 | `MPU Operation CMD` | Manual | NOP·Auto는 Engineer Disable 상태의 Standby·Self Consumption에 대응한다. 수동 제어는 Manual만 가능 (SELF_CONSUMPTION 중에는 강제 충·방전 불가) |
+| 2 | `MPU Operation CMD` | Manual | NOP·Auto는 Engineer Disable 상태의 Standby·Self Consumption에 대응한다. 수동 제어는 Manual만 가능 |
 | 3 | `Power Control Point` | Battery 또는 System | Manual에서만 설정 가능 |
 | 4a | (Battery) `Battery Target Power` | **양수 = 방전, 음수 = 충전** (W, -23000~23000) | 배터리만 사용 |
 | 4b | (Battery) `PV Power Limit` | 0~38400 W | 충전 중 PV 발전 제한. **0이면 발전하지 않음** |
@@ -195,6 +195,7 @@ TC에 **"매뉴얼로 충전/방전한다", "수동 제어", "강제 충·방전
 | 5 | `Apply Changes` | | |
 
 - 원상 복구는 `Engineer Control Mode`를 Disable로 바꾸고 `Apply Changes`를 누른다.
+- SID0607 강제 충·방전 명령(`set_force_charge_discharge_mode`)은 이 수동 제어와 별개다. `EMS Energy Policy`(Time of Use 등) 상태에서 시작하면 Engineer 모드(상태 14)로 바뀌고, 끝나면 **시작 전 정책으로 돌아와야** 한다. 시작 전 제어가 정책인 경우와 수동 제어인 경우를 모두 확인한다 (G2T-2871 리뷰, 2026-11-24).
 - 목표값은 **충·방전 값을 바로 입력**한다. 0으로 먼저 저장했다가 다시 바꾸는 스텝을 넣지 않는다.
 - 값의 범위·부호는 `docs/ui-paths.md` **MPU_Operation_CMD**·**Power_Control_Point** 행을 따른다.
 - 예: "배터리로 3 kW 방전" → Engineer Enable → Manual → Battery → `Battery Target Power` 3000 → Apply. "PV 끄고 배터리 충전 2 kW" → … → `Battery Target Power` -2000, `PV Power Limit` 0 → Apply.

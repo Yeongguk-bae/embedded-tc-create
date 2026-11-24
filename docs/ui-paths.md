@@ -6,7 +6,7 @@ SRS에는 없지만 실제 시험에서 쓰는 조작 경로. TC 작성 규칙 6
 | 설정 키 / 기능 | 조작 경로 | 선택 값 | 출처 |
 |---|---|---|---|
 | `EMS_Energy_Policy` (Energy Policy) | Web HMI `Configuration > Basic power control > Power Control > Operation Mode > EMS Energy Policy` | Standby(0), Self Consumption(1), Manual Charge(3), Manual Discharge(4), Time of Use(5), Charge from Solar(6), Charge from Solar and Grid(7). 그 외 값(2, 8 등)은 UI에서 고를 수 없어 `mosquitto_pub`로 넣는다 | G2T-2748 (경로는 2026-11-23 WebHMI 수집으로 보정) |
-| `MPU_Operation_CMD` (운전 명령) | Web HMI `Configuration > Basic power control > Power Control > Operation Mode > MPU Operation CMD` | NOP / Auto / Manual. **`Engineer Control Mode` Enable일 때만 바꿀 수 있다.** Engineer Disable일 때 NOP는 Standby, Auto는 Self Consumption에 대응한다. Manual을 지정하면 `Power Control Point`를 설정할 수 있다. **강제 충·방전(SID0607)은 Manual에서만 가능**(SELF_CONSUMPTION 불가) | G2T-2871 리뷰 (2026-11-24) |
+| `MPU_Operation_CMD` (운전 명령) | Web HMI `Configuration > Basic power control > Power Control > Operation Mode > MPU Operation CMD` | NOP / Auto / Manual. **`Engineer Control Mode` Enable일 때만 바꿀 수 있다.** Engineer Disable일 때 NOP는 Standby, Auto는 Self Consumption에 대응한다. Manual을 지정하면 `Power Control Point`를 설정할 수 있다. 사용자 수동 제어는 Manual에서만 가능. SID0607 강제 충·방전 명령은 `EMS Energy Policy`(Time of Use 등) 상태에서도 시작하며, 끝나면 그 정책으로 돌아온다 | G2T-2871 리뷰 (2026-11-24) |
 | `Power_Control_Point` (Manual 제어 기준) | 같은 화면 `Power Control Point` | Battery(0): `Battery Target Power`(-23000~23000 W, **양수 방전 / 음수 충전**)와 `PV Power Limit`(0~38400 W, 충전 중 PV 제한, 0이면 발전 안 함)을 정한다. System(1): `System Target Power`(-48000~48000 W)로 PV·배터리·Grid 전체를 써서 충전 또는 방전한다 | G2T-2871 리뷰 (2026-11-24) |
 
 ## WebHMI 설정 항목 수집 (사용자 PC에서 실행)

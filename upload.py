@@ -11,7 +11,7 @@
 대상: 상태가 '승인'(--review면 '검토 대기')이고 G2T 칸이 빈 TC. 생성 후 초안에 G2T 키를 기록한다.
 --review: [확인 필요]/[추론]/[첨부 필요]가 있어도 올리고, 모든 TC 제목 끝에 review_suffix('(AI TC 검토중)')를 붙인다.
           SRS·개발 티켓 링크는 걸지 않고(검토 통과 후 연결), 이미 연결된 TC가 있어도 막지 않는다.
-'SRS 보강 요청' 표는 해당 TC의 설명(description)에 넣는다 (TC 열이 있으면 그 TC만). --sync는 설명을 바꾸지 못하므로 MCP로 갱신.
+설명(description)에는 AI 생성 표시(config ai_marker)와 'SRS 보강 요청' 표(TC 열이 있으면 그 TC만)를 넣는다. --sync는 설명을 바꾸지 못하므로 MCP로 갱신.
 환경변수 XRAY_CLIENT_ID, XRAY_CLIENT_SECRET 필요 (dry도 중복 확인을 위해 인증한다).
 """
 import argparse
@@ -248,9 +248,10 @@ def build_common(draft, tc, cfg, errors, srs_key, dev_key, folder, review=False)
     })
     if cat:
         fields[cfg["level1_field"]] = {"id": cfg["level1"].get(cat, "")}
-    desc = request_description(draft, tc)
-    if desc:
-        fields["description"] = desc
+    req = request_description(draft, tc)
+    src = parse_ref(draft["meta"].get("SRS") or draft["meta"].get("개발 티켓") or "")[0]
+    marker = f"*{cfg['ai_marker']}* (embedded-tc-xray, 출처 {src or '-'}, 초안 drafts/{os.path.basename(draft['path'])})"
+    fields["description"] = marker + ("\n\n" + req if req else "")
     link = None
     if srs_key:
         link = {"key": srs_key, **cfg["srs_link_type"]}
@@ -264,7 +265,7 @@ def build_common(draft, tc, cfg, errors, srs_key, dev_key, folder, review=False)
         jira["update"] = {"issuelinks": [{"add": {"type": {"name": link["name"]}, "outwardIssue": {"key": link["key"]}}}]}
     return {"srs": srs_key, "dev": dev_key, "link": link, "title": title, "jira": jira, "steps": steps, "folder": folder,
             "summary": {"Level1": cat or "(비움)", "Gen2 Project": gp, "Labels": ",".join(fields.get("labels", [])),
-                        "설명(보강 요청)": f"{desc.count(chr(10)) - 1}건" if desc else "없음"}}, errors
+                        "설명": f"AI 표시 + 보강 요청 {req.count(chr(10)) - 1}건" if req else "AI 표시"}}, errors
 
 
 # ---------- Xray ----------
@@ -346,7 +347,7 @@ def sync(paths, cfg, apply):
                 ok |= {base + sfx for sfx in [cfg["review_suffix"], *cfg.get("review_suffix_legacy", [])]}
             note = "" if t["jira"]["summary"] in ok else f" | ⚠ 제목 다름 → MCP로 '{payload['title']}' 변경 필요"
             if payload["jira"]["fields"].get("description"):
-                note += " | 설명(보강 요청)은 MCP editJiraIssue로 갱신"
+                note += " | 설명(AI 표시·보강 요청)은 MCP editJiraIssue로 갱신"
             print(f"{'✓' if apply else '•'} {key}: 스텝 {len(t['steps'])} → {len(payload['steps'])}{note}")
             if apply:
                 x.replace_steps(t["issueId"], payload["steps"])
@@ -486,7 +487,7 @@ def main():
         if rep and not x.tests(f"key = {key} AND reporter = {rep}"):
             note += f" | ⚠ 보고자가 {cfg['reporter_name']}이 아님 → MCP로 변경 필요"
         if "description" in dropped:
-            note += " | ⚠ 설명(보강 요청) 미반영 → MCP editJiraIssue로 추가 필요"
+            note += " | ⚠ 설명(AI 표시·보강 요청) 미반영 → MCP editJiraIssue로 추가 필요"
         print(f"✓ {key} {payload['title']}{note}" + (f" | warnings {warnings}" if warnings else ""))
         if all(t["fields"].get("G2T") for t in d["tcs"]) and "상태" in d["meta_lines"]:
             set_cell(d, d["meta_lines"]["상태"], "검토 중" if args.review else "업로드 완료")

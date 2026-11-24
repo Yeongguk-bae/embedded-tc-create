@@ -93,11 +93,10 @@
     "Cloud and Mobile Communication": "CMC"
   },
   "category_alias": {},
-  "srs_exempt_features": [
-    "Performance and Stability"
-  ],
+  "srs_exempt_features": [],
   "srs_exempt_epics": [
     "Sanity Check"
   ],
-  "_rules_source": "Yeongguk-bae/g2t-tc-review config.json (feature_alias/category_alias/exempt는 동일하게 유지)"
+  "ai_marker": "AI 생성 TC",
+  "_rules_source": "Yeongguk-bae/g2t-tc-review config.json (feature_alias/category_alias는 동일하게 유지). exempt는 2026-11-24 Performance and Stability 예외 삭제로 g2t-tc-review와 다름"
 }

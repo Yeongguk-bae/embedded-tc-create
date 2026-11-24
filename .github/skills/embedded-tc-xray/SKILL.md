@@ -43,7 +43,13 @@ SRS가 이 문서의 규칙(이후 추가되는 규칙 포함)대로 TC를 작�
      - 검토용으로 올리는 **모든 TC** 제목 끝에 ` (AI TC 검토중)`(`config.json`의 `review_suffix`)을 붙인다 (`[확인 필요]` 등 표시 유무와 무관). G2T-2854, G2T-2855는 이전 접미사 ` (검토중)`을 그대로 쓴다 (`review_suffix_legacy`).
      - SRS·개발 티켓 링크는 **걸지 않는다** (검토 통과 후 연결). 초안 상태는 `검토 중`이 된다.
      - 검토 중 수정: 초안을 고친 뒤 `python3 upload.py --sync` (dry) → `--sync --create`로 Jira 스텝을 교체한다.
-     - 검토 통과 후: 초안 수정 → Jira TC 내용 갱신(`--sync`), 제목에서 ` (AI TC 검토중)`(이전 TC는 ` (검토중)`) 제거, `Test` 링크 추가, 상태 `업로드 완료`.
+     - 검토 통과 후 **main 이동** (사용자가 "원래 디렉토리로 옮기자"고 하면):
+       1. 초안을 고쳤으면 `--sync`로 Jira 스텝 갱신.
+       2. 제목에서 ` (AI TC 검토중)`(이전 TC는 ` (검토중)`) 제거 (MCP `editJiraIssue`).
+       3. 설명의 AI 생성 표시는 유지한다 (3번). 해결된 보강 요청 표는 지운다.
+       4. `Test` 링크 추가: MCP `executeWrite` `createJiraIssueLink` (`linkType` `Test`, `inwardIssue` = TC, `outwardIssue` = SRS). 생성 후 JQL `issue in linkedIssues("<SRS>", "is tested by")`로 방향 확인.
+       5. Xray 폴더 이동: `/Gen2 - Embedded/<대분류>/<중분류>`(없으면 `createFolder`) → `updateTestFolder(issueId, folderPath)`. AI 폴더에는 남기지 않는다 (빈 `(AI)` 폴더는 미러 구조라 유지).
+       6. 초안 상태 `업로드 완료`, commit·push.
 6. **사용자 검토**: 사용자가 승인하면 상태를 `승인`으로 바꾼다. 보강 요청 SRS는 `보강 요청` 상태로 두고 업로드하지 않는다.
 7. **업로드**: `python3 upload.py` (dry) → `--create --limit 1` → 사용자 확인 → `--create`.
 8. **링크 확인**: upload.py가 `⚠ Test 링크 없음`을 출력하면 Atlassian MCP로 `Test` 링크(TC `tests` SRS)를 추가한다.
@@ -95,11 +101,12 @@ SRS가 이 문서의 규칙(이후 추가되는 규칙 포함)대로 TC를 작�
   - `Intergration`은 대응 Feature가 없으므로 **자동 생성에서 사용하지 않는다** (필요 시 사용자가 수동 작성).
 - System = Embedded, Device Required = YES, 이슈 타입 = Xray Test (레이블 `N/A` 금지)
 - **보고자는 항상 `youngguk.bae`** (`config.json` `fixed_fields.reporter`). 지정하지 않으면 Xray API 키 소유자가 보고자가 된다.
+- **설명(description) 첫 줄에 AI 생성 표시**: `**AI 생성 TC** (embedded-tc-xray, 출처 <SRS키>, 초안 drafts/<파일>)` (`config.json`의 `ai_marker`). upload.py가 생성 시 넣고, main(`/Gen2 - Embedded`)으로 옮긴 뒤에도 **지우지 않는다**. SRS 보강 요청 표는 그 아래에 둔다.
 
 ### 4. SRS 연결
 - 링크 타입 **`Test`** (TC `tests` SRS) 1개만 생성. AGSRS 외 이슈에 `Test` 링크를 걸지 않는다.
 - 연결 대상 SRS는 상위 Epic·Feature가 모두 있어야 한다. 없으면 생성하지 않고 **SRS 보강 요청** (대전제, 검토 분류 E).
-- 예외(SRS 연결 안 함): 대분류 `Performance and Stability`, 중분류 `Sanity Check`
+- 예외(SRS 연결 안 함): 중분류 `Sanity Check`. (`Performance and Stability` 예외는 사용자 요청으로 삭제. g2t-tc-review의 예외 목록과 다름)
 
 ### 5. 중복 방지
 - 생성 전 대상 SRS에 `is tested by`로 연결된 G2T TC가 있는지 확인한다. (예: AGSRS-684에 G2T-2810, G2T-2817 중복)
@@ -254,7 +261,7 @@ SRS는 **무엇을 확인할지**(MQTT·로그·DB)는 쓰지만 **시험자가 
 ## Xray 업로드
 - 인증 `POST https://xray.cloud.getxray.app/api/v2/authenticate`, GraphQL `/api/v2/graphql`.
 - 저장 위치: 프로젝트 **AC GEN2 SQA TC (G2T)** Test Repository 최상위 폴더 **`/Gen2 - Embedded(AI Generated)`** (`config.json`의 `xray_folder`).
-  - **모든 TC(SRS TC, 개발 티켓 TC, 검토용 포함)는 이 AI 검토 폴더에만 올린다.** 기존 수동 TC 폴더 `/Gen2 - Embedded`에는 직접 넣지 않는다.
+  - **모든 TC(SRS TC, 개발 티켓 TC, 검토용 포함)는 이 AI 검토 폴더에만 올린다.** 기존 수동 TC 폴더 `/Gen2 - Embedded`에는 직접 넣지 않고, 검토 통과 후 **main 이동** 절차(작업 순서 5번)로 옮긴다.
   - 하위 폴더: `/Gen2 - Embedded`의 `<대분류>/<중분류>` 구조(138개)를 그대로 복사하고 이름 끝에 ` (AI)`를 붙였다 (예: `/Gen2 - Embedded(AI Generated)/Energy Control (AI)/TOU Support (AI)`). 새 폴더를 만들 때도 ` (AI)`를 붙인다.
   - 운영 흐름 (git 브랜치 비유): `/Gen2 - Embedded` = **main**(검증된 TC), `(AI Generated)` = **작업 브랜치**(AI 생성 TC 대기 공간).
     1. 이 스킬로 생성한 TC는 항상 `(AI Generated)`에 저장한다.
@@ -276,7 +283,7 @@ python3 upload.py --sync [--create] drafts/AGSRS-679.md  # 이미 올린 TC(G2T 
 - 차단(업로드 안 함): `[확인 필요]`/`[첨부 필요]` 남음, 제목·Level1 Category가 Feature/Epic과 불일치, `Intergration`, 첨부 파일 없음, Action 빈 스텝, 같은 제목 TC 존재(대소문자 무시), SRS에 이미 연결된 다른 TC 존재.
   - 개발 티켓 TC: 제목이 `[AC GEN2][<개발 티켓 키>][NEW] Summary`가 아님, Level1 Category가 채워짐, 개발 티켓 키가 AGSRS.
   - 제목 접두는 대소문자까지 `title_prefix`(`[AC GEN2]`)와 같아야 한다.
-- 필드: `fixed_fields`(System·TC Owner·Device Required YES·Labels·보고자 youngguk.bae) + Level1 Category·Gen2 Project를 옵션 ID로 설정. 설명(description) = 초안의 `SRS 보강 요청` 표 (해당 TC 행만, 없으면 비움). 설명 지정이 거부되면 설명 없이 생성하고 `⚠ 설명(보강 요청) 미반영`을 출력 → MCP로 추가.
+- 필드: `fixed_fields`(System·TC Owner·Device Required YES·Labels·보고자 youngguk.bae) + Level1 Category·Gen2 Project를 옵션 ID로 설정. 설명(description) = AI 생성 표시 + 초안의 `SRS 보강 요청` 표 (해당 TC 행만). 설명 지정이 거부되면 설명 없이 생성하고 `⚠ 설명(AI 표시·보강 요청) 미반영`을 출력 → MCP로 추가.
 - 개발 티켓 TC: Level1 Category는 보내지 않고, 레이블 `SRS-Pending`을 추가하며, 개발 티켓에 `Relates` 링크(`config.json`의 `dev_link_type`)를 건다. 폴더는 `xray_folder` 최상위.
 - SRS 링크: `jira.update.issuelinks`로 `Test` 링크(개발 티켓 TC는 `Relates`)를 함께 보내고, 생성 후 JQL `linkedIssues`로 확인한다. Xray GraphQL에는 링크 mutation이 없으므로, 링크가 없으면 MCP로 추가한다.
 - 폴더: SRS TC는 `<xray_folder>/<대분류> (AI)/<중분류> (AI)` (없으면 상위부터 생성), 개발 티켓 TC는 `xray_folder` 최상위.

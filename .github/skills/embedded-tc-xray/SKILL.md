@@ -280,6 +280,7 @@ python3 upload.py --sync [--create] drafts/AGSRS-679.md  # 이미 올린 TC(G2T 
 - 개발 티켓 TC: Level1 Category는 보내지 않고, 레이블 `SRS-Pending`을 추가하며, 개발 티켓에 `Relates` 링크(`config.json`의 `dev_link_type`)를 건다. 폴더는 `xray_folder` 최상위.
 - SRS 링크: `jira.update.issuelinks`로 `Test` 링크(개발 티켓 TC는 `Relates`)를 함께 보내고, 생성 후 JQL `linkedIssues`로 확인한다. Xray GraphQL에는 링크 mutation이 없으므로, 링크가 없으면 MCP로 추가한다.
 - 폴더: SRS TC는 `<xray_folder>/<대분류> (AI)/<중분류> (AI)` (없으면 상위부터 생성), 개발 티켓 TC는 `xray_folder` 최상위.
+  - 기존 대분류 폴더 이름이 제목 대분류와 다르면 `config.json`의 `folder_alias`(제목 대분류 → 폴더 이름)로 맞춘다. 예: `Performance and Stability` → `Performance And Stability`, `CMC` → `Cloud-Mobile Communication`, `WebHMI` → `Web HMI`. 새 대분류 폴더를 만들기 전에 `getFolder`로 대소문자·표기 차이를 확인한다.
 - 보고자: 생성 후 JQL로 확인한다. 지정이 거부되면 보고자 없이 다시 생성하고 `⚠ 보고자가 youngguk.bae이 아님`을 출력한다 → MCP `editJiraIssue`로 `reporter: {"accountId": "63f2d4f6526117e1514b1315"}` 설정.
 - 생성 후 초안에 G2T 키, 모든 TC 완료 시 상태 `업로드 완료`(`--review`면 `검토 중`)를 기록한다.
 - `--review`: 대상 상태 `검토 대기`. 마커가 있어도 차단하지 않고 제목에 ` (AI TC 검토중)`을 붙인다. 링크를 보내지 않으며, SRS에 이미 연결된 TC는 알림만 한다 (같은 제목 TC는 여전히 차단).

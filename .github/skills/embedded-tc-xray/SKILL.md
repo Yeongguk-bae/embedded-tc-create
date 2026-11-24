@@ -195,6 +195,7 @@ TC에 **"매뉴얼로 충전/방전한다", "수동 제어", "강제 충·방전
 | 5 | `Apply Changes` | | |
 
 - 원상 복구는 `Engineer Control Mode`를 Disable로 바꾸고 `Apply Changes`를 누른다.
+- 목표값은 **충·방전 값을 바로 입력**한다. 0으로 먼저 저장했다가 다시 바꾸는 스텝을 넣지 않는다.
 - 값의 범위·부호는 `docs/ui-paths.md` **MPU_Operation_CMD**·**Power_Control_Point** 행을 따른다.
 - 예: "배터리로 3 kW 방전" → Engineer Enable → Manual → Battery → `Battery Target Power` 3000 → Apply. "PV 끄고 배터리 충전 2 kW" → … → `Battery Target Power` -2000, `PV Power Limit` 0 → Apply.
 

@@ -173,6 +173,24 @@ SRS는 **무엇을 확인할지**(MQTT·로그·DB)는 쓰지만 **시험자가 
 - 확인 수단(MQTT 구독, 로그, DB)은 조작 방식과 별개다. Web HMI로 조작해도 SRS의 확인 수단으로 결과를 본다.
 - 리뷰에서 조작 경로를 지적받으면 `docs/ui-paths.md`에 추가한다.
 
+### 6-2. Web HMI 수동(Manual) 제어 공통 절차
+Web HMI `Configuration > Basic power control > Power Control` 화면의 공통 동작이다 (SRS와 무관하게 항상 적용, 2026-11-24 사용자 지침).
+TC에 **"매뉴얼로 충전/방전한다", "수동 제어", "강제 충·방전"** 등이 나오면 아래 설정을 **한 스텝에 하나씩** 순서대로 넣는다.
+
+| 순서 | 설정 | 값 | 비고 |
+|---|---|---|---|
+| 1 | `Engineer Control Mode` | Enable → `Apply Changes` | `MPU Operation CMD`는 Engineer Enable일 때만 바꿀 수 있다 |
+| 2 | `MPU Operation CMD` | Manual | NOP·Auto는 Engineer Disable 상태의 Standby·Self Consumption에 대응한다. 수동 제어는 Manual만 가능 (SELF_CONSUMPTION 중에는 강제 충·방전 불가) |
+| 3 | `Power Control Point` | Battery 또는 System | Manual에서만 설정 가능 |
+| 4a | (Battery) `Battery Target Power` | **양수 = 방전, 음수 = 충전** (W, -23000~23000) | 배터리만 사용 |
+| 4b | (Battery) `PV Power Limit` | 0~38400 W | 충전 중 PV 발전 제한. **0이면 발전하지 않음** |
+| 4c | (System) `System Target Power` | -48000~48000 W | PV·배터리·Grid 시스템 전체로 충전 또는 방전 |
+| 5 | `Apply Changes` | | |
+
+- 원상 복구는 `Engineer Control Mode`를 Disable로 바꾸고 `Apply Changes`를 누른다.
+- 값의 범위·부호는 `docs/ui-paths.md` **MPU_Operation_CMD**·**Power_Control_Point** 행을 따른다.
+- 예: "배터리로 3 kW 방전" → Engineer Enable → Manual → Battery → `Battery Target Power` 3000 → Apply. "PV 끄고 배터리 충전 2 kW" → … → `Battery Target Power` -2000, `PV Power Limit` 0 → Apply.
+
 ### 7. Precondition
 - 자동 생성 시 **항상 비워둔다** (Precondition 이슈 생성·연결도 하지 않음).
 - 필요한 경우 사용자가 Jira에서 수동으로 작성한다.

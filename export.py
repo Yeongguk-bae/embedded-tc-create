@@ -10,6 +10,7 @@
   TC List : Key(Jira 링크) / Summary / Action / Data / Expected Result / Gen2 Project / System / Priority /
             대분류/중분류(Summary의 2·3번째 [..]). 스텝 1개 = 1행, Action·Data·Expected Result 외 열은 TC 단위로 병합.
             TC 순서는 Xray 폴더 순서.
+  Priority 규칙 : Priority 기준표 (마지막 시트)
 읽기 전용 (Jira/Xray에 쓰지 않음). 환경변수 XRAY_CLIENT_ID, XRAY_CLIENT_SECRET 필요. 의존성: openpyxl.
 """
 import argparse
@@ -233,6 +234,33 @@ def summary_sheet(wb, folder, tests, tree, cfg):
     ws.sheet_properties.pageSetUpPr.fitToPage = True
 
 
+# ---------- Priority 규칙 ----------
+# SKILL.md 3번 기준표와 같은 내용 (전사 도메인 기준). 기준을 바꾸면 SKILL.md와 함께 고친다.
+PRIORITY_RULES = [
+    ("Highest", "시스템 또는 핵심 서비스 불가 상태 유발 / 모든 사용자에게 즉시 영향 / 회피·우회 불가"),
+    ("High", "주요 기능 오류 / 우회 경로 존재하나 불편함 큼"),
+    ("Medium", "주요 기능 아닌 일반 기능 오류 / 제한된 상황에서만 영향"),
+    ("Low", "기능이 동작 안 해도 서비스 이용에 큰 지장 없음"),
+]
+PRIORITY_NOTE = "판단 대상: 이 TC가 검증하는 기능이 실패하면 어떻게 되나. 같은 SRS에서 나온 TC라도 검증 범위가 다르면 다를 수 있다."
+
+
+def rules_sheet(wb):
+    ws = wb.create_sheet("Priority 규칙")
+    ws.sheet_view.showGridLines = False
+    for col, w in zip("ABC", [2, 14, 90]):
+        ws.column_dimensions[col].width = w
+    ws["B2"] = "Priority 규칙"
+    ws["B2"].font = font(18, True, MAIN)
+    ws["B3"] = PRIORITY_NOTE
+    ws["B3"].font = font(10, color=GRAY)
+    header_cells(ws, ["B5", "C5"], ("Priority", "기준"))
+    for i, (name, desc) in enumerate(PRIORITY_RULES, 6):
+        body_row(ws, [f"B{i}", f"C{i}"], (name, desc))
+        ws[f"C{i}"].alignment = Alignment(horizontal="left", vertical="center", wrap_text=True)
+        ws[f"B{i}"].alignment = Alignment(horizontal="center", vertical="center")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("folder", nargs="?", default="/Gen2 - Embedded", help="Xray 폴더 경로 (기본: /Gen2 - Embedded)")
@@ -256,6 +284,7 @@ def main():
     wb.remove(wb.active)
     n_rows = tc_sheet(wb, tests, cfg)
     summary_sheet(wb, args.folder, tests, tree, cfg)
+    rules_sheet(wb)
     wb.active = 0
 
     out = Path(args.output) if args.output else (

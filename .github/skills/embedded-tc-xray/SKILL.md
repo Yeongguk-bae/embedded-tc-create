@@ -40,7 +40,7 @@ SRS가 이 문서의 규칙(이후 추가되는 규칙 포함)대로 TC를 작�
    - **참고 TC 조회** (6-1번): 연결된 TC와 `/Gen2 - Embedded/<대분류>/<중분류>` 폴더의 사람이 쓴 TC 스텝을 읽고 조작 방식(Web HMI 경로 등)을 확인한다.
 5. **초안 작성**: `drafts/<SRS키>.md` (아래 **초안 형식**), 상태 `검토 대기`. commit·push 후 사용자에게 요약 보고.
    - 사람이 Jira에서 직접 봐야 하면 **검토용 업로드**: `python3 upload.py --review` (dry) → `--review --create --limit 1` → `--review --create`.
-     - `[확인 필요]`/`[추론]`/`[첨부 필요]`가 있는 TC는 제목 끝에 ` (AI TC 검토중)`(`config.json`의 `review_suffix`)을 붙인다. G2T-2854, G2T-2855는 이전 접미사 ` (검토중)`을 그대로 쓴다 (`review_suffix_legacy`).
+     - 검토용으로 올리는 **모든 TC** 제목 끝에 ` (AI TC 검토중)`(`config.json`의 `review_suffix`)을 붙인다 (`[확인 필요]` 등 표시 유무와 무관). G2T-2854, G2T-2855는 이전 접미사 ` (검토중)`을 그대로 쓴다 (`review_suffix_legacy`).
      - SRS·개발 티켓 링크는 **걸지 않는다** (검토 통과 후 연결). 초안 상태는 `검토 중`이 된다.
      - 검토 중 수정: 초안을 고친 뒤 `python3 upload.py --sync` (dry) → `--sync --create`로 Jira 스텝을 교체한다.
      - 검토 통과 후: 초안 수정 → Jira TC 내용 갱신(`--sync`), 제목에서 ` (AI TC 검토중)`(이전 TC는 ` (검토중)`) 제거, `Test` 링크 추가, 상태 `업로드 완료`.
@@ -283,4 +283,4 @@ python3 upload.py --sync [--create] drafts/AGSRS-679.md  # 이미 올린 TC(G2T 
   - 폴더 이름 = SRS Feature·Epic 이름 그대로 (대소문자·기호 포함, 2026-11-24 두 트리 모두 맞춤, `docs/xray-folder-name-check.md`). 대분류는 축약어(`CMC`) 대신 원래 Feature 이름, Epic 이름의 `/`는 경로 구분자라 ` & `로 바꾼다 (예: `Force Charge/Discharge` → `Force Charge & Discharge`).
 - 보고자: 생성 후 JQL로 확인한다. 지정이 거부되면 보고자 없이 다시 생성하고 `⚠ 보고자가 youngguk.bae이 아님`을 출력한다 → MCP `editJiraIssue`로 `reporter: {"accountId": "63f2d4f6526117e1514b1315"}` 설정.
 - 생성 후 초안에 G2T 키, 모든 TC 완료 시 상태 `업로드 완료`(`--review`면 `검토 중`)를 기록한다.
-- `--review`: 대상 상태 `검토 대기`. 마커가 있어도 차단하지 않고 제목에 ` (AI TC 검토중)`을 붙인다. 링크를 보내지 않으며, SRS에 이미 연결된 TC는 알림만 한다 (같은 제목 TC는 여전히 차단).
+- `--review`: 대상 상태 `검토 대기`. 마커가 있어도 차단하지 않고 모든 TC 제목에 ` (AI TC 검토중)`을 붙인다. 링크를 보내지 않으며, SRS에 이미 연결된 TC는 알림만 한다 (같은 제목 TC는 여전히 차단).

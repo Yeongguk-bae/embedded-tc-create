@@ -9,7 +9,7 @@
   python3 upload.py --sync [--create] drafts/AGSRS-679.md  # 이미 올린 TC(G2T 키 있음)의 스텝을 초안으로 교체
 
 대상: 상태가 '승인'(--review면 '검토 대기')이고 G2T 칸이 빈 TC. 생성 후 초안에 G2T 키를 기록한다.
---review: [확인 필요]/[추론]/[첨부 필요]가 있어도 올리고 제목 끝에 review_suffix('(AI TC 검토중)')를 붙인다.
+--review: [확인 필요]/[추론]/[첨부 필요]가 있어도 올리고, 모든 TC 제목 끝에 review_suffix('(AI TC 검토중)')를 붙인다.
           SRS·개발 티켓 링크는 걸지 않고(검토 통과 후 연결), 이미 연결된 TC가 있어도 막지 않는다.
 'SRS 보강 요청' 표는 해당 TC의 설명(description)에 넣는다 (TC 열이 있으면 그 TC만). --sync는 설명을 바꾸지 못하므로 MCP로 갱신.
 환경변수 XRAY_CLIENT_ID, XRAY_CLIENT_SECRET 필요 (dry도 중복 확인을 위해 인증한다).
@@ -28,7 +28,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 XRAY = "https://xray.cloud.getxray.app/api/v2"
 MARKERS = ("[확인 필요]", "[첨부 필요]")
-REVIEW_MARKERS = MARKERS + ("[추론]",)  # 사람 검토가 필요한 표시
 STEP_HEADER = ["#", "Action", "Data", "Expected Result"]
 REQUEST_COLS = ["규칙", "부족한 내용", "필요한 보강"]  # 'SRS 보강 요청' 표 → TC 설명(description). 선택 열 'TC'로 대상 TC 지정
 
@@ -220,8 +219,7 @@ def build_common(draft, tc, cfg, errors, srs_key, dev_key, folder, review=False)
     """규칙 공통 검사(Gen2 Project·스텝) + payload. srs_key/dev_key 중 하나로 링크한다 (둘 다 없으면 SRS 연결 예외)."""
     f, title, cat = tc["fields"], tc["fields"].get("제목", ""), tc["fields"].get("Level1 Category", "")
     if review:
-        if any(m in tc["text"] for m in REVIEW_MARKERS):
-            title += cfg["review_suffix"]
+        title += cfg["review_suffix"]
     else:
         for m in MARKERS:
             if m in tc["text"]:

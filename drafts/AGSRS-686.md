@@ -54,7 +54,7 @@
 | 23 | 완료 후 2초 안에 Web HMI 화면을 새로고침해 확인한다 | | 강제 충·방전 전 제어로 돌아가 터미널 4의 `send_write_metric`이 배터리 방전 +3000 W에서 충전 -3000 W로 바뀌고, Web HMI의 `Engineer Control Mode` Enable, `MPU Operation CMD` Manual, `Power Control Point` Battery, `Battery Target Power` -3000이 유지되는지 확인한다 |
 | 24 | 배터리 SoC를 8%로 맞춘다 (6-2 수동 제어로 방전해 맞춘다) | | 배터리 SoC가 8%인지 확인한다 |
 | 25 | 터미널 5에서 목표 SoC 20%로 강제 충·방전을 시작한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-5006 -t 'emsp/energy_dispatcher/sqa_tester/req/set_force_charge_discharge_mode' -m '{"mode":true,"target_soc":20}'` | | 터미널 4의 `send_write_metric`에 배터리 충전 -500 W가 담기는지 확인한다 |
-| 26 | 터미널 5에서 강제 충·방전을 중지한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-5003 -t 'emsp/energy_dispatcher/sqa_tester/req/set_force_charge_discharge_mode' -m '{"mode":false,"target_soc":60}'` | | 터미널 3 알림의 상태가 3(취소)으로 바뀌고, 터미널 4의 `send_write_metric`이 충전 -500 W에서 강제 충·방전 전 제어인 충전 -3000 W로 바뀌며, 터미널 1에 취소 로그가 남는지 확인한다 [확인 필요: 취소 로그 문구] |
+| 26 | 터미널 5에서 강제 충·방전을 중지한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-5003 -t 'emsp/energy_dispatcher/sqa_tester/req/set_force_charge_discharge_mode' -m '{"mode":false,"target_soc":60}'` | | 터미널 3 알림의 상태가 3(취소)으로 바뀌고, 터미널 4의 `send_write_metric`이 충전 -500 W에서 강제 충·방전 전 제어인 충전 -3000 W로 바뀌며, 터미널 1에 `CANCELED` 로그가 출력되는지 확인한다 |
 | 27 | Web HMI에서 `Engineer Control Mode`를 Disable로 바꾸고 `Apply Changes`를 누른다 (수동 제어 종료) | |  |
 | 28 | `EMS Energy Policy`를 Time of Use로 바꾸고 `Apply Changes`를 누른다 | | Web HMI의 `EMS Energy Policy`가 Time of Use로 표시되는지 확인하고, 18번 명령의 상태가 5(Time of Use, Energy Policy 값)인지 확인하고, 터미널 4의 `send_write_metric` 값을 기록한다 |
 | 29 | 터미널 5에서 목표 SoC 15%로 강제 충·방전을 시작한다 (현재 SoC 약 8%): `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-5007 -t 'emsp/energy_dispatcher/sqa_tester/req/set_force_charge_discharge_mode' -m '{"mode":true,"target_soc":15}'` | | 터미널 2에 `sqa-5007` 응답이 출력되고, 터미널 1에 `Force charge/discharge mode ENABLED, target_soc=15` 로그가 출력되는지 확인한다 |
@@ -67,7 +67,6 @@
 
 | TC | 규칙 | 부족한 내용 | 필요한 보강 |
 |---|---|---|---|
-| 1 | 6 | REQ-12 시작·완료 로그 문구는 있으나 취소 로그 문구가 없음 | 취소 로그 문구 |
 
 ## 기존 TC 비교
 

@@ -6,6 +6,7 @@ SRS에는 없지만 실제 시험에서 쓰는 조작 경로. TC 작성 규칙 6
 | 설정 키 / 기능 | 조작 경로 | 선택 값 | 출처 |
 |---|---|---|---|
 | `EMS_Energy_Policy` (Energy Policy) | Web HMI `Configuration > Basic power control > Power Control > Operation Mode > EMS Energy Policy` | Standby(0), Self Consumption(1), Manual Charge(3), Manual Discharge(4), Time of Use(5), Charge from Solar(6), Charge from Solar and Grid(7). 그 외 값(2, 8 등)은 UI에서 고를 수 없어 `mosquitto_pub`로 넣는다 | G2T-2748 (경로는 2026-11-23 WebHMI 수집으로 보정) |
+| `MPU_Operation_CMD` (강제 충·방전 전제) | Web HMI `Configuration > Basic power control > Power Control > Operation Mode > MPU Operation CMD` | NOP / Auto / Manual. **강제 충·방전(SID0607)은 Manual에서만 가능**하고 SELF_CONSUMPTION 등 정책 운전 중에는 할 수 없다. 강제 충·방전 시작 전에 Manual로 지정한다 | G2T-2871 리뷰 (2026-11-24) |
 
 ## WebHMI 설정 항목 수집 (사용자 PC에서 실행)
 

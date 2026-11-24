@@ -12,6 +12,7 @@
 > 사람이 직접 시험하는 흐름: 터미널 1 로그, 터미널 2 응답 구독, 터미널 3 상태 알림 구독, 터미널 4 `send_write_metric` 구독, 터미널 5 명령. 강제 충·방전 시작·중지·조회와 SoC 주입은 `mosquitto_pub`(SRS 검증 방법 예시, 해당 설정 화면 근거 없음). Engineer 모드·정책은 Web HMI(`docs/ui-paths.md`).
 > Happy case만 작성 (REQ-01 범위 밖 target, REQ-11 SoC 미확인, 예외 제외).
 > SoC 조건은 SRS 예시의 `telemetry` 주입으로 만든다.
+> 강제 충·방전은 `MPU Operation CMD` Manual에서만 가능하다 (SELF_CONSUMPTION 불가, 리뷰 지적 2026-11-24).
 
 ## TC 1
 
@@ -37,7 +38,7 @@
 | 8 | MCU 송신 명령을 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %t %p' -t 'emsp/device_manager/energy_dispatcher/req/send_write_metric'` | | |
 | 9 | 터미널 5를 열고 장비에 SSH로 접속한다 | | |
 | 10 | PC 브라우저에서 Web HMI에 로그인하고 `Configuration > Basic power control > Power Control`로 이동한다 | | |
-| 11 | `EMS Energy Policy`를 SELF_CONSUMPTION로 바꾸고 `Apply Changes`를 누른다 (강제 충·방전 전 제어) | | |
+| 11 | `MPU Operation CMD`를 Manual로 바꾸고 `Apply Changes`를 누른다 (강제 충·방전은 Manual에서만 가능, SELF_CONSUMPTION에서는 불가) | | |
 | 12 | 터미널 5에서 배터리 SoC 40%를 주입한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -t 'emsp/energy_dispatcher/sqa_tester/noti/telemetry' -m '[{"metricPath":"qcells_ess_g4/read/ESS1_SOC","value":40}]'` | | |
 | 13 | 터미널 5에서 목표 SoC 60%로 강제 충·방전을 시작한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-5001 -t 'emsp/energy_dispatcher/sqa_tester/req/set_force_charge_discharge_mode' -m '{"mode":true,"target_soc":60}'` | | 터미널 2에 `sqa-5001` 응답이 출력되고, 터미널 1에 `Force charge/discharge mode ENABLED, target_soc=60` 로그가 출력되는지 확인한다 |
 | 14 | 터미널 3·4 출력을 확인한다 | | 터미널 3에 `force_charge_discharge_status` 알림이 1초마다 출력되고(상태 1 진행 중), 터미널 4의 `send_write_metric`에 `MPU_Operation_CMD` MANUAL, 배터리 충전 -3000 W가 담겨 있는지 확인한다 |
@@ -46,7 +47,7 @@
 | 17 | Web HMI에서 `Engineer Control Mode`를 Disable로 바꾸고 `Apply Changes`를 누른다 | | Engineer 해제 요청이 거부되어 `Engineer Control Mode`가 Enable로 유지되는지, 15번 명령 재실행 시 상태 14가 유지되는지 확인한다 |
 | 18 | 터미널 5에서 진행 중 목표 SoC를 20%로 바꾼다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-5005 -t 'emsp/energy_dispatcher/sqa_tester/req/set_force_charge_discharge_mode' -m '{"mode":true,"target_soc":20}'` | | 터미널 1에 `updating target_soc` 로그가 출력되고, 터미널 3 알림의 목표 SoC가 20으로 바뀌며, 터미널 4의 `send_write_metric`에 배터리 방전 +3000 W가 담기는지 확인한다 |
 | 19 | 터미널 5에서 배터리 SoC 20%를 주입한다 (목표 도달): `mosquitto_pub -h localhost -V mqttv5 -q 1 -t 'emsp/energy_dispatcher/sqa_tester/noti/telemetry' -m '[{"metricPath":"qcells_ess_g4/read/ESS1_SOC","value":20}]'` | | 터미널 1에 `Force charge/discharge COMPLETED` 로그가 출력되고, 터미널 3 알림의 상태가 2(완료)로 바뀌는지 확인한다 |
-| 20 | 완료 후 2초 안에 Web HMI의 `Engineer Control Mode`를 새로고침해 확인한다 | | 강제 충·방전 전 제어로 돌아가 `Engineer Control Mode`가 Disable이고 터미널 4에 이전 제어(SELF_CONSUMPTION)의 `send_write_metric`이 출력되는지 확인한다 |
+| 20 | 완료 후 2초 안에 Web HMI의 `Engineer Control Mode`를 새로고침해 확인한다 | | 강제 충·방전 전 제어로 돌아가 `Engineer Control Mode`가 Disable이고 `MPU Operation CMD`가 Manual로 유지되는지 확인한다 |
 | 21 | 터미널 5에서 배터리 SoC 8%를 주입한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -t 'emsp/energy_dispatcher/sqa_tester/noti/telemetry' -m '[{"metricPath":"qcells_ess_g4/read/ESS1_SOC","value":8}]'` | | |
 | 22 | 터미널 5에서 목표 SoC 20%로 강제 충·방전을 시작한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-5006 -t 'emsp/energy_dispatcher/sqa_tester/req/set_force_charge_discharge_mode' -m '{"mode":true,"target_soc":20}'` | | 터미널 4의 `send_write_metric`에 배터리 충전 -500 W가 담기는지 확인한다 |
 | 23 | 터미널 5에서 강제 충·방전을 중지한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-5003 -t 'emsp/energy_dispatcher/sqa_tester/req/set_force_charge_discharge_mode' -m '{"mode":false,"target_soc":60}'` | | 터미널 3 알림의 상태가 3(취소)으로 바뀌고, 강제 충·방전 전 제어로 돌아가는지 확인한다 |
@@ -64,7 +65,7 @@
 | 1 | 6 | 시작·중지·조회 성공 응답의 형식(`error_code` 등)과 기대 값이 없음 (REQ-01 `INVALID_REQUEST`만 있음) | 성공 응답 예시 |
 | 1 | 6 | REQ-02 '상태 14'를 확인하는 방법이 없음 (Epic SRS의 `EnergyControl_Status` 조회 명령을 사용) | 이 SRS에 상태 14 확인 명령 |
 | 1 | 6 | REQ-03 SoC 평균(ESS1~4)을 확인하는 시험·주입 예시가 없음 (실장치에서 SoC 조건을 만드는 방법 포함, 초안은 `telemetry` 주입) | 다중 ESS 평균 확인 방법, 실장치 SoC 조건 구성 방법 |
-| 1 | 6 | REQ-07 '강제 충·방전 전 제어로 복귀'를 확인할 로그·값이 없음 (TOU 복귀는 TOU 등록 방법 없음, 초안은 SELF_CONSUMPTION 기준) | 복귀 확인 로그 문구·기대 값, TOU 스케줄 등록 방법 |
+| 1 | 6 | REQ-07 '강제 충·방전 전 제어로 복귀'를 확인할 로그·값이 없음 (TOU 복귀는 TOU 등록 방법 없음, 초안은 `MPU Operation CMD` Manual 기준) | 복귀 확인 로그 문구·기대 값, TOU 스케줄 등록 방법 |
 | 1 | 6 | REQ-08 진행 중 TOU·VPP·Storm Cover 스케줄 미실행 확인 방법(VPP dispatch 명령 등)이 없음 | VPP dispatch 등 스케줄 주입 방법 |
 | 1 | 6 | REQ-12 취소·시작·완료 로그 중 취소 로그 문구가 없음 (시작·완료만 예시) | 취소 로그 문구 |
 | 1 | 6 | REQ-09 `force_charge_discharge_status` 알림이 1초 간격인지 확인하는 기준(허용 오차)이 없음 | 간격 허용 오차 |

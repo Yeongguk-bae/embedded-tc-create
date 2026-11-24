@@ -49,12 +49,13 @@ SRS가 이 문서의 규칙(이후 추가되는 규칙 포함)대로 TC를 작�
        3. 설명의 AI 생성 표시는 유지한다 (3번). 해결된 보강 요청 표는 지운다.
        4. `Test` 링크 추가: MCP `executeWrite` `createJiraIssueLink` (`linkType` `Test`, `inwardIssue` = TC, `outwardIssue` = SRS). 생성 후 JQL `issue in linkedIssues("<SRS>", "is tested by")`로 방향 확인.
        5. Xray 폴더 이동: `/Gen2 - Embedded/<대분류>/<중분류>`(없으면 `createFolder`) → `updateTestFolder(issueId, folderPath)`. AI 폴더에는 남기지 않는다 (빈 `(AI)` 폴더는 미러 구조라 유지).
-       6. 초안 상태 `업로드 완료`, commit·push.
+       6. G2T 상태를 `TC_REVIEW (Embedded)`로 변경 (12번).
+       7. 초안 상태 `업로드 완료`, commit·push.
 6. **사용자 검토**: 사용자가 승인하면 상태를 `승인`으로 바꾼다. 보강 요청 SRS는 `보강 요청` 상태로 두고 업로드하지 않는다.
 7. **업로드**: `python3 upload.py` (dry) → `--create --limit 1` → 사용자 확인 → `--create`.
 8. **링크 확인**: upload.py가 `⚠ Test 링크 없음`을 출력하면 Atlassian MCP로 `Test` 링크(TC `tests` SRS)를 추가한다.
 9. **결과 보고**: 생성된 G2T 키·차단 건·보강 요청 목록을 보고하고, G2T 키가 기록된 초안을 commit·push.
-10. **SRS 상태 갱신** (11번): 연결된 TC가 모두 `TEST READY FOR EXECUTION`이 되면 SRS를 `DONE`·`Test Case = Ready`로 바꾸고 코멘트를 남긴다.
+10. **SRS 상태 갱신** (11번): 연결된 TC가 모두 `TC_READY FOR EXECUTION`이 되면 SRS를 `DONE`·`Test Case = Ready`로 바꾸고 코멘트를 남긴다.
 
 ## 작성 규칙
 > 기본 룰 출처: [Yeongguk-bae/g2t-tc-review](https://github.com/Yeongguk-bae/g2t-tc-review) SKILL.md.
@@ -247,7 +248,7 @@ SRS는 **무엇을 확인할지**(MQTT·로그·DB)는 쓰지만 **시험자가 
 
 ### 11. SRS 상태 갱신 (TC 작성 완료 후)
 - **선행 조건**: SRS에 `is tested by`로 연결된 G2T TC가 **모두** 작성 완료여야 한다.
-  - TC 작성 완료 = G2T 티켓 상태가 `TEST READY FOR EXECUTION` (`config.json`의 `tc_ready_status`).
+  - TC 작성 완료 = G2T 상태가 `TC_READY FOR EXECUTION` (`config.json`의 `tc_ready_status`). **이 상태만** 완료로 본다 (12번).
   - TC가 여러 개면 하나라도 미완료면 SRS를 바꾸지 않는다.
 - **변경** (Atlassian MCP):
   1. SRS 상태 `DEV DONE` → `DONE` (`transitionJiraIssue`). SRS가 `DEV DONE`이 아니면 바꾸지 않고 사용자에게 보고한다.
@@ -260,6 +261,19 @@ SRS는 **무엇을 확인할지**(MQTT·로그·DB)는 쓰지만 **시험자가 
      SRS -> DONE & TestCase Ready
      ```
 - 확인 JQL: `issue in linkedIssues("<SRS>", "is tested by")` (TC 상태), `key = <SRS>` (SRS 상태·Test Case).
+
+### 12. G2T TC 상태
+| 상태 | 의미 |
+|---|---|
+| `해야 할 일` | 신규 작성 중 (AI 폴더 업로드 직후 상태) |
+| `진행 중` | 작성 중 (`TC_REVIEW`로 가기 위한 경유 상태) |
+| `TC_REVIEW (Embedded)` | 작성 완료된 TC를 검토하는 중 |
+| `TC_READY FOR EXECUTION` | **작성 완료** (이 상태만 완료로 본다, 11번) |
+| `TC_UPDATE` | 작성 완료 후 기능 추가·변경·신설 등으로 재수정 중 |
+
+- **main 이동 시 `TC_REVIEW (Embedded)`로 바꾼다** (사용자·추후 AI 감사가 작성 완료로 판단했다는 뜻).
+  - 전이 (MCP `transitionJiraIssue`, ID는 `config.json` `tc_status.transitions`): `해야 할 일` →(5 Start TC Update by Tester) `진행 중` →(9 Request TC Review (from Tester to ems Manager)) `TC_REVIEW (Embedded)`.
+- `TC_REVIEW (Embedded)` → `TC_READY FOR EXECUTION`(10 Finish TC Create)은 검토자가 한다. 자동으로 바꾸지 않는다.
 
 ## 초안 형식
 - 파일: `drafts/<SRS키>.md` (SRS 1개 = 파일 1개, TC 여러 개는 `## TC n` 섹션으로). 템플릿: [`drafts/_TEMPLATE.md`](../../../drafts/_TEMPLATE.md)

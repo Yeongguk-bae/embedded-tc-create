@@ -250,7 +250,9 @@ PRIORITY_RULES_EXTRA = [
     ("보안: 업데이트 무결성·서명", "High"),
     ("보안: 부팅·저장, 통신·인증(JWT, TLS), 로그인, SSH (엔지니어 전용)", "Medium"),
     ("보안: 방화벽·Web 방어(Injection, XSS 등)", "일반 기준으로 판단"),
-    ("보안: X.509·EST 인증서", "미정"),
+    ("보안: X.509·EST 인증서", "Medium"),
+    ("VPP Dispatch, ESS 운전모드·출력 제한, Pre-PTO, Cellular, CAN Driver", "Medium"),
+    ("Azure IoT Hub 연동 지원 (G2T-109)", "Highest"),
 ]
 PRIORITY_NOTE = "판단 대상: 이 TC가 검증하는 기능이 실패하면 어떻게 되나. 같은 SRS에서 나온 TC라도 검증 범위가 다르면 다를 수 있다."
 

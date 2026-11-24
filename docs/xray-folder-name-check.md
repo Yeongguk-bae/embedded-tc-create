@@ -1,5 +1,10 @@
 # Xray 폴더 이름 ↔ AGSRS Feature·Epic 이름 비교
 
+> **2026-11-24 변경 완료**: 아래 2·3·4번 Epic 45개와 대분류 3개(`WebHMI`, `Cloud and Mobile Communication`, `Performance and Stability`)의 폴더 이름을 두 트리 모두 SRS 이름으로 바꿨다.
+> - Epic 이름의 `/`는 ` & `로 바꿨다. `/`가 폴더 경로 구분자이기 때문이다. 예: `Force Charge/Discharge` → `Force Charge & Discharge`
+> - 4번 추정 5개 중 3개는 폴더 안 TC 제목과 SRS 링크로 대응을 확인했다. `Grid Monitoring`, `Certification for Security`는 빈 폴더였다.
+> - 아래 표는 변경 **전** 기록이다. 5·6번(대응 폴더 없음 / Epic 없는 폴더)은 그대로다.
+
 - 조사일: 2026-11-24
 - 대상
   - Xray G2T Test Repository의 `/Gen2 - Embedded`, `/Gen2 - Embedded(AI Generated)` (` (AI)` 접미사 제외)
@@ -124,6 +129,6 @@
 | Security | User Authentication & Access Control, Encryption, Network Security, Security Activity Logging |
 | Performance And Stability | Long Term |
 
-## 업로드 영향
+## 업로드 영향 (변경 전)
 - `upload.py`는 `<대분류> (AI)/<중분류> (AI)` 폴더를 이름 그대로 찾는다. 이름이 다르면 같은 Epic 폴더가 하나 더 생긴다.
 - 대분류는 `config.json`의 `folder_alias`로 맞춘다. 중분류(2·3·4번)는 아직 대응하지 않는다.

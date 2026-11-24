@@ -93,12 +93,6 @@
     "Cloud and Mobile Communication": "CMC"
   },
   "category_alias": {},
-  "folder_alias": {
-    "Performance and Stability": "Performance And Stability",
-    "CMC": "Cloud-Mobile Communication",
-    "WebHMI": "Web HMI"
-  },
-  "_folder_alias_note": "제목 대분류 → Xray 기존 대분류 폴더 이름 (표기가 다른 것만). 업로드 폴더 = <xray_folder>/<폴더 이름> (AI)/<중분류> (AI)",
   "srs_exempt_features": [
     "Performance and Stability"
   ],

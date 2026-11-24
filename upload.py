@@ -209,8 +209,10 @@ def build(draft, tc, cfg, review=False):
         errors.append("Intergration은 자동 생성에서 사용하지 않음 (3. Jira 필드)")
     elif cat not in cfg["level1"]:
         errors.append(f"Level1 Category {cat!r}가 config.json level1에 없음 → 보강 요청")
-    top = cfg.get("folder_alias", {}).get(m.group(2), m.group(2)) if m else ""
-    folder = f"{cfg['xray_folder']}/{top} (AI)/{m.group(3)} (AI)" if m else cfg["xray_folder"]
+    folder = cfg["xray_folder"]
+    if m:
+        top = next((k for k, v in cfg["feature_alias"].items() if v == m.group(2)), m.group(2))
+        folder += f"/{top} (AI)/{m.group(3).replace('/', ' & ')} (AI)"
     return build_common(draft, tc, cfg, errors, None if exempt else srs_key, None, folder, review)
 
 

@@ -311,8 +311,13 @@ class Xray:
 
     def folder_exists(self, project_id, path):
         parent = path.rsplit("/", 1)[0] or "/"
-        d = self.gql("query($p:String!,$path:String!){getFolder(projectId:$p,path:$path){folders}}",
-                     {"p": project_id, "path": parent})
+        try:
+            d = self.gql("query($p:String!,$path:String!){getFolder(projectId:$p,path:$path){folders}}",
+                         {"p": project_id, "path": parent})
+        except RuntimeError as e:
+            if "doesn't exist" in str(e):  # 상위 폴더도 없으면 하위도 없음
+                return False
+            raise
         return path in [f["path"] for f in (d["getFolder"] or {}).get("folders") or []]
 
     def create_folder(self, project_id, path):

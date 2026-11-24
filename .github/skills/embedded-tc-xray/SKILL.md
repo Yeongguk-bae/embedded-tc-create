@@ -39,6 +39,12 @@ SRS가 이 문서의 규칙(이후 추가되는 규칙 포함)대로 TC를 작�
 - 보강 요청 SRS도 동일하게 업로드하며, 보강 요청 표는 TC 설명에 들어간다.
 - 정식 업로드(`승인` → 링크·main 이동)는 기존대로 사용자 검토 후에 한다.
 
+## 마무리 요청
+사용자가 "마무리", "검토 완료", "main으로 옮겨줘" 등으로 말하면 **설명을 다시 묻지 않고** 작업 순서 5번의 **검토 통과 후 main 이동** 1~8번을 해당 TC·SRS에 바로 수행한다 (제목 접미사 제거 → `Test` 링크 + 방향 확인 → Xray 폴더 이동 → G2T `TC_READY FOR EXECUTION` → SRS `완료`·`Test Case = Ready`·코멘트 → 초안 `업로드 완료` → commit·push).
+- 도구: 상태 전이 `transitionJiraIssue`(`transitionId`: G2T 5→9→10, SRS 10), 링크 `executeWrite` `createJiraIssueLink`, 폴더 `upload.py`의 `Xray.create_folder` + GraphQL `updateTestFolder(issueId:, folderPath:)`(반환 문자열, 하위 선택 없음), 코멘트 `addOrEditJiraIssueComment`.
+- SRS 상태 변경은 연결 TC가 모두 완료이고 SRS가 `Dev Done`일 때만 한다. 아니면 사용자에게 보고한다.
+- 마무리 후 결과(G2T 키, 이동 폴더, SRS 상태)만 짧게 보고한다.
+
 ## 작업 순서
 1. **대상 SRS 확인**: 사용자가 지정한 SRS 키(또는 JQL, 예: `Test Case = Required`)로 대상을 정한다.
 2. **SRS 조회** (Atlassian MCP): 본문(REQ·검증 방법·검증 방법 예시), 상위 Epic·Feature, `Test Case` 필드, `is tested by` 링크.

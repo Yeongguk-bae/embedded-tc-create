@@ -7,11 +7,12 @@
 | Feature | AGSRS-200 [SID0900]Performance and Stability |
 | Test Case 필드 | Required |
 | 기존 연결 TC | 없음 |
-| 상태 | 검토 중 |
+| 상태 | 업로드 완료 |
 
 > 사람이 직접 시험하는 흐름: 터미널 1에 `[Health]` 로그를 띄워 두고, 터미널 2에서 계산값 확인 → CPU 부하 → 메모리 점유 순서로 시험한다. 조작·확인 모두 SRS 테스트 방법의 명령어를 그대로 쓴다 (Web HMI에 점검 실행 항목 없음, SRS 범위 참고).
 > Happy case만 작성. SRS 댓글(Cheol Sim, 2026-11-04)대로 이 SRS의 TC 범위는 요구사항 1번(CPU·메모리 이상 진단)뿐이다. SRS 내용 2번(CAN, RS-485, LAN 포트 이상 진단)은 이 TC 범위 밖이라 스텝·보강 요청에서 제외했다.
 > 초안은 SRS 테스트 방법 1~3번 기준이다.
+> 2026-11-24 검토 통과 → G2T-2859를 `/Gen2 - Embedded/Performance and Stability/System Stability`로 옮기고 AGSRS-396에 `Test` 링크 연결. G2T-2859 `TC_READY FOR EXECUTION`, AGSRS-396 `완료`·`Test Case = Ready`·코멘트.
 > 같은 항목·같은 등급 경보는 1시간 동안 재출력되지 않으므로 반복 시험은 1시간 뒤 또는 sys_manager 재시작 후 한다.
 
 ## TC 1

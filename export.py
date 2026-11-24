@@ -28,7 +28,9 @@ from openpyxl.utils import get_column_letter
 from upload import ROOT, Xray
 
 PAGE = 100
-FIELDS = ["key", "summary", "priority", "customfield_13867", "issuelinks"]
+FIELDS = ["key", "summary", "priority", "customfield_13867", "issuelinks", "status"]
+WIP_STATUS = {"해야 할 일", "진행 중", "To Do", "In Progress"}  # TC 작성 중
+WIP_FILL = "FFE699"
 SRS_EXEMPT_FOLDERS = {"Sanity Check", "Long Term", "Intergration Test"}  # SKILL.md 4번: SRS Epic 없는 중분류 + 통합 테스트
 QUERY = """query($p:String!,$path:String!,$s:Int!,$l:Int!,$f:[String]){
  getTests(projectId:$p, folder:{path:$path, includeDescendants:true}, limit:$l, start:$s){
@@ -127,6 +129,7 @@ def tc_sheet(wb, tests, cfg):
         head = {1: j["key"], 2: j.get("summary"), 6: opt(j.get(cfg["gen2_project_field"])),
                 7: opt(j.get("customfield_13867")), 8: opt(j.get("priority")), 9: " / ".join(tags[1:3]), 10: "\n".join(srs) or ("(SRS 불필요)" if exempt else "")}
         first, last = row, row + len(steps) - 1
+        wip = opt(j.get("status")) in WIP_STATUS
         heights = []
         for k, s in enumerate(steps):
             vals = {3: s.get("action") or "", 4: s.get("data") or "", 5: s.get("result") or ""}
@@ -134,6 +137,8 @@ def tc_sheet(wb, tests, cfg):
             for col in range(1, 11):
                 c = ws.cell(row, col, (head[col] if k == 0 else None) if col in head else vals[col])
                 c.font = font(color=INK)
+                if wip:
+                    c.fill = fill(WIP_FILL)
                 c.alignment = Alignment(wrap_text=True, vertical="center" if col in head else "top",
                                         horizontal="center" if col in (1, 6, 7, 8, 10) else "left")
                 c.border = Border(left=THIN, right=THIN, top=THIN, bottom=LINE if row == last or (k == 0 and col in head) else THIN)

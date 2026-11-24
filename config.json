@@ -95,8 +95,9 @@
   "category_alias": {},
   "srs_exempt_features": [],
   "srs_exempt_epics": [
-    "Sanity Check"
+    "Sanity Check",
+    "Long Term"
   ],
   "ai_marker": "AI 생성 TC",
-  "_rules_source": "Yeongguk-bae/g2t-tc-review config.json (feature_alias/category_alias는 동일하게 유지). exempt는 2026-11-24 Performance and Stability 예외 삭제로 g2t-tc-review와 다름"
+  "_rules_source": "Yeongguk-bae/g2t-tc-review config.json (feature_alias/category_alias는 동일하게 유지). exempt: g2t-tc-review는 Performance and Stability 전체, 여기는 그 아래 Long Term만 (Long Term은 TC 생성 안 하므로 g2t-tc-review는 그대로 둠)"
 }

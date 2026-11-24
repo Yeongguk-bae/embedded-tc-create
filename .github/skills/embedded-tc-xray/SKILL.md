@@ -177,6 +177,13 @@ SRS는 **무엇을 확인할지**(MQTT·로그·DB)는 쓰지만 **시험자가 
 Web HMI `Configuration > Basic power control > Power Control` 화면의 공통 동작이다 (SRS와 무관하게 항상 적용, 2026-11-24 사용자 지침).
 TC에 **"매뉴얼로 충전/방전한다", "수동 제어", "강제 충·방전"** 등이 나오면 아래 설정을 **한 스텝에 하나씩** 순서대로 넣는다.
 
+**적용 범위** — Engineer 모드는 **실제로 충·방전을 제어할 때만** 켠다.
+
+| TC 목적 | 조작 |
+|---|---|
+| 실제 충·방전(전력 방향·크기, SoC 변화 등)을 확인 | 아래 수동 제어 절차 |
+| 정책 설정 저장·조회·알림·로그 확인 (`EMS Energy Policy`는 App·Web에서도 설정하므로 정책 자체를 바꾸는 시험이 필요) | `EMS Energy Policy`를 그대로 바꾼다 (MANUAL_CHARGE 등 포함). Engineer 모드는 켜지 않는다 |
+
 | 순서 | 설정 | 값 | 비고 |
 |---|---|---|---|
 | 1 | `Engineer Control Mode` | Enable → `Apply Changes` | `MPU Operation CMD`는 Engineer Enable일 때만 바꿀 수 있다 |

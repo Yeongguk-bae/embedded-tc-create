@@ -8,7 +8,8 @@
 시트
   Summary : TC 건수, Gen2 Project·Priority 분포, 대분류 폴더별 TC 수(하위 폴더 포함)
   TC List : Key(Jira 링크) / Summary / Action / Data / Expected Result / Gen2 Project / System / Priority /
-            대분류/중분류(Summary의 2·3번째 [..]). 스텝 1개 = 1행, Action·Data·Expected Result 외 열은 TC 단위로 병합.
+            대분류/중분류(Summary의 2·3번째 [..]) /
+            연결된 SRS(Test 링크 AGSRS, 첫 키로 하이퍼링크 / Sanity Check·Long Term 폴더는 '(SRS 불필요)' / 그 외 없으면 빈칸). 스텝 1개 = 1행, Action·Data·Expected Result 외 열은 TC 단위로 병합.
             TC 순서는 Xray 폴더 순서.
   Priority 규칙 : Priority 기준표 (마지막 시트)
 읽기 전용 (Jira/Xray에 쓰지 않음). 환경변수 XRAY_CLIENT_ID, XRAY_CLIENT_SECRET 필요. 의존성: openpyxl.
@@ -27,7 +28,8 @@ from openpyxl.utils import get_column_letter
 from upload import ROOT, Xray
 
 PAGE = 100
-FIELDS = ["key", "summary", "priority", "customfield_13867"]
+FIELDS = ["key", "summary", "priority", "customfield_13867", "issuelinks"]
+SRS_EXEMPT_FOLDERS = {"Sanity Check", "Long Term"}  # SKILL.md 4번: SRS Epic 없는 중분류
 QUERY = """query($p:String!,$path:String!,$s:Int!,$l:Int!,$f:[String]){
  getTests(projectId:$p, folder:{path:$path, includeDescendants:true}, limit:$l, start:$s){
   total results{ folder{path} jira(fields:$f) steps{ action data result } } } }"""
@@ -104,8 +106,8 @@ def folder_tree(x, project_id, path):
 def tc_sheet(wb, tests, cfg):
     ws = wb.create_sheet("TC List")
     header = ["Key", "Summary", "Action", "Data", "Expected Result", "Gen2 Project", "System", "Priority",
-              "대분류 / 중분류"]
-    widths = [12, 50, 55, 28, 55, 12, 11, 10, 40]
+              "대분류 / 중분류", "연결된 SRS"]
+    widths = [12, 50, 55, 28, 55, 12, 11, 10, 40, 16]
     ws.append(header)
     ws.row_dimensions[1].height = 28
     for i, (c, w) in enumerate(zip(ws[1], widths), 1):
@@ -119,18 +121,21 @@ def tc_sheet(wb, tests, cfg):
         j = t["jira"]
         steps = t.get("steps") or [{}]
         tags = re.findall(r"\[([^\]]*)\]", re.match(r"^(\[[^\]]*\]\s*)*", j.get("summary") or "").group(0))
+        srs = [l["outwardIssue"]["key"] for l in j.get("issuelinks") or []
+               if l["type"]["name"] == "Test" and (l.get("outwardIssue") or {}).get("key", "").startswith("AGSRS-")]
+        exempt = SRS_EXEMPT_FOLDERS & set(((t.get("folder") or {}).get("path") or "").split("/"))
         head = {1: j["key"], 2: j.get("summary"), 6: opt(j.get(cfg["gen2_project_field"])),
-                7: opt(j.get("customfield_13867")), 8: opt(j.get("priority")), 9: " / ".join(tags[1:3])}
+                7: opt(j.get("customfield_13867")), 8: opt(j.get("priority")), 9: " / ".join(tags[1:3]), 10: "\n".join(srs) or ("(SRS 불필요)" if exempt else "")}
         first, last = row, row + len(steps) - 1
         heights = []
         for k, s in enumerate(steps):
             vals = {3: s.get("action") or "", 4: s.get("data") or "", 5: s.get("result") or ""}
             heights.append(max(text_lines(v, widths[col - 1]) for col, v in vals.items()))
-            for col in range(1, 10):
+            for col in range(1, 11):
                 c = ws.cell(row, col, (head[col] if k == 0 else None) if col in head else vals[col])
                 c.font = font(color=INK)
                 c.alignment = Alignment(wrap_text=True, vertical="center" if col in head else "top",
-                                        horizontal="center" if col in (1, 6, 7, 8) else "left")
+                                        horizontal="center" if col in (1, 6, 7, 8, 10) else "left")
                 c.border = Border(left=THIN, right=THIN, top=THIN, bottom=LINE if row == last or (k == 0 and col in head) else THIN)
             row += 1
         # 병합 셀(Summary 등)은 TC 전체 높이 안에 들어가야 함 → 모자라면 마지막 스텝 행을 늘림
@@ -142,12 +147,16 @@ def tc_sheet(wb, tests, cfg):
         key = ws.cell(first, 1)
         key.hyperlink = f"https://{cfg['jira_site']}/browse/{j['key']}"
         key.font = font(10, color="0563C1", underline="single")
+        if srs:
+            cell = ws.cell(first, 10)
+            cell.hyperlink = f"https://{cfg['jira_site']}/browse/{srs[0]}"
+            cell.font = font(10, color="0563C1", underline="single")
         if last > first:
             for col in head:
                 ws.merge_cells(start_row=first, start_column=col, end_row=last, end_column=col)
 
     ws.freeze_panes = "C2"
-    ws.auto_filter.ref = f"A1:I{row - 1}"
+    ws.auto_filter.ref = f"A1:J{row - 1}"
     ws.sheet_view.zoomScale = 90
     ws.print_title_rows = "1:1"
     ws.page_setup.orientation = "landscape"

@@ -17,6 +17,7 @@ description: SRS를 기반으로 Embedded TC를 작성하고 Jira Xray에 업로
 - 신규 SRS 본문: 개요 → 관련 인터페이스 → 요구사항(`REQ-SIDxxxx-nn`) → 검증 방법 표(REQ / 시험 조건 / 확인 수단 / 수용 기준) → 검증 방법 예시(명령어)
 - 구형 SRS는 `내용` + `관련 PRD`만 있고 REQ ID가 없을 수 있다.
 - `Test Case` 필드(customfield_13900): Required / Ready / Not Required / Not Available
+  - **SRS 스토리의 `Test Case` 필드만 본다.** 스토리는 개발자가 관리하지만 상위 Epic·Feature의 필드는 갱신되지 않았을 수 있으므로, 상위 이슈의 `Test Case` 값은 확인하거나 보강 요청에 올리지 않는다.
 
 ## 대전제: SRS 보강 요청
 SRS가 이 문서의 규칙(이후 추가되는 규칙 포함)대로 TC를 작성하기에 **부족하거나 규칙에 어긋나면**, 추측해서 채우지 않고 **SRS 보강을 요청**한다.

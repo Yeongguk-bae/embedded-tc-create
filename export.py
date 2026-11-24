@@ -9,7 +9,7 @@
   Summary : TC 건수, Gen2 Project·Priority 분포, 대분류 폴더별 TC 수(하위 폴더 포함)
   TC List : Key(Jira 링크) / Summary / Action / Data / Expected Result / Gen2 Project / System / Priority /
             대분류/중분류(Summary의 2·3번째 [..]) /
-            연결된 SRS(Test 링크 AGSRS, 첫 키로 하이퍼링크 / Sanity Check·Long Term 폴더는 '(SRS 불필요)' / 그 외 없으면 빈칸). 스텝 1개 = 1행, Action·Data·Expected Result 외 열은 TC 단위로 병합.
+            연결된 SRS(Test 링크 AGSRS, 첫 키로 하이퍼링크 / Sanity Check·Long Term·Intergration Test 폴더는 '(SRS 불필요)' / 그 외 없으면 빈칸). 스텝 1개 = 1행, Action·Data·Expected Result 외 열은 TC 단위로 병합.
             TC 순서는 Xray 폴더 순서.
   Priority 규칙 : Priority 기준표 (마지막 시트)
 읽기 전용 (Jira/Xray에 쓰지 않음). 환경변수 XRAY_CLIENT_ID, XRAY_CLIENT_SECRET 필요. 의존성: openpyxl.
@@ -29,7 +29,7 @@ from upload import ROOT, Xray
 
 PAGE = 100
 FIELDS = ["key", "summary", "priority", "customfield_13867", "issuelinks"]
-SRS_EXEMPT_FOLDERS = {"Sanity Check", "Long Term"}  # SKILL.md 4번: SRS Epic 없는 중분류
+SRS_EXEMPT_FOLDERS = {"Sanity Check", "Long Term", "Intergration Test"}  # SKILL.md 4번: SRS Epic 없는 중분류 + 통합 테스트
 QUERY = """query($p:String!,$path:String!,$s:Int!,$l:Int!,$f:[String]){
  getTests(projectId:$p, folder:{path:$path, includeDescendants:true}, limit:$l, start:$s){
   total results{ folder{path} jira(fields:$f) steps{ action data result } } } }"""

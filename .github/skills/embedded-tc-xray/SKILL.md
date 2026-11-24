@@ -123,7 +123,7 @@ SRS가 이 문서의 규칙(이후 추가되는 규칙 포함)대로 TC를 작�
 ### 4. SRS 연결
 - 링크 타입 **`Test`** (TC `tests` SRS) 1개만 생성. AGSRS 외 이슈에 `Test` 링크를 걸지 않는다.
 - 연결 대상 SRS는 상위 Epic·Feature가 모두 있어야 한다. 없으면 생성하지 않고 **SRS 보강 요청** (대전제, 검토 분류 E).
-- 예외(SRS 연결 안 함): 중분류 `Sanity Check`, `Performance and Stability`의 중분류 `Long Term` (SRS Epic 없는 폴더). `Long Term`은 **TC를 더 만들지 않는다** (자동 생성 대상 아님). g2t-tc-review는 `Performance and Stability` 전체를 예외로 두지만 수정하지 않는다 (사용자 결정).
+- 예외(SRS 연결 안 함): 통합 테스트(`INTERGRATION TEST`, 폴더 `Intergration Test`), 중분류 `Sanity Check`, `Performance and Stability`의 중분류 `Long Term` (SRS Epic 없는 폴더). `Long Term`은 **TC를 더 만들지 않는다** (자동 생성 대상 아님). g2t-tc-review는 `Performance and Stability` 전체를 예외로 두지만 수정하지 않는다 (사용자 결정).
 
 ### 5. 중복 방지
 - 생성 전 대상 SRS에 `is tested by`로 연결된 G2T TC가 있는지 확인한다. (예: AGSRS-684에 G2T-2810, G2T-2817 중복)

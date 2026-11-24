@@ -11,7 +11,7 @@
 
 > 사람이 직접 시험하는 흐름: 터미널 1에 `[Health]` 로그를 띄워 두고 수명 값 → 경보 없음 → 쓰기량 경고 순서로 본다. 터미널 2는 명령 입력용.
 > Happy case만 작성: 정상 보드(life_time 0x07 이하, pre_eol_info 0x01)에서 수명 경보가 없는 것을 확인한다. 수명 기준을 넘은 보드의 경보는 일부러 만들 수 없어 제외 (SRS 2번 참고).
-> 2026-11-24 검토 통과 → G2T-2858을 `/Gen2 - Embedded/Performance and Stability/Storage Device Reliability`로 옮기고 AGSRS-397에 `Test` 링크 연결 (`Performance and Stability` SRS 연결 예외 삭제).
+> 2026-11-24 검토 통과 → G2T-2858을 `/Gen2 - Embedded/Performance and Stability/Storage Device Reliability`로 옮기고 AGSRS-397에 `Test` 링크 연결 (`Performance and Stability` SRS 연결 예외 삭제). G2T-2858 `TC_READY FOR EXECUTION`, AGSRS-397 `완료`·`Test Case = Ready`·코멘트.
 > 쓰기량 진단(스텝 11~14)은 MPU R11.00.xx 이상, 수명 점검(스텝 4~10)은 R06.00.07 이상.
 
 ## TC 1

@@ -84,7 +84,7 @@
   "srs_test_case_field": "customfield_13900",
   "tc_ready_status": "TC_READY FOR EXECUTION",
   "tc_status": {
-    "_note": "G2T Xray Test 상태. 해야 할 일=신규 작성 중, 진행 중=작성 중(검토 요청 전 경유), TC_REVIEW (Embedded)=작성 완료 후 검토 중, TC_READY FOR EXECUTION=작성 완료, TC_UPDATE=완료 후 재수정",
+    "_note": "G2T Xray Test 상태. 해야 할 일=신규 작성 중, 진행 중=경유, TC_REVIEW (Embedded)=작성 완료 후 검토 중, TC_READY FOR EXECUTION=작성 완료(main 이동 시 여기까지), TC_UPDATE=완료 후 재수정",
     "review": "TC_REVIEW (Embedded)",
     "ready": "TC_READY FOR EXECUTION",
     "update": "TC_UPDATE",
@@ -92,7 +92,8 @@
       "해야 할 일→진행 중": "5",
       "진행 중→TC_REVIEW (Embedded)": "9",
       "TC_REVIEW (Embedded)→TC_READY FOR EXECUTION": "10"
-    }
+    },
+    "srs_done_transition": "10"
   },
   "srs_test_case": {
     "Required": "12998",

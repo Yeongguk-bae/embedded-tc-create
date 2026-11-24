@@ -7,7 +7,7 @@
 | Feature | AGSRS-200 [SID0900]Performance and Stability |
 | Test Case 필드 | Required |
 | 기존 연결 TC | 없음 |
-| 상태 | 검토 대기 |
+| 상태 | 검토 중 |
 
 > 사람이 직접 시험하는 흐름: 터미널 1에 `[Health]` 로그를 띄워 두고 수명 값 → 경보 없음 → 쓰기량 경고 순서로 본다. 터미널 2는 명령 입력용.
 > Happy case만 작성: 정상 보드(life_time 0x07 이하, pre_eol_info 0x01)에서 수명 경보가 없는 것을 확인한다. 수명 기준을 넘은 보드의 경보는 일부러 만들 수 없어 제외 (SRS 2번 참고).
@@ -22,7 +22,7 @@
 | 검증 REQ | SRS 테스트 방법 1~3 (REQ ID 없음) |
 | Level1 Category | Performance and Stability |
 | Gen2 Project | ALL |
-| G2T | |
+| G2T | G2T-2858 |
 
 | # | Action | Data | Expected Result |
 |---|---|---|---|

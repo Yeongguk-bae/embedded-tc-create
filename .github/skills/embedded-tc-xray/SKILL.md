@@ -77,6 +77,7 @@ SRS가 이 문서의 규칙(이후 추가되는 규칙 포함)대로 TC를 작�
 
 ### 1. TC 단위
 - SRS 스토리 1개 = TC 1개가 기본. 시험 조건이 크게 다르면 TC를 분리한다.
+- 스텝이 많아 한 TC가 여러 기능을 검증하게 되면 **기능 단위로 TC를 나눈다** (G2T-2860 리뷰).
 - SRS 1개에 TC 여러 개는 허용, **TC 1개는 SRS 1개에만** 연결한다.
 
 ### 2. 제목
@@ -142,20 +143,23 @@ SRS가 이 문서의 규칙(이후 추가되는 규칙 포함)대로 TC를 작�
   - 첨부 파일이 아직 없으면 `[첨부 필요] <파일명>`으로 표시한다.
 - 문체: Action `~한다`(xxx을 시도한다), Expected Result `~을 확인한다`.
 - **Action은 빠짐없이** 모두 적는다. Expected Result는 모든 Action에 대응할 필요 없다.
-  - 결과 확인이 필요 없는 준비 동작(접속, 이동 등)도 별도 스텝으로 넣고 Result는 비운다.
 - **처음 보는 사람, 리눅스를 모르는 사람도 그대로 따라 할 수 있게** 쓴다.
-  - 명령어는 1스텝 1개로 나누고, 입력할 명령어를 Action에 그대로 적는다 (`` `명령어` ``).
-  - 접속 방법, 경로 이동, 터미널을 새로 여는 시점, 종료 방법(`Ctrl+C`)까지 적는다.
+  - 실행할 명령어는 **스텝당 1개**. 그 명령어를 위한 준비 동작(터미널 열기, SSH 접속, 경로 이동)은 **같은 스텝에 합친다**. 준비 동작만 있는 스텝을 따로 만들지 않는다 (G2T-2861·2867 리뷰).
+    - 예: ``터미널 1을 열고 장비에 SSH로 접속해 realtime_monitor 로그를 띄운다: `journalctl -b -f --no-pager | grep -a '\[RT\]'` ``
+  - 로그·구독 종료(`Ctrl+C`)처럼 **기대 결과가 없는 정리 스텝은 넣지 않는다** (G2T-2884 리뷰). 다음 시험에 영향을 주는 설정 원상 복구는 넣는다.
+  - 설정 변경·값 확인은 **방법(Web HMI 경로 또는 명령어)을 반드시 적는다**. "version을 0.0으로 바꾼다", "oem을 바꾼다", "DB 값과 비교한다"처럼 방법 없이 쓰지 않는다. 로그로 확인하면 확인할 로그 문구를 Expected에 적는다. 방법을 모르면 `[확인 필요]` + **SRS 보강 요청** (G2T-2883·2885 리뷰).
   - 명령어 출처는 SRS의 **검증 방법 예시**를 우선하고, 없으면 `[확인 필요]`로 표시하고 **SRS 보강 요청** (대전제).
+- **장비 명령 제한**: 장비 셸(`-sh`)에는 **`python3`가 없다**. `python3`·`jq` 등 설치 여부가 확인되지 않은 도구를 쓰지 않는다. 메시지 값 추출은 `grep -oE`로 한다 (예: 6-4의 `\| grep -oE '<지표>"[^}]*'`) (G2T-2882·2883·2884·2886 리뷰).
+- **명령어 표기**: Action 끝에 `` 설명: `명령어` `` 형식으로 쓴다. upload.py가 설명 아래 `{noformat}` 블록으로 바꿔 **복사해 바로 실행**할 수 있게 한다 (G2T-2862 리뷰, 사람 TC G2T-2748과 같은 형식).
+  - 문장 중간의 백틱(버튼·키·설정 이름·로그 문구)은 업로드 시 일반 텍스트가 된다. 명령어는 문장 중간에 넣지 않는다.
+- **TC 본문에 내부 참조를 쓰지 않는다**: `SKILL 6-5` 같은 스킬 번호, 초안 파일명 등. 시험자가 알아야 할 내용(예: "계통 수입·수출 5000 W 이내")을 직접 쓴다 (G2T-2860 리뷰).
 
 예시:
 
 | # | Action | Data | Expected Result |
 |---|---|---|---|
-| 1 | 장비에 SSH로 터미널을 접속한다 | | |
-| 2 | 디렉토리를 이동한다: `cd /edge/db` | | |
-| 3 | 파일 내용을 확인한다: `cat <파일명>` | | 파일 내에 `aaa`가 있는지 확인한다 |
-| 4 | Data의 test.sh를 실행한다: `./test.sh` | `test.sh` | 출력 결과에 `PASS`가 있는지 확인한다 |
+| 1 | 터미널 1을 열고 장비에 SSH로 접속해 파일 내용을 확인한다: `cat /edge/db/<파일명>` | | 파일 내에 `aaa`가 있는지 확인한다 |
+| 2 | 터미널 2를 열고 장비에 SSH로 접속해 Data의 test.sh를 실행한다: `./test.sh` | `test.sh` | 출력 결과에 `PASS`가 있는지 확인한다 |
 
 ### 6-1. 조작 방식 결정 (Web HMI / API / MQTT)
 SRS는 **무엇을 확인할지**(MQTT·로그·DB)는 쓰지만 **시험자가 어디서 조작하는지**는 빠뜨리는 경우가 많다. 검증 방법 예시의 `mosquitto_pub`는 개발자용 주입 방법일 수 있다.
@@ -233,7 +237,7 @@ TC에 **"매뉴얼로 충전/방전한다", "수동 제어"** 등이 나오면 �
 - 계통 수입 = Load + 배터리 충전 − PV, 계통 수출 = PV + 배터리 방전 − Load. 둘 다 5000 W 이내여야 한다.
 - 예: PV 1000 W 발전, Load 2000 W 사용, 배터리 충전 → PV 1000 W는 모두 Load가 쓰고 남은 Load 1000 W는 Grid가 공급한다. 배터리 충전은 3000 W 정도로 잡는다 (Grid 수입 약 4000 W).
 - **수동 제어(6-2)**: `Battery Target Power`는 **±3000 W 이내**로 쓴다. PV가 없을 때 Load 2000 W + 충전 3000 W = 수입 5000 W이므로 3000 W가 상한이다. `System Target Power`도 계통 전력이 5000 W를 넘지 않는 값으로 잡는다.
-- **Auto(정책) 운전**: `EMS Energy Policy`(SELF_CONSUMPTION, MANUAL_CHARGE, MANUAL_DISCHARGE, TIME_OF_USE, CHARGE_FROM_SOLAR, CHARGE_FROM_SOLAR_AND_GRID 등)로 실제 충·방전이 일어나면 각 전력 수치를 직접 제어할 수 없다. 그 정책을 처음 적용하는 스텝 바로 앞에 **"Battery 충방전 limit를 제한한다"** 스텝을 넣는다. 방법·값은 테스터가 알고 있으므로 따로 적지 않는다 (참고: `docs/ui-paths.md` Battery Setting의 `BatteryN Charge Limit`·`Discharge Limit`). STANDBY처럼 충·방전이 없는 정책은 넣지 않는다.
+- **Auto(정책) 운전**: `EMS Energy Policy`(SELF_CONSUMPTION, MANUAL_CHARGE, MANUAL_DISCHARGE, TIME_OF_USE, CHARGE_FROM_SOLAR, CHARGE_FROM_SOLAR_AND_GRID 등)로 실제 충·방전이 일어나면 각 전력 수치를 직접 제어할 수 없다. 그 정책을 처음 적용하는 스텝 바로 앞에 **"Battery 충방전 limit를 제한한다 (계통 수입·수출 5000 W 이내)"** 스텝을 넣는다 (스킬 번호를 적지 않는다, 6번). 방법·값은 테스터가 알고 있으므로 따로 적지 않는다 (참고: `docs/ui-paths.md` Battery Setting의 `BatteryN Charge Limit`·`Discharge Limit`). STANDBY처럼 충·방전이 없는 정책은 넣지 않는다.
 
 ### 7. Precondition
 - 자동 생성 시 **항상 비워둔다** (Precondition 이슈 생성·연결도 하지 않음).
@@ -369,7 +373,7 @@ TC에 **"매뉴얼로 충전/방전한다", "수동 제어"** 등이 나오면 �
   - 개발 티켓 기반 임시 TC(10번): 파일 `drafts/<개발 티켓 키>.md`, 머리 표는 `SRS`/`Epic`/`Feature` 대신 `개발 티켓` (`<키> <Jira 제목 그대로>`). `Level1 Category`는 비운다. 템플릿: [`drafts/_TEMPLATE_DEV.md`](../../../drafts/_TEMPLATE_DEV.md)
 - `## TC n` 섹션: 필드 표(`제목`, `검증 REQ`, `Level1 Category`, `Gen2 Project`, `Priority`, `Priority 근거`, `G2T`) + 스텝 표 `| # | Action | Data | Expected Result |`.
   - `G2T`는 비워 둔다. 업로드 후 upload.py가 키를 기록하고, 키가 있는 TC는 다시 올리지 않는다.
-  - 셀 안 `|`는 `\|`, 줄바꿈은 `<br>`. `` `명령어` ``는 업로드 시 Jira wiki `{{명령어}}`로 바뀐다.
+  - 셀 안 `|`는 `\|`, 줄바꿈은 `<br>`. 셀 끝의 `` : `명령어` ``는 업로드 시 설명 아래 `{noformat}명령어{noformat}` 블록이 되고, 나머지 백틱은 지워진다 (6번 명령어 표기). `SRS 보강 요청` 표(설명)는 기존대로 `{{명령어}}`.
   - Data 첨부 파일은 `drafts/attachments/<SRS키>/<파일명>`에 두고 Data 칸에 `` `파일명` ``으로 적는다.
 - `## SRS 보강 요청` 섹션: `| TC | 규칙 | 부족한 내용 | 필요한 보강 |` (없으면 비움). TC 생성 시 해당 TC의 설명에 들어간다 (`TC` 비우면 모든 TC).
 

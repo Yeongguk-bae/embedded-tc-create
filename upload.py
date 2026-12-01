@@ -133,6 +133,17 @@ def wiki(text):
     return re.sub(r"`([^`]+)`", lambda m: "{{" + m.group(1).replace("{", "\\{").replace("}", "\\}") + "}}", text)
 
 
+def step_text(text):
+    """초안 스텝 셀 → Xray 스텝: 끝의 `: `명령어``는 설명 아래 {noformat} 블록(복사해 바로 실행), 나머지 백틱은 일반 텍스트."""
+    text = re.sub(r"\s*<br\s*/?>\s*", "\n", text or "")
+    m = re.search(r":\s*`([^`]+)`\s*$", text)
+    cmd = m.group(1) if m else None
+    if m:
+        text = text[:m.start()].rstrip()
+    text = re.sub(r"`([^`]+)`", r"\1", text)
+    return f"{text}\n\n{{noformat}}{cmd}{{noformat}}" if cmd else text
+
+
 def attachments_of(draft, srs_key, step, errors):
     files = re.findall(r"`([^`]+)`", step["data"])
     out = []
@@ -239,7 +250,7 @@ def build_common(draft, tc, cfg, errors, srs_key, dev_key, folder, review=False)
     for s in tc["steps"]:
         if not s["action"]:
             errors.append(f"스텝 {s['no']}: Action 비어 있음 (6. 스텝)")
-        step = {"action": wiki(s["action"]), "data": wiki(s["data"]), "result": wiki(s["result"])}
+        step = {"action": step_text(s["action"]), "data": step_text(s["data"]), "result": step_text(s["result"])}
         att = attachments_of(draft, srs_key or dev_key, s, errors)
         if att:
             step["attachments"] = att

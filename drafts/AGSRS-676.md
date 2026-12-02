@@ -28,20 +28,15 @@
 
 | # | Action | Data | Expected Result |
 |---|---|---|---|
-| 1 | 터미널 1을 열고 장비에 SSH로 접속한다 | |  |
-| 2 | realtime_monitor 로그를 띄운다: `journalctl -b -f --no-pager \| grep -a '\[RT\]'` | |  |
-| 3 | 터미널 2를 열고 장비에 SSH로 접속한다 | |  |
-| 4 | 클라우드로 나가는 주기 보고를 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %t %p' -t 'emsp/+/realtime_monitor/req/send_d2c_message'` | |  |
-| 5 | 터미널 3을 열고 장비에 SSH로 접속한다 | |  |
-| 6 | 터미널 3에서 발행 직전 시각을 기록하고 start를 보낸다 (아래 한 줄을 그대로 입력한다): `date +%s.%N; mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-0501 -t 'emsp/realtime_monitor/sqa_tester/req/set_periodic_realtime_monitoring_data' -m '{"command":"start"}'` | | 터미널 2의 첫 보고 수신 시각과 터미널 3에 출력된 발행 직전 시각의 차이가 1초 이내이고, 이후 보고 간격이 3초 ± 1초인지 확인한다 |
-| 7 | 터미널 2의 보고 내용을 확인한다 | | 보고 payload의 `message_type`이 `ReportRealtimeTelemetry`인지 확인한다 |
-| 8 | 터미널 1의 로그를 확인한다 | | 3초마다 `Periodic : Generated realtime monitoring data: {...}` 로그에 보고 데이터 전체가 남는지 확인한다 |
-| 9 | 터미널 4를 열고 장비에 SSH로 접속한다 | |  |
-| 10 | 터미널 4에서 응답을 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %t %p' -t 'emsp/sqa_tester/+/res/#'` | |  |
-| 11 | 터미널 3에서 조회 요청을 보낸다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-0502 -t 'emsp/realtime_monitor/sqa_tester/req/get_realtime_monitoring_data' -m '{}'` | | 터미널 4 응답의 `eventTime`·`points` 형식이 터미널 2 보고의 `message`(데이터 문자열)와 같은 형식인지 확인한다 |
-| 12 | 터미널 3에서 stop을 보낸다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-0503 -t 'emsp/realtime_monitor/sqa_tester/req/set_periodic_realtime_monitoring_data' -m '{"command":"stop"}'` | | 터미널 2에 stop 이후 보고가 출력되지 않는지 확인한다 |
-| 13 | 종료 로그를 확인한다 (터미널 3): `journalctl -b --no-pager \| grep -a '\[RT\]' \| grep -a 'thread finished'` | | `Periodic realtime monitoring thread finished` 로그가 있는지 확인한다 |
-| 14 | 터미널 1, 2, 4에서 `Ctrl+C`로 로그·구독을 종료한다 | |  |
+| 1 | 터미널 1을 열고 장비에 SSH로 접속해 realtime_monitor 로그를 띄운다: `journalctl -b -f --no-pager \| grep -a '\[RT\]'` | |  |
+| 2 | 터미널 2를 열고 장비에 SSH로 접속해 클라우드로 나가는 주기 보고를 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %t %p' -t 'emsp/+/realtime_monitor/req/send_d2c_message'` | |  |
+| 3 | 터미널 3을 열고 장비에 SSH로 접속해 발행 직전 시각을 기록하고 start를 보낸다 (아래 한 줄을 그대로 입력한다): `date +%s.%N; mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-0501 -t 'emsp/realtime_monitor/sqa_tester/req/set_periodic_realtime_monitoring_data' -m '{"command":"start"}'` | | 터미널 2의 첫 보고 수신 시각과 터미널 3에 출력된 발행 직전 시각의 차이가 1초 이내이고, 이후 보고 간격이 3초 ± 1초인지 확인한다 |
+| 4 | 터미널 2의 보고 내용을 확인한다 | | 보고 payload의 `message_type`이 `ReportRealtimeTelemetry`인지 확인한다 |
+| 5 | 터미널 1의 로그를 확인한다 | | 3초마다 `Periodic : Generated realtime monitoring data: {...}` 로그에 보고 데이터 전체가 남는지 확인한다 |
+| 6 | 터미널 4를 열고 장비에 SSH로 접속해 응답을 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %t %p' -t 'emsp/sqa_tester/+/res/#'` | |  |
+| 7 | 터미널 3에서 조회 요청을 보낸다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-0502 -t 'emsp/realtime_monitor/sqa_tester/req/get_realtime_monitoring_data' -m '{}'` | | 터미널 4 응답의 `eventTime`·`points` 형식이 터미널 2 보고의 `message`(데이터 문자열)와 같은 형식인지 확인한다 |
+| 8 | 터미널 3에서 stop을 보낸다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-0503 -t 'emsp/realtime_monitor/sqa_tester/req/set_periodic_realtime_monitoring_data' -m '{"command":"stop"}'` | | 터미널 2에 stop 이후 보고가 출력되지 않는지 확인한다 |
+| 9 | 터미널 3에서 종료 로그를 확인한다: `journalctl -b --no-pager \| grep -a '\[RT\]' \| grep -a 'thread finished'` | | `Periodic realtime monitoring thread finished` 로그가 있는지 확인한다 |
 
 ## TC 2
 
@@ -57,15 +52,11 @@
 
 | # | Action | Data | Expected Result |
 |---|---|---|---|
-| 1 | 터미널 1을 열고 장비에 SSH로 접속한다 | |  |
-| 2 | realtime_monitor 로그를 띄운다: `journalctl -b -f --no-pager \| grep -a '\[RT\]'` | |  |
-| 3 | 터미널 2를 열고 장비에 SSH로 접속한다 | |  |
-| 4 | 클라우드로 나가는 주기 보고를 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %t %p' -t 'emsp/+/realtime_monitor/req/send_d2c_message'` | |  |
-| 5 | 터미널 3을 열고 장비에 SSH로 접속한다 | |  |
-| 6 | 터미널 3에서 발행 직전 시각을 기록하고 start를 보낸다 (아래 한 줄을 그대로 입력한다): `date +%s.%N; mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-0504 -t 'emsp/realtime_monitor/sqa_tester/req/set_periodic_realtime_monitoring_data' -m '{"command":"start"}'` | | 터미널 2에 주기 보고가 출력되기 시작하는지 확인한다 |
-| 7 | start 후 16분 동안 아무 명령도 보내지 않고 기다린다 | | 터미널 2의 마지막 보고 시각이 start 발행 시각으로부터 15분 이하이고 그 이후 보고가 없는지 확인한다 |
-| 8 | 터미널 1의 로그를 확인한다 | | 15분 경과 시점에 `Periodic realtime monitoring thread finished` 로그가 출력되는지 확인한다 |
-| 9 | 터미널 1, 2에서 `Ctrl+C`로 로그·구독을 종료한다 | |  |
+| 1 | 터미널 1을 열고 장비에 SSH로 접속해 realtime_monitor 로그를 띄운다: `journalctl -b -f --no-pager \| grep -a '\[RT\]'` | |  |
+| 2 | 터미널 2를 열고 장비에 SSH로 접속해 클라우드로 나가는 주기 보고를 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %t %p' -t 'emsp/+/realtime_monitor/req/send_d2c_message'` | |  |
+| 3 | 터미널 3을 열고 장비에 SSH로 접속해 발행 직전 시각을 기록하고 start를 보낸다 (아래 한 줄을 그대로 입력한다): `date +%s.%N; mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-0504 -t 'emsp/realtime_monitor/sqa_tester/req/set_periodic_realtime_monitoring_data' -m '{"command":"start"}'` | | 터미널 2에 주기 보고가 출력되기 시작하는지 확인한다 |
+| 4 | start 후 16분 동안 아무 명령도 보내지 않고 기다린다 | | 터미널 2의 마지막 보고 시각이 start 발행 시각으로부터 15분 이하이고 그 이후 보고가 없는지 확인한다 |
+| 5 | 터미널 1의 로그를 확인한다 | | 15분 경과 시점에 `Periodic realtime monitoring thread finished` 로그가 출력되는지 확인한다 |
 
 ## TC 3
 
@@ -81,15 +72,11 @@
 
 | # | Action | Data | Expected Result |
 |---|---|---|---|
-| 1 | 터미널 1을 열고 장비에 SSH로 접속한다 | |  |
-| 2 | realtime_monitor 로그를 띄운다: `journalctl -b -f --no-pager \| grep -a '\[RT\]'` | |  |
-| 3 | 터미널 2를 열고 장비에 SSH로 접속한다 | |  |
-| 4 | 클라우드로 나가는 주기 보고를 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %t %p' -t 'emsp/+/realtime_monitor/req/send_d2c_message'` | |  |
-| 5 | 터미널 3을 열고 장비에 SSH로 접속한다 | |  |
-| 6 | 터미널 3에서 start를 보낸다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-0505 -t 'emsp/realtime_monitor/sqa_tester/req/set_periodic_realtime_monitoring_data' -m '{"command":"start"}'` | | 터미널 2에 주기 보고가 3초 간격으로 출력되는지 확인한다 |
-| 7 | [확인 필요] 터미널 3에서 realtime_monitor를 종료한다 (SRS에 종료 명령 없음) | | 종료 이후 터미널 2에 보고가 출력되지 않고, 터미널 1에 주기 보고 종료 로그가 출력되는지 확인한다 |
-| 8 | [확인 필요] realtime_monitor를 다시 시작한다 (SRS에 시작 명령 없음) | |  |
-| 9 | 터미널 1, 2에서 `Ctrl+C`로 로그·구독을 종료한다 | |  |
+| 1 | 터미널 1을 열고 장비에 SSH로 접속해 realtime_monitor 로그를 띄운다: `journalctl -b -f --no-pager \| grep -a '\[RT\]'` | |  |
+| 2 | 터미널 2를 열고 장비에 SSH로 접속해 클라우드로 나가는 주기 보고를 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %t %p' -t 'emsp/+/realtime_monitor/req/send_d2c_message'` | |  |
+| 3 | 터미널 3을 열고 장비에 SSH로 접속해 start를 보낸다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-0505 -t 'emsp/realtime_monitor/sqa_tester/req/set_periodic_realtime_monitoring_data' -m '{"command":"start"}'` | | 터미널 2에 주기 보고가 3초 간격으로 출력되는지 확인한다 |
+| 4 | [확인 필요] 터미널 3에서 realtime_monitor를 종료한다 (SRS에 종료 명령 없음) | | 종료 이후 터미널 2에 보고가 출력되지 않고, 터미널 1에 주기 보고 종료 로그가 출력되는지 확인한다 |
+| 5 | [확인 필요] realtime_monitor를 다시 시작한다 (SRS에 시작 명령 없음) | |  |
 
 ## SRS 보강 요청
 

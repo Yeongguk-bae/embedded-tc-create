@@ -26,17 +26,13 @@
 
 | # | Action | Data | Expected Result |
 |---|---|---|---|
-| 1 | 터미널 1을 열고 장비에 SSH로 접속한다 | | |
-| 2 | 보고 값을 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %p' -t 'emsp/+/energy_monitor/req/send_d2c_message' \| python3 -c "import sys,json;[print(l.split(' ',1)[0],*(lambda s:[s.get(k) for k in ('grid_200_DailyWhImp','grid_200_IncWhImp','grid_200_DailyWhExp')])(json.loads(json.loads(l.split(' ',1)[1])['message'])['site']['points']),flush=True) for l in sys.stdin]"` | | |
-| 3 | 터미널 2를 열고 장비에 SSH로 접속한다 | | |
-| 4 | 보고가 한 번 출력된 직후, 터미널 1에 출력된 `grid_200_DailyWhImp` 값을 기록한다 | | |
-| 5 | 터미널 2에서 저장된 누적값을 조회한다: `sqlite3 /edge/db/edge_storage.db "SELECT value FROM persistent_state WHERE key='energy_monitor_accum_data';" \| python3 -m json.tool \| head -40` | | `dailyCumulativeValues`에 `grid_200_DailyWhImp`가 있고 값이 스텝 4에서 기록한 보고값과 같은지 확인한다<br>`version`이 `0.1`이고 `timestamp`가 최근 보고 시각인지 확인한다 |
-| 6 | 터미널 2에서 누적·복원 로그를 확인한다: `journalctl -b --no-pager \| grep -a '\[ET\]' \| grep -a -e 'accum_data' -e 'DailyCumulative' -e 'Restor' -e 'Midnight'` | | 누적값 저장 로그가 출력되는지 확인한다 |
-| 7 | [확인 필요] 터미널 2에서 같은 날 안에 장비를 재부팅한다 (재부팅 방법 없음) | | |
-| 8 | 부팅이 끝나면 터미널 2를 열고 장비에 SSH로 다시 접속한다 | | |
-| 9 | 복원 로그를 확인한다: `journalctl -b --no-pager \| grep -a '\[ET\]' \| grep -a -e 'accum_data' -e 'DailyCumulative' -e 'Restor' -e 'Midnight'` | | 저장값 복원 로그가 출력되는지 확인한다 |
-| 10 | 터미널 1을 닫고 새 터미널 1에서 장비에 SSH로 접속한 뒤 스텝 2의 구독 명령을 다시 실행한다 | | 재부팅 후 첫 보고의 `grid_200_DailyWhImp`가 스텝 4 값 이상으로 이어지는지 확인한다 (0부터 다시 시작하지 않음) |
-| 11 | 터미널 1에서 `Ctrl+C`로 구독을 종료한다 | | |
+| 1 | 터미널 1을 열고 장비에 SSH로 접속해 보고 값을 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %p' -t 'emsp/+/energy_monitor/req/send_d2c_message' \| grep -oE '^[0-9.]+\|grid_200_(DailyWhImp\|IncWhImp\|DailyWhExp)[^,}]*'` | | |
+| 2 | 보고가 한 번 출력된 직후, 터미널 1에 출력된 `grid_200_DailyWhImp` 줄의 값을 기록한다 | | |
+| 3 | 터미널 2를 열고 장비에 SSH로 접속해 저장된 누적값을 조회한다: `docker exec -it ac_system_gen2 sqlite3 /edge/db/edge_storage.db "SELECT value FROM persistent_state WHERE key='energy_monitor_accum_data';"` | | 출력 문자열의 `dailyCumulativeValues`에 `grid_200_DailyWhImp`가 있고 값이 스텝 2에서 기록한 보고값과 같은지 확인한다<br>출력 문자열의 `version`이 `0.1`이고 `timestamp`가 최근 보고 시각인지 확인한다 |
+| 4 | 터미널 2에서 누적·복원 로그를 확인한다: `journalctl -b --no-pager \| grep -a '\[ET\]' \| grep -a -e 'accum_data' -e 'DailyCumulative' -e 'Restor' -e 'Midnight'` | | 누적값 저장 로그가 출력되는지 확인한다 |
+| 5 | [확인 필요] 터미널 2에서 같은 날 안에 장비를 재부팅한다 (재부팅 방법 없음) | | |
+| 6 | 부팅이 끝나면 터미널 2를 열고 장비에 SSH로 다시 접속해 복원 로그를 확인한다: `journalctl -b --no-pager \| grep -a '\[ET\]' \| grep -a -e 'accum_data' -e 'DailyCumulative' -e 'Restor' -e 'Midnight'` | | 저장값 복원 로그가 출력되는지 확인한다 |
+| 7 | 터미널 1을 닫고 새 터미널 1을 열어 장비에 SSH로 접속해 보고 값을 다시 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %p' -t 'emsp/+/energy_monitor/req/send_d2c_message' \| grep -oE '^[0-9.]+\|grid_200_(DailyWhImp\|IncWhImp\|DailyWhExp)[^,}]*'` | | 재부팅 후 첫 보고의 `grid_200_DailyWhImp` 값이 스텝 2 값 이상으로 이어지는지 확인한다 (0부터 다시 시작하지 않음) |
 
 ## TC 2
 
@@ -52,13 +48,10 @@
 
 | # | Action | Data | Expected Result |
 |---|---|---|---|
-| 1 | 터미널 1을 열고 장비에 SSH로 접속한다 | | |
-| 2 | 저장된 누적값을 조회하고 `Cumulative` 값을 기록한다: `sqlite3 /edge/db/edge_storage.db "SELECT value FROM persistent_state WHERE key='energy_monitor_accum_data';" \| python3 -m json.tool \| head -40` | | |
-| 3 | [확인 필요] 저장값의 `timestamp`를 전날로 바꾼다 (변경 명령 없음) | | |
-| 4 | [확인 필요] 장비를 재부팅한다 (재부팅 방법 없음) | | |
-| 5 | 부팅이 끝나면 터미널 1을 열고 장비에 SSH로 다시 접속한다 | | |
-| 6 | 보고 값을 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %p' -t 'emsp/+/energy_monitor/req/send_d2c_message' \| python3 -c "import sys,json;[print(l.split(' ',1)[0],*(lambda s:[s.get(k) for k in ('grid_200_DailyWhImp','grid_200_IncWhImp','grid_200_DailyWhExp')])(json.loads(json.loads(l.split(' ',1)[1])['message'])['site']['points']),flush=True) for l in sys.stdin]"` | | 첫 보고의 `grid_200_DailyWhImp`가 0에서 다시 시작하는지 확인한다<br>[확인 필요] 전체 누적(`Cumulative`) 지표가 스텝 2 값 이상으로 이어지는지 확인한다 (보고 지표 이름 없음) |
-| 7 | 터미널 1에서 `Ctrl+C`로 구독을 종료한다 | | |
+| 1 | 터미널 1을 열고 장비에 SSH로 접속해 저장된 누적값을 조회하고 출력 문자열의 `Cumulative` 값을 기록한다: `docker exec -it ac_system_gen2 sqlite3 /edge/db/edge_storage.db "SELECT value FROM persistent_state WHERE key='energy_monitor_accum_data';"` | | |
+| 2 | [확인 필요] 저장값의 `timestamp`를 전날로 바꾼다 (변경 명령 없음) | | |
+| 3 | [확인 필요] 장비를 재부팅한다 (재부팅 방법 없음) | | |
+| 4 | 부팅이 끝나면 터미널 1을 열고 장비에 SSH로 다시 접속해 보고 값을 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %p' -t 'emsp/+/energy_monitor/req/send_d2c_message' \| grep -oE '^[0-9.]+\|grid_200_(DailyWhImp\|IncWhImp\|DailyWhExp)[^,}]*'` | | 첫 보고의 `grid_200_DailyWhImp` 값이 0에서 다시 시작하는지 확인한다<br>[확인 필요] 전체 누적(`Cumulative`) 지표가 스텝 1 값 이상으로 이어지는지 확인한다 (보고 지표 이름 없음) |
 
 ## TC 3
 
@@ -74,14 +67,10 @@
 
 | # | Action | Data | Expected Result |
 |---|---|---|---|
-| 1 | 터미널 1을 열고 장비에 SSH로 접속한다 | | |
-| 2 | 보고 값을 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %p' -t 'emsp/+/energy_monitor/req/send_d2c_message' \| python3 -c "import sys,json;[print(l.split(' ',1)[0],*(lambda s:[s.get(k) for k in ('grid_200_DailyWhImp','grid_200_IncWhImp','grid_200_DailyWhExp')])(json.loads(json.loads(l.split(' ',1)[1])['message'])['site']['points']),flush=True) for l in sys.stdin]"` | | |
-| 3 | 터미널 2를 열고 장비에 SSH로 접속한다 | | |
-| 4 | [확인 필요] 장치 시각을 현지 23:59로 설정한다 (설정 방법 없음) | | |
-| 5 | 터미널 2에서 로그를 띄운다: `journalctl -b -f --no-pager \| grep -a '\[ET\]' \| grep -a -e 'accum_data' -e 'DailyCumulative' -e 'Restor' -e 'Midnight'` | | |
-| 6 | 자정이 지나고 다음 보고가 나올 때까지 기다린다 | | 터미널 1의 `grid_200_DailyWhImp`가 0부터 다시 시작하는지 확인한다<br>터미널 2에 `Midnight reset: DailyCumulative values reset completed` 로그가 출력되는지 확인한다 |
-| 7 | 터미널 2에서 `Ctrl+C`로 로그를 종료한다 | | |
-| 8 | 터미널 1에서 `Ctrl+C`로 구독을 종료한다 | | |
+| 1 | 터미널 1을 열고 장비에 SSH로 접속해 보고 값을 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %p' -t 'emsp/+/energy_monitor/req/send_d2c_message' \| grep -oE '^[0-9.]+\|grid_200_(DailyWhImp\|IncWhImp\|DailyWhExp)[^,}]*'` | | |
+| 2 | 터미널 2를 열고 장비에 SSH로 접속해 로그를 띄운다: `journalctl -b -f --no-pager \| grep -a '\[ET\]' \| grep -a -e 'accum_data' -e 'DailyCumulative' -e 'Restor' -e 'Midnight'` | | |
+| 3 | [확인 필요] 장치 시각을 현지 23:59로 설정한다 (설정 방법 없음) | | |
+| 4 | 자정이 지나고 다음 보고가 나올 때까지 기다린다 | | 터미널 1의 `grid_200_DailyWhImp` 값이 0부터 다시 시작하는지 확인한다<br>터미널 2에 `Midnight reset: DailyCumulative values reset completed` 로그가 출력되는지 확인한다 |
 
 ## SRS 보강 요청
 
@@ -94,6 +83,7 @@
 | 1 | 6 | REQ-44 복원값이 부팅 후 누적보다 늦게 도착하는 상황을 만드는 방법이 없음 (초안 제외) | 재현 방법 |
 | 1 | 6 | REQ-46 저장·복원 로그의 기대 문구가 `Midnight reset: ...` 외에는 없음 | 저장·복원 로그 문구 |
 | 1~3 | 9 | REQ-43(`version` 불일치·읽기 불가 시 삭제)은 오류 케이스라 Happy case 범위가 아니어서 제외함 | 필요 시 오류 케이스 TC 작성 여부 확인 |
+| 3 | 6 | REQ-43 저장값의 `version`을 `"0.0"`으로 바꾸는 방법(DB 갱신 명령)이 없음 | `version` 변경 명령 예시 |
 
 ## 기존 TC 비교
 

@@ -27,20 +27,16 @@
 
 | # | Action | Data | Expected Result |
 |---|---|---|---|
-| 1 | 터미널 1을 열고 장비에 SSH로 접속한다 | |  |
-| 2 | realtime_monitor 로그를 띄운다: `journalctl -b -f --no-pager \| grep -a '\[RT\]'` | |  |
-| 3 | 터미널 2를 열고 장비에 SSH로 접속한다 | |  |
-| 4 | 응답을 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %t %p' -t 'emsp/sqa_tester/+/res/#'` | |  |
-| 5 | 터미널 3을 열고 장비에 SSH로 접속한다 | |  |
-| 6 | 터미널 3에서 현재 configuration을 조회한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-0201 -t 'emsp/db_manager/sqa_tester/req/get_configuration_json' -m '{}'` | | 터미널 2에 configuration 응답이 출력되고, `deviceList` 중 `deviceType`이 `SiteAggregator`인 장치(여러 개면 첫 번째)의 `deviceMetricList`에서 `readingType.accumulationType`이 `Instantaneous`이고 `name`이 있는 지표 이름 목록을 확인한다 |
-| 7 | 터미널 3에서 실시간 모니터링 데이터를 조회한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-0202 -t 'emsp/realtime_monitor/sqa_tester/req/get_realtime_monitoring_data' -m '{}'` | | 터미널 2 응답의 `points` 키가 6번에서 확인한 지표 이름 목록과 같고 `networkType`이 함께 있으며, 이름 없는 지표와 누적값 지표는 없는지 확인한다 |
-| 8 | 지표 구성 생성 로그를 확인한다 (터미널 3): `journalctl -b --no-pager \| grep -a '\[RT\]' \| grep -a -e 'Refreshed instant metric map' -e 'Site JSON changed'` | | `Refreshed instant metric map: N metrics, M with calculation` 로그가 있고 N이 6번의 지표 수와 맞는지 확인한다 |
-| 9 | [확인 필요] 클라우드에서 지표를 추가하고 다른 지표를 삭제한 configuration을 장비에 배포한다 (SRS에 절차 없음) | | 터미널 1에 `Site JSON changed, refreshing instant metric map`과 `Refreshed instant metric map: ...` 로그가 출력되는지 확인한다 |
-| 10 | 터미널 3에서 실시간 모니터링 데이터를 다시 조회한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-0203 -t 'emsp/realtime_monitor/sqa_tester/req/get_realtime_monitoring_data' -m '{}'` | | realtime_monitor를 재시작하지 않았는데도 터미널 2 응답의 `points`에 추가한 지표가 나타나고 삭제한 지표가 사라졌으며 `networkType`은 그대로 있는지 확인한다 |
-| 11 | [확인 필요] 클라우드에서 이름 없는 지표와 누적값(Accumulated) 지표를 추가한 configuration을 장비에 배포한다 (SRS에 절차 없음) | | 터미널 1에 `Site JSON changed, refreshing instant metric map` 로그가 출력되는지 확인한다 |
-| 12 | 터미널 3에서 실시간 모니터링 데이터를 다시 조회한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-0204 -t 'emsp/realtime_monitor/sqa_tester/req/get_realtime_monitoring_data' -m '{}'` | | 터미널 2 응답의 `points`에 이름 없는 지표와 누적값 지표가 없는지 확인한다 |
-| 13 | [확인 필요] 클라우드에서 configuration을 원래대로 되돌려 배포한다 (SRS에 절차 없음) | |  |
-| 14 | 터미널 1, 2에서 `Ctrl+C`로 로그·구독을 종료한다 | |  |
+| 1 | 터미널 1을 열고 장비에 SSH로 접속해 realtime_monitor 로그를 띄운다: `journalctl -b -f --no-pager \| grep -a '\[RT\]'` | |  |
+| 2 | 터미널 2를 열고 장비에 SSH로 접속해 응답을 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %t %p' -t 'emsp/sqa_tester/+/res/#'` | |  |
+| 3 | 터미널 3을 열고 장비에 SSH로 접속해 현재 configuration을 조회한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-0201 -t 'emsp/db_manager/sqa_tester/req/get_configuration_json' -m '{}'` | | 터미널 2에 configuration 응답이 출력되고, `deviceList` 중 `deviceType`이 `SiteAggregator`인 장치(여러 개면 첫 번째)의 `deviceMetricList`에서 `readingType.accumulationType`이 `Instantaneous`이고 `name`이 있는 지표 이름 목록을 확인한다 |
+| 4 | 터미널 3에서 실시간 모니터링 데이터를 조회한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-0202 -t 'emsp/realtime_monitor/sqa_tester/req/get_realtime_monitoring_data' -m '{}'` | | 터미널 2 응답의 `points` 키가 3번에서 확인한 지표 이름 목록과 같고 `networkType`이 함께 있으며, 이름 없는 지표와 누적값 지표는 없는지 확인한다 |
+| 5 | 지표 구성 생성 로그를 확인한다 (터미널 3): `journalctl -b --no-pager \| grep -a '\[RT\]' \| grep -a -e 'Refreshed instant metric map' -e 'Site JSON changed'` | | `Refreshed instant metric map: N metrics, M with calculation` 로그가 있고 N이 3번의 지표 수와 맞는지 확인한다 |
+| 6 | [확인 필요] 클라우드에서 지표를 추가하고 다른 지표를 삭제한 configuration을 장비에 배포한다 (SRS에 절차 없음) | | 터미널 1에 `Site JSON changed, refreshing instant metric map`과 `Refreshed instant metric map: ...` 로그가 출력되는지 확인한다 |
+| 7 | 터미널 3에서 실시간 모니터링 데이터를 다시 조회한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-0203 -t 'emsp/realtime_monitor/sqa_tester/req/get_realtime_monitoring_data' -m '{}'` | | realtime_monitor를 재시작하지 않았는데도 터미널 2 응답의 `points`에 추가한 지표가 나타나고 삭제한 지표가 사라졌으며 `networkType`은 그대로 있는지 확인한다 |
+| 8 | [확인 필요] 클라우드에서 이름 없는 지표와 누적값(Accumulated) 지표를 추가한 configuration을 장비에 배포한다 (SRS에 절차 없음) | | 터미널 1에 `Site JSON changed, refreshing instant metric map` 로그가 출력되는지 확인한다 |
+| 9 | 터미널 3에서 실시간 모니터링 데이터를 다시 조회한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-0204 -t 'emsp/realtime_monitor/sqa_tester/req/get_realtime_monitoring_data' -m '{}'` | | 터미널 2 응답의 `points`에 이름 없는 지표와 누적값 지표가 없는지 확인한다 |
+| 10 | [확인 필요] 클라우드에서 configuration을 원래대로 되돌려 배포한다 (SRS에 절차 없음) | |  |
 
 ## SRS 보강 요청
 

@@ -26,25 +26,20 @@
 
 | # | Action | Data | Expected Result |
 |---|---|---|---|
-| 1 | 터미널 1을 열고 장비에 SSH로 접속한다 | | |
-| 2 | energy_dispatcher 로그를 띄운다: `journalctl -b -f --no-pager \| grep -a '\[ED\]'` | | |
-| 3 | 터미널 2를 열고 장비에 SSH로 접속한다 | | |
-| 4 | 응답을 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %t %p' -t 'emsp/sqa_tester/+/res/#'` | | |
-| 5 | 터미널 3을 열고 장비에 SSH로 접속한다 | | |
-| 6 | PC 브라우저에서 Web HMI에 로그인하고 `Configuration > Basic power control > Power Control`로 이동한다 | | |
-| 7 | Battery 충방전 limit를 제한한다 (계통 수입·수출 5000 W 이내, SKILL 6-5) | | |
-| 8 | `EMS Energy Policy`를 MANUAL_CHARGE로 바꾸고 `Apply Changes`를 누른다 | | 터미널 1에 `Update energy settings` 요청·적용 결과 로그가 남는지 확인한다 |
-| 9 | 터미널 3에서 DB 값을 확인한다: `sqlite3 /edge/db/edge_storage.db "SELECT key,value FROM system_setting WHERE key IN ('EMS_Energy_Policy','Grid_Ex_P_Limit');"` | | `EMS_Energy_Policy` 값이 3(MANUAL_CHARGE)인지 확인한다 |
-| 10 | 터미널 3에서 문자열 값과 숫자 값을 섞어 설정을 변경한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-1001 -t 'emsp/energy_dispatcher/sqa_tester/req/update_energy_settings' -m '{"records":[{"key":"EMS_Energy_Policy","value":"1"},{"key":"Grid_Ex_P_Limit","value":5000}]}'` | | 터미널 2에 `NONE`과 `processed_keys`(`EMS_Energy_Policy`, `Grid_Ex_P_Limit`) 응답이 출력되고, 터미널 1에 `Update energy settings`, `set_energy_policy in EnergyDataStore: 1` 로그가 출력되는지 확인한다 |
-| 11 | 터미널 3에서 DB 값을 확인한다: `sqlite3 /edge/db/edge_storage.db "SELECT key,value FROM system_setting WHERE key IN ('EMS_Energy_Policy','Grid_Ex_P_Limit');"` | | `EMS_Energy_Policy`가 1, `Grid_Ex_P_Limit`가 5000으로 저장되었는지 확인한다 |
-| 12 | 터미널 3에서 정책을 숫자 값으로 변경한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-1006 -t 'emsp/energy_dispatcher/sqa_tester/req/update_energy_settings' -m '{"records":[{"key":"EMS_Energy_Policy","value":3}]}'` | | 터미널 2에 `NONE` 응답이 출력되는지 확인한다 |
-| 13 | 터미널 3에서 DB 값을 확인한다: `sqlite3 /edge/db/edge_storage.db "SELECT key,value FROM system_setting WHERE key IN ('EMS_Energy_Policy','Grid_Ex_P_Limit');"` | | `EMS_Energy_Policy`가 3으로 저장되었는지 확인한다 |
-| 14 | 터미널 3에서 설정을 조회한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-1004 -t 'emsp/energy_dispatcher/sqa_tester/req/get_energy_settings' -m '{"keys":["EMS_Energy_Policy","ESS_Operating_Mode"]}'` | | 터미널 2에 `sqa-1004` 응답이 출력되고, 응답의 `EMS_Energy_Policy`, `ESS_Operating_Mode` 값이 DB 값과 같은지 확인한다 |
-| 15 | 터미널 3에서 DB 값을 확인한다: `sqlite3 /edge/db/edge_storage.db "SELECT key,value FROM system_setting WHERE key IN ('EMS_Energy_Policy','ESS_Operating_Mode');"` | | 14번 응답 값과 같은지 확인한다 |
-| 16 | Web HMI에서 `Configuration > Basic power control > Power Control` 화면을 새로고침한다 | | `EMS Energy Policy`가 15번 DB 값(MANUAL_CHARGE)과 같게 표시되는지 확인한다 |
-| 17 | 터미널 3에서 DB를 직접 변경한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-1005 -t 'emsp/db_manager/sqa_tester/req/update_records' -m '{"db":"edge_storage.db","table":"system_setting","records":[{"key":"EMS_Energy_Policy","value":"1"}]}'` | | 터미널 1에 `Energy Policy changed, refreshing energy control mode` 로그가 출력되고, Web HMI·MQTT 변경 때와 같은 방식으로 운전에 반영되는지 확인한다 |
-| 18 | [확인 필요] 모바일 앱 또는 Fleet Manager에서 운전 모드를 변경한다 (`changeOperationMode`, 조작 경로 없음) | | [확인 필요] `MPU_Operation_CMD`, `Engineer_Control_Mode` 등이 변경한 값으로 바뀌고 터미널 1에 요청·결과 로그가 남는지 확인한다 |
-| 19 | 터미널 1, 2에서 `Ctrl+C`로 로그·구독을 종료한다 | | |
+| 1 | 터미널 1을 열고 장비에 SSH로 접속해 energy_dispatcher 로그를 띄운다: `journalctl -b -f --no-pager \| grep -a '\[ED\]'` | | |
+| 2 | 터미널 2를 열고 장비에 SSH로 접속해 응답을 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %t %p' -t 'emsp/sqa_tester/+/res/#'` | | |
+| 3 | PC 브라우저에서 Web HMI에 로그인해 Battery 충방전 limit를 제한한다 (계통 수입·수출 5000 W 이내) | | |
+| 4 | Web HMI `Configuration > Basic power control > Power Control` 화면에서 `EMS Energy Policy`를 MANUAL_CHARGE로 바꾸고 `Apply Changes`를 누른다 | | 터미널 1에 `Update energy settings` 요청·적용 결과 로그가 남는지 확인한다 |
+| 5 | 터미널 3을 열고 장비에 SSH로 접속해 DB 값을 확인한다: `docker exec -it ac_system_gen2 sqlite3 /edge/db/edge_storage.db "SELECT key,value FROM system_setting WHERE key IN ('EMS_Energy_Policy','Grid_Ex_P_Limit');"` | | `EMS_Energy_Policy` 값이 3(MANUAL_CHARGE)인지 확인한다 |
+| 6 | 터미널 3에서 문자열 값과 숫자 값을 섞어 설정을 변경한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-1001 -t 'emsp/energy_dispatcher/sqa_tester/req/update_energy_settings' -m '{"records":[{"key":"EMS_Energy_Policy","value":"1"},{"key":"Grid_Ex_P_Limit","value":5000}]}'` | | 터미널 2에 `NONE`과 `processed_keys`(`EMS_Energy_Policy`, `Grid_Ex_P_Limit`) 응답이 출력되고, 터미널 1에 `Update energy settings`, `set_energy_policy in EnergyDataStore: 1` 로그가 출력되는지 확인한다 |
+| 7 | 터미널 3에서 DB 값을 확인한다: `docker exec -it ac_system_gen2 sqlite3 /edge/db/edge_storage.db "SELECT key,value FROM system_setting WHERE key IN ('EMS_Energy_Policy','Grid_Ex_P_Limit');"` | | `EMS_Energy_Policy`가 1, `Grid_Ex_P_Limit`가 5000으로 저장되었는지 확인한다 |
+| 8 | 터미널 3에서 정책을 숫자 값으로 변경한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-1006 -t 'emsp/energy_dispatcher/sqa_tester/req/update_energy_settings' -m '{"records":[{"key":"EMS_Energy_Policy","value":3}]}'` | | 터미널 2에 `NONE` 응답이 출력되는지 확인한다 |
+| 9 | 터미널 3에서 DB 값을 확인한다: `docker exec -it ac_system_gen2 sqlite3 /edge/db/edge_storage.db "SELECT key,value FROM system_setting WHERE key IN ('EMS_Energy_Policy','Grid_Ex_P_Limit');"` | | `EMS_Energy_Policy`가 3으로 저장되었는지 확인한다 |
+| 10 | 터미널 3에서 설정을 조회한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-1004 -t 'emsp/energy_dispatcher/sqa_tester/req/get_energy_settings' -m '{"keys":["EMS_Energy_Policy","ESS_Operating_Mode"]}'` | | 터미널 2에 `sqa-1004` 응답이 출력되고, 응답의 `EMS_Energy_Policy`, `ESS_Operating_Mode` 값이 DB 값과 같은지 확인한다 |
+| 11 | 터미널 3에서 DB 값을 확인한다: `docker exec -it ac_system_gen2 sqlite3 /edge/db/edge_storage.db "SELECT key,value FROM system_setting WHERE key IN ('EMS_Energy_Policy','ESS_Operating_Mode');"` | | 10번 응답 값과 같은지 확인한다 |
+| 12 | Web HMI에서 `Configuration > Basic power control > Power Control` 화면을 새로고침한다 | | `EMS Energy Policy`가 11번 DB 값(MANUAL_CHARGE)과 같게 표시되는지 확인한다 |
+| 13 | 터미널 3에서 DB를 직접 변경한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-1005 -t 'emsp/db_manager/sqa_tester/req/update_records' -m '{"db":"edge_storage.db","table":"system_setting","records":[{"key":"EMS_Energy_Policy","value":"1"}]}'` | | 터미널 1에 `Energy Policy changed, refreshing energy control mode` 로그가 출력되고, Web HMI·MQTT 변경 때와 같은 방식으로 운전에 반영되는지 확인한다 |
+| 14 | [확인 필요] 모바일 앱 또는 Fleet Manager에서 운전 모드를 변경한다 (`changeOperationMode`, 조작 경로 없음) | | [확인 필요] `MPU_Operation_CMD`, `Engineer_Control_Mode` 등이 변경한 값으로 바뀌고 터미널 1에 요청·결과 로그가 남는지 확인한다 |
 
 ## SRS 보강 요청
 

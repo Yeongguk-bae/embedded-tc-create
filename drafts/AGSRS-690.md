@@ -10,7 +10,7 @@
 | 상태 | 검토 중 |
 
 > 사람이 직접 시험하는 흐름: 터미널 1은 `send_d2c_message` 보고 구독, 터미널 2는 device_manager의 실측 telemetry 구독. 실험실 실물 운전 기준이라 SRS 예시의 전력 주입 대신 6-2 수동 제어(배터리 충·방전)로 계통 수입·수출을 만들고 실측 값과 비교한다 (SKILL 6-4, 리뷰 지적 2026-11-24).
-> SRS 예시의 여러 줄 Python 필터는 터미널에 그대로 붙여 넣기 어려워 한 줄로 바꿨다 (출력 항목은 동일).
+> SRS 예시의 여러 줄 Python 필터는 장비 셸에 `python3`가 없어 `grep -oE` 한 줄로 바꿨다 (출력: 보고마다 수신 시각 줄 + 지표별 한 줄).
 > Happy case만 작성: 정상 누적(REQ-21·22·25·26)과 SRS가 정상 동작으로 정의한 REQ-23·24·27·28(명령 미비)을 다룬다.
 
 ## TC 1
@@ -27,19 +27,15 @@
 
 | # | Action | Data | Expected Result |
 |---|---|---|---|
-| 1 | 터미널 1을 열고 장비에 SSH로 접속한다 | |  |
-| 2 | 보고 값을 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %p' -t 'emsp/+/energy_monitor/req/send_d2c_message' \| python3 -c "import sys,json;[print(l.split(' ',1)[0],*(lambda s:[s.get(k) for k in ('grid_200_DailyWhImp','grid_200_IncWhImp','grid_200_DailyWhExp')])(json.loads(json.loads(l.split(' ',1)[1])['message'])['site']['points']),flush=True) for l in sys.stdin]"` | |  |
-| 3 | 터미널 2를 열고 장비에 SSH로 접속한다 | |  |
-| 4 | 실측 계통 전력을 구독한다: `mosquitto_sub -h localhost -V mqttv5 -t 'emsp/energy_monitor/device_manager/noti/telemetry' \| grep -oE 'Grid_Active_Power"[^}]*'` | |  |
-| 5 | PC 브라우저에서 Web HMI에 로그인하고 `Configuration > Basic power control > Power Control`로 이동한다 | |  |
-| 6 | `Engineer Control Mode`를 Enable로 바꾸고 `Apply Changes`를 누른다 | |  |
-| 7 | `MPU Operation CMD`를 Manual로 바꾼다 | |  |
-| 8 | `Power Control Point`를 Battery로 바꾼다 | |  |
-| 9 | `PV Power Limit`에 0, `Battery Target Power`에 -3000을 입력하고 `Apply Changes`를 누른다 (배터리 충전 3000 W, PV 발전 없음 → 계통 수입) | | 터미널 2의 `Grid_Active_Power`가 계통 수입 방향 약 3000 W + 실험실 부하로 바뀌는지 확인하고 값을 기록한다 |
-| 10 | 다음 보고가 나오면 터미널 1의 `grid_200_DailyWhImp` 값을 기록한다 | |  |
-| 11 | 10분 기다린다 | | 60초 주기마다 터미널 1에 줄이 출력되고, 매 보고의 `grid_200_IncWhImp`가 터미널 2의 `Grid_Active_Power` 값 × 60 ÷ 3600(예: 3300 W → 55 Wh)과 같은지 확인한다 (보고 직후 0으로 돌아가 다음 구간 증분만 나옴)<br>매 보고마다 `grid_200_DailyWhImp`가 그 보고의 `grid_200_IncWhImp`만큼 늘고, 10분 뒤 10번 스텝 값보다 10회 `grid_200_IncWhImp`의 합만큼 늘었는지 확인한다 |
-| 12 | Web HMI에서 `Engineer Control Mode`를 Disable로 바꾸고 `Apply Changes`를 눌러 원상 복구한다 | |  |
-| 13 | 터미널 1, 2에서 `Ctrl+C`로 구독을 종료한다 | |  |
+| 1 | 터미널 1을 열고 장비에 SSH로 접속해 보고 값을 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %p' -t 'emsp/+/energy_monitor/req/send_d2c_message' \| grep -oE '^[0-9.]+\|grid_200_(DailyWhImp\|IncWhImp\|DailyWhExp)[^,}]*'` | |  |
+| 2 | 터미널 2를 열고 장비에 SSH로 접속해 실측 계통 전력을 구독한다: `mosquitto_sub -h localhost -V mqttv5 -t 'emsp/energy_monitor/device_manager/noti/telemetry' \| grep -oE 'Grid_Active_Power"[^}]*'` | |  |
+| 3 | PC 브라우저에서 Web HMI에 로그인해 `Configuration > Basic power control > Power Control` 화면에서 `Engineer Control Mode`를 Enable로 바꾸고 `Apply Changes`를 누른다 | |  |
+| 4 | `MPU Operation CMD`를 Manual로 바꾼다 | |  |
+| 5 | `Power Control Point`를 Battery로 바꾼다 | |  |
+| 6 | `PV Power Limit`에 0, `Battery Target Power`에 -3000을 입력하고 `Apply Changes`를 누른다 (배터리 충전 3000 W, PV 발전 없음 → 계통 수입) | | 터미널 2의 `Grid_Active_Power`가 계통 수입 방향 약 3000 W + 실험실 부하로 바뀌는지 확인하고 값을 기록한다 |
+| 7 | 다음 보고가 나오면 터미널 1의 `grid_200_DailyWhImp` 줄의 값을 기록한다 | |  |
+| 8 | 10분 기다린다 | | 60초 주기마다 터미널 1에 수신 시각 줄과 지표 줄(예: `grid_200_IncWhImp\":55`)이 출력되고, 매 보고의 `grid_200_IncWhImp` 값이 터미널 2의 `Grid_Active_Power` 값 × 60 ÷ 3600(예: 3300 W → 55 Wh)과 같은지 확인한다 (보고 직후 0으로 돌아가 다음 구간 증분만 나옴)<br>매 보고마다 `grid_200_DailyWhImp` 값이 그 보고의 `grid_200_IncWhImp`만큼 늘고, 10분 뒤 7번 스텝 값보다 10회 `grid_200_IncWhImp`의 합만큼 늘었는지 확인한다 |
+| 9 | Web HMI에서 `Engineer Control Mode`를 Disable로 바꾸고 `Apply Changes`를 눌러 원상 복구한다 | |  |
 
 ## TC 2
 
@@ -55,19 +51,15 @@
 
 | # | Action | Data | Expected Result |
 |---|---|---|---|
-| 1 | 터미널 1을 열고 장비에 SSH로 접속한다 | |  |
-| 2 | 보고 값을 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %p' -t 'emsp/+/energy_monitor/req/send_d2c_message' \| python3 -c "import sys,json;[print(l.split(' ',1)[0],*(lambda s:[s.get(k) for k in ('grid_200_DailyWhImp','grid_200_IncWhImp','grid_200_DailyWhExp')])(json.loads(json.loads(l.split(' ',1)[1])['message'])['site']['points']),flush=True) for l in sys.stdin]"` | |  |
-| 3 | 터미널 2를 열고 장비에 SSH로 접속한다 | |  |
-| 4 | 실측 계통 전력을 구독한다: `mosquitto_sub -h localhost -V mqttv5 -t 'emsp/energy_monitor/device_manager/noti/telemetry' \| grep -oE 'Grid_Active_Power"[^}]*'` | |  |
-| 5 | 터미널 1에 출력된 첫 줄의 `grid_200_DailyWhImp`, `grid_200_DailyWhExp` 값을 기록한다 | |  |
-| 6 | PC 브라우저에서 Web HMI에 로그인하고 `Configuration > Basic power control > Power Control`로 이동한다 | |  |
-| 7 | `Engineer Control Mode`를 Enable로 바꾸고 `Apply Changes`를 누른다 | |  |
-| 8 | `MPU Operation CMD`를 Manual로 바꾼다 | |  |
-| 9 | `Power Control Point`를 Battery로 바꾼다 | |  |
-| 10 | `Battery Target Power`에 3000을 입력하고 `Apply Changes`를 누른다 (배터리 방전 3000 W, 실험실 부하 최대 2000 W라 계통 수출, SKILL 6-5) | | 터미널 2의 `Grid_Active_Power`가 계통 수출 방향 값으로 바뀌는지 확인한다 |
-| 11 | 3분 기다린다 | | `grid_200_DailyWhExp`가 5번 스텝 값보다 늘고 `grid_200_DailyWhImp`는 변하지 않는지 확인한다 |
-| 12 | Web HMI에서 `Engineer Control Mode`를 Disable로 바꾸고 `Apply Changes`를 눌러 원상 복구한다 | |  |
-| 13 | 터미널 1, 2에서 `Ctrl+C`로 구독을 종료한다 | |  |
+| 1 | 터미널 1을 열고 장비에 SSH로 접속해 보고 값을 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %p' -t 'emsp/+/energy_monitor/req/send_d2c_message' \| grep -oE '^[0-9.]+\|grid_200_(DailyWhImp\|IncWhImp\|DailyWhExp)[^,}]*'` | |  |
+| 2 | 터미널 2를 열고 장비에 SSH로 접속해 실측 계통 전력을 구독한다: `mosquitto_sub -h localhost -V mqttv5 -t 'emsp/energy_monitor/device_manager/noti/telemetry' \| grep -oE 'Grid_Active_Power"[^}]*'` | |  |
+| 3 | 터미널 1에 처음 출력된 보고의 `grid_200_DailyWhImp`, `grid_200_DailyWhExp` 줄의 값을 기록한다 | |  |
+| 4 | PC 브라우저에서 Web HMI에 로그인해 `Configuration > Basic power control > Power Control` 화면에서 `Engineer Control Mode`를 Enable로 바꾸고 `Apply Changes`를 누른다 | |  |
+| 5 | `MPU Operation CMD`를 Manual로 바꾼다 | |  |
+| 6 | `Power Control Point`를 Battery로 바꾼다 | |  |
+| 7 | `Battery Target Power`에 3000을 입력하고 `Apply Changes`를 누른다 (배터리 방전 3000 W, 실험실 부하 최대 2000 W라 계통 수출, 계통 수입·수출 5000 W 이내) | | 터미널 2의 `Grid_Active_Power`가 계통 수출 방향 값으로 바뀌는지 확인한다 |
+| 8 | 3분 기다린다 | | `grid_200_DailyWhExp` 값이 3번 스텝 값보다 늘고 `grid_200_DailyWhImp` 값은 변하지 않는지 확인한다 |
+| 9 | Web HMI에서 `Engineer Control Mode`를 Disable로 바꾸고 `Apply Changes`를 눌러 원상 복구한다 | |  |
 
 ## TC 3
 
@@ -83,20 +75,17 @@
 
 | # | Action | Data | Expected Result |
 |---|---|---|---|
-| 1 | 터미널 1을 열고 장비에 SSH로 접속한다 | |  |
-| 2 | 보고 값을 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %p' -t 'emsp/+/energy_monitor/req/send_d2c_message'` | |  |
-| 3 | [확인 필요] MI가 발전 중인 상태에서 수집 주기 2회를 기다린다 (MI 증분 `watt_min`을 확인할 `metricPath` SRS에 없음) | | [확인 필요] `pv_701_DailyWhAbs` 증가분이 받은 `watt_min` ÷ 60의 합과 같은지 확인한다 |
-| 4 | [확인 필요] 같은 원본을 쓰는 `Positive`/`Negative` 지표가 있는 configuration을 적용한다 (적용 방법 SRS에 없음) | |  |
-| 5 | PC 브라우저에서 Web HMI에 로그인하고 `Configuration > Basic power control > Power Control`로 이동한다 | |  |
-| 6 | `Engineer Control Mode`를 Enable로 바꾸고 `Apply Changes`를 누른다 | |  |
-| 7 | `MPU Operation CMD`를 Manual로 바꾼다 | |  |
-| 8 | `Power Control Point`를 Battery로 바꾼다 | |  |
-| 9 | `Battery Target Power`에 -3000을 입력하고 `Apply Changes`를 누른 뒤 다음 보고까지 기다린다 (배터리 충전) | | [확인 필요] `Positive` 지표가 증가하는지 확인한다 |
-| 10 | `Battery Target Power`에 3000을 입력하고 `Apply Changes`를 누른 뒤 다음 보고까지 기다린다 (배터리 방전) | | [확인 필요] `Negative` 지표가 증가하는지 확인한다 |
-| 11 | Web HMI에서 `Engineer Control Mode`를 Disable로 바꾸고 `Apply Changes`를 눌러 원상 복구한다 | |  |
-| 12 | [확인 필요] 장치(통신선)를 분리하고 보관 기간을 기다린다 (분리 방법·보관 기간 SRS에 없음) | | [확인 필요] 누적 증가가 멈추는지 확인한다 |
-| 13 | [확인 필요] 대상 지표의 `tenMultiplier`를 -2로 설정한다 (대상 지표·설정 방법 SRS에 없음) | | [확인 필요] 터미널 1의 보고값이 소수 둘째 자리로 반올림되고, 누적값에 반올림 오차가 쌓이지 않는지 확인한다 |
-| 14 | 터미널 1에서 `Ctrl+C`로 구독을 종료한다 | |  |
+| 1 | 터미널 1을 열고 장비에 SSH로 접속해 보고 값을 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %p' -t 'emsp/+/energy_monitor/req/send_d2c_message'` | |  |
+| 2 | [확인 필요] MI가 발전 중인 상태에서 수집 주기 2회를 기다린다 (MI 증분 `watt_min`의 `metricPath`·단위·부호, MI 수집 주기, `pv_701_DailyWhAbs`의 원본 `metricPath`와 calculation(`watt_min` ÷ 60 여부) SRS에 없음) | | [확인 필요] `pv_701_DailyWhAbs` 증가분이 받은 `watt_min` ÷ 60의 합과 같은지 확인한다 (받은 `watt_min` 샘플과 반올림 전 내부 누적값을 확인할 로그 태그·디버그 방법 SRS에 없음) |
+| 3 | [확인 필요] 같은 원본을 쓰는 `Positive`/`Negative` 지표가 있는 configuration을 적용한다 (적용 방법, `grid_200_DailyWhImp`/`grid_200_DailyWhExp`가 이 쌍에 해당하는지 SRS에 없음) | |  |
+| 4 | PC 브라우저에서 Web HMI에 로그인해 `Configuration > Basic power control > Power Control` 화면에서 `Engineer Control Mode`를 Enable로 바꾸고 `Apply Changes`를 누른다 | |  |
+| 5 | `MPU Operation CMD`를 Manual로 바꾼다 | |  |
+| 6 | `Power Control Point`를 Battery로 바꾼다 | |  |
+| 7 | `Battery Target Power`에 -3000을 입력하고 `Apply Changes`를 누른 뒤 다음 보고까지 기다린다 (배터리 충전) | | [확인 필요] `Positive` 지표가 증가하는지 확인한다 (배터리 전력 `metricPath`·단위·부호 SRS에 없음) |
+| 8 | `Battery Target Power`에 3000을 입력하고 `Apply Changes`를 누른 뒤 다음 보고까지 기다린다 (배터리 방전) | | [확인 필요] `Negative` 지표가 증가하는지 확인한다 (배터리 전력 `metricPath`·단위·부호 SRS에 없음) |
+| 9 | Web HMI에서 `Engineer Control Mode`를 Disable로 바꾸고 `Apply Changes`를 눌러 원상 복구한다 | |  |
+| 10 | [확인 필요] 장치(통신선)를 분리하고 보관 기간을 기다린다 (분리 방법·보관 기간 SRS에 없음) | | [확인 필요] 누적 증가가 멈추는지 확인한다 |
+| 11 | [확인 필요] 대상 지표의 `tenMultiplier`를 -2로 설정한다 (대상 지표·설정 위치·적용 후 재시작 필요 여부 SRS에 없음) | | [확인 필요] 터미널 1의 보고값이 소수 둘째 자리로 반올림되고, 누적값에 반올림 오차가 쌓이지 않는지 확인한다 (반올림 방식(반올림·내림·올림)·보고값 타입·누적값 초기화 방법, 반올림 전 내부 누적값 확인 수단 SRS에 없음) |
 
 ## SRS 보강 요청
 
@@ -108,6 +97,11 @@
 | 3 | 6 | REQ-24 `Positive`/`Negative` 쌍 configuration 적용 방법과 지표 이름이 없음 | configuration 적용 방법, 확인 지표 이름 |
 | 3 | 6 | REQ-27 장치 분리 방법과 "보관 기간" 값이 없음 | 분리 방법, 보관 기간(초) |
 | 3 | 6 | REQ-28 `tenMultiplier` 변경 방법과 대상 지표가 없음 | configuration 변경 방법, 대상 지표 |
+| 3 | 6 | REQ-23·24·25 MI·배터리 전력 값의 `metricPath`·단위·부호가 없음 (스텝 2, 7, 8) | MI·배터리 `metricPath`, 단위, 부호(충전·방전, 수입·수출 방향) |
+| 3 | 6 | REQ-24 `grid_200_DailyWhImp`/`grid_200_DailyWhExp`가 `Positive`/`Negative` 쌍 지표에 해당하는지, REQ-28 `tenMultiplier` -2 설정 위치·적용 후 재시작 필요 여부가 없음 (스텝 3, 11) | 테스트용 configuration 내용과 적용 방법, 재시작 필요 여부 |
+| 3 | 6 | REQ-23 `pv_701_DailyWhAbs`의 원본 `metricPath`, calculation(`watt_min` ÷ 60이 맞는지), MI 수집 주기가 없음 (스텝 2) | 원본 `metricPath`, calculation, MI 수집 주기 |
+| 3 | 6 | REQ-23·28 받은 `watt_min` 샘플과 반올림 전 내부 누적값을 확인할 수단이 없음 (스텝 2, 11) | 로그 태그·디버그 방법 |
+| 3 | 6 | REQ-23·24·28 반올림 방식(반올림·내림·올림), 보고값 타입, 누적값 초기화 방법이 없음 (스텝 11) | 반올림 규칙, 보고값 타입, 누적값 초기화 방법 |
 
 ## 기존 TC 비교
 

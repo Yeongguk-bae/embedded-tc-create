@@ -26,27 +26,22 @@
 
 | # | Action | Data | Expected Result |
 |---|---|---|---|
-| 1 | 터미널 1을 열고 장비에 SSH로 접속한다 | |  |
-| 2 | energy_dispatcher 로그를 띄운다: `journalctl -b -f --no-pager \| grep -a '\[ED\]'` | |  |
-| 3 | 터미널 2를 열고 장비에 SSH로 접속한다 | |  |
-| 4 | 응답을 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %t %p' -t 'emsp/sqa_tester/+/res/#'` | |  |
-| 5 | 터미널 3을 열고 장비에 SSH로 접속한다 | |  |
-| 6 | PC 브라우저에서 Web HMI에 로그인하고 `Configuration > Basic power control > Power Control`로 이동한다 | |  |
-| 7 | Battery 충방전 limit를 제한한다 (계통 수입·수출 5000 W 이내, SKILL 6-5) | | |
-| 8 | `EMS Energy Policy`를 SELF_CONSUMPTION로 바꾸고 `Apply Changes`를 누른다 | | 터미널 1에 `send_pcs_command() pcs_mode[...]`(AUTO) 로그가 출력되는지 확인한다 |
-| 9 | 터미널 3에서 업데이트 준비 확인을 보낸다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-1701 -t 'emsp/energy_dispatcher/sqa_tester/req/app_ready_status' -m '{"trigger_type":"sqa","metadata":{}}'` | | 터미널 1에 `Sending NOP command to MCU...`, `Energy scheduler stopped`, `Update readiness check PASSED` 로그가 출력되고, 터미널 2에 `"is_ready":true` 응답이 출력되는지 확인한다 |
-| 10 | 터미널 3에서 같은 명령을 한 번 더 보낸다 (방향키 `↑` 후 `Enter`) | | 터미널 2에 `"is_ready":false`와 `reason`(사유)이 담긴 응답이 출력되는지 확인한다 |
-| 11 | Web HMI에서 `EMS Energy Policy`를 MANUAL_CHARGE로 바꾸고 `Apply Changes`를 누른다 | | 터미널 1에 `UPDATE IN PROGRESS - Ignoring PCS command change` 로그가 출력되고 `send_pcs_command()` 로그는 출력되지 않는지 확인한다 |
-| 12 | Web HMI에서 `EMS Energy Policy`를 SELF_CONSUMPTION로 바꾸고 `Apply Changes`를 누른다 | |  |
-| 13 | [확인 필요] 터미널 3에서 `update_start`(`ack_required:true`)를 보낸다 (SRS에 명령 없음) | | [확인 필요] ACK가 송신되는지 확인한다 |
-| 14 | 터미널 3에서 업데이트 종료 알림을 보낸다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -t 'emsp/energy_dispatcher/sqa_tester/noti/update_end' -m '{"trigger_type":"sqa","result":"success"}'` | | 터미널 1에 `UPDATE_END received - restoring normal operation`, `Energy scheduler restarted` 로그와 2초 안에 `send_pcs_command() pcs_mode[...]`(AUTO) 로그가 출력되는지 확인한다 |
-| 15 | Web HMI에서 `Engineer Control Mode`를 Enable로 바꾸고 `Apply Changes`를 누른다 | |  |
-| 16 | 터미널 3에서 업데이트 준비 확인을 보낸다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-1701 -t 'emsp/energy_dispatcher/sqa_tester/req/app_ready_status' -m '{"trigger_type":"sqa","metadata":{}}'` | | 터미널 2에 `"is_ready":true` 응답이 출력되고, `warnings`에 Engineer 제어가 들어 있는지 확인한다 |
-| 17 | 터미널 3에서 업데이트 종료 알림을 보낸다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -t 'emsp/energy_dispatcher/sqa_tester/noti/update_end' -m '{"trigger_type":"sqa","result":"success"}'` | | 터미널 1에 `UPDATE_END received - restoring normal operation` 로그가 출력되는지 확인한다 |
-| 18 | Web HMI에서 `Engineer Control Mode`를 Disable로 바꾸고 `Apply Changes`를 누른다 | |  |
-| 19 | 터미널 3에서 업데이트 준비 확인을 보낸다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-1701 -t 'emsp/energy_dispatcher/sqa_tester/req/app_ready_status' -m '{"trigger_type":"sqa","metadata":{}}'` | | 터미널 1에 `Sending NOP command to MCU...`, `Energy scheduler stopped`, `Update readiness check PASSED` 로그가 출력되고, 터미널 2에 `"is_ready":true` 응답이 출력되는지 확인한다 |
-| 20 | 종료 알림을 보내지 않고 30분 기다린다 | | 30분 뒤 터미널 1에 업데이트 모드 해제 로그, `Energy scheduler restarted`, `send_pcs_command() pcs_mode[...]`(AUTO) 로그가 출력되는지 확인한다 |
-| 21 | 터미널 1, 2에서 `Ctrl+C`로 로그·구독을 종료한다 | |  |
+| 1 | 터미널 1을 열고 장비에 SSH로 접속해 energy_dispatcher 로그를 띄운다: `journalctl -b -f --no-pager \| grep -a '\[ED\]'` | |  |
+| 2 | 터미널 2를 열고 장비에 SSH로 접속해 응답을 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %t %p' -t 'emsp/sqa_tester/+/res/#'` | |  |
+| 3 | PC 브라우저에서 Web HMI에 로그인해 Battery 충방전 limit를 제한한다 (계통 수입·수출 5000 W 이내) | | |
+| 4 | Web HMI `Configuration > Basic power control > Power Control` 화면에서 `EMS Energy Policy`를 SELF_CONSUMPTION로 바꾸고 `Apply Changes`를 누른다 | | 터미널 1에 `send_pcs_command() pcs_mode[...]`(AUTO) 로그가 출력되는지 확인한다 |
+| 5 | 터미널 3을 열고 장비에 SSH로 접속해 업데이트 준비 확인을 보낸다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-1701 -t 'emsp/energy_dispatcher/sqa_tester/req/app_ready_status' -m '{"trigger_type":"sqa","metadata":{}}'` | | 터미널 1에 `Sending NOP command to MCU...`, `Energy scheduler stopped`, `Update readiness check PASSED` 로그가 출력되고, 터미널 2에 `"is_ready":true` 응답이 출력되는지 확인한다 |
+| 6 | 터미널 3에서 같은 명령을 한 번 더 보낸다 (방향키 `↑` 후 `Enter`) | | 터미널 2에 `"is_ready":false`와 `reason`(사유)이 담긴 응답이 출력되는지 확인한다 |
+| 7 | Web HMI에서 `EMS Energy Policy`를 MANUAL_CHARGE로 바꾸고 `Apply Changes`를 누른다 | | 터미널 1에 `UPDATE IN PROGRESS - Ignoring PCS command change` 로그가 출력되고 `send_pcs_command()` 로그는 출력되지 않는지 확인한다 |
+| 8 | Web HMI에서 `EMS Energy Policy`를 SELF_CONSUMPTION로 바꾸고 `Apply Changes`를 누른다 | |  |
+| 9 | [확인 필요] 터미널 3에서 ACK를 요구하는 업데이트 시작 알림(update_start, ack_required true)을 보낸다 (SRS에 명령 없음) | | [확인 필요] ACK가 송신되는지 확인한다 |
+| 10 | 터미널 3에서 업데이트 종료 알림을 보낸다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -t 'emsp/energy_dispatcher/sqa_tester/noti/update_end' -m '{"trigger_type":"sqa","result":"success"}'` | | 터미널 1에 `UPDATE_END received - restoring normal operation`, `Energy scheduler restarted` 로그와 2초 안에 `send_pcs_command() pcs_mode[...]`(AUTO) 로그가 출력되는지 확인한다 |
+| 11 | Web HMI에서 `Engineer Control Mode`를 Enable로 바꾸고 `Apply Changes`를 누른다 | |  |
+| 12 | 터미널 3에서 업데이트 준비 확인을 보낸다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-1701 -t 'emsp/energy_dispatcher/sqa_tester/req/app_ready_status' -m '{"trigger_type":"sqa","metadata":{}}'` | | 터미널 2에 `"is_ready":true` 응답이 출력되고, `warnings`에 Engineer 제어가 들어 있는지 확인한다 |
+| 13 | 터미널 3에서 업데이트 종료 알림을 보낸다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -t 'emsp/energy_dispatcher/sqa_tester/noti/update_end' -m '{"trigger_type":"sqa","result":"success"}'` | | 터미널 1에 `UPDATE_END received - restoring normal operation` 로그가 출력되는지 확인한다 |
+| 14 | Web HMI에서 `Engineer Control Mode`를 Disable로 바꾸고 `Apply Changes`를 누른다 | |  |
+| 15 | 터미널 3에서 업데이트 준비 확인을 보낸다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-1701 -t 'emsp/energy_dispatcher/sqa_tester/req/app_ready_status' -m '{"trigger_type":"sqa","metadata":{}}'` | | 터미널 1에 `Sending NOP command to MCU...`, `Energy scheduler stopped`, `Update readiness check PASSED` 로그가 출력되고, 터미널 2에 `"is_ready":true` 응답이 출력되는지 확인한다 |
+| 16 | 종료 알림을 보내지 않고 30분 기다린다 | | 30분 뒤 터미널 1에 업데이트 모드 해제 로그, `Energy scheduler restarted`, `send_pcs_command() pcs_mode[...]`(AUTO) 로그가 출력되는지 확인한다 |
 
 ## TC 2
 
@@ -62,15 +57,11 @@
 
 | # | Action | Data | Expected Result |
 |---|---|---|---|
-| 1 | 터미널 1을 열고 장비에 SSH로 접속한다 | |  |
-| 2 | energy_dispatcher 로그를 띄운다: `journalctl -b -f --no-pager \| grep -a '\[ED\]'` | |  |
-| 3 | PC 브라우저에서 Web HMI에 로그인하고 `Configuration > Basic power control > Power Control`로 이동한다 | |  |
-| 4 | Battery 충방전 limit를 제한한다 (계통 수입·수출 5000 W 이내, SKILL 6-5) | | |
-| 5 | `EMS Energy Policy`를 SELF_CONSUMPTION로 바꾸고 `Apply Changes`를 누른다 | | 터미널 1에 `send_pcs_command() pcs_mode[...]`(AUTO) 로그가 출력되는지 확인한다 |
-| 6 | [확인 필요] Web HMI의 SW 업데이트 화면으로 이동한다 (경로 미수집) | |  |
-| 7 | [확인 필요] 업데이트할 SW를 선택하고 업데이트를 시작한다 | | 터미널 1에 `Sending NOP command to MCU...`, `Energy scheduler stopped` 로그가 출력되는지 확인한다 |
-| 8 | 업데이트가 끝날 때까지 기다린다 | | 업데이트가 끝나면 터미널 1에 `UPDATE_END received - restoring normal operation`, `Energy scheduler restarted`, `send_pcs_command() pcs_mode[...]`(AUTO) 로그가 출력되는지 확인한다 |
-| 9 | 터미널 1에서 `Ctrl+C`로 로그를 종료한다 | |  |
+| 1 | 터미널 1을 열고 장비에 SSH로 접속해 energy_dispatcher 로그를 띄운다: `journalctl -b -f --no-pager \| grep -a '\[ED\]'` | |  |
+| 2 | PC 브라우저에서 Web HMI에 로그인해 Battery 충방전 limit를 제한한다 (계통 수입·수출 5000 W 이내) | | |
+| 3 | Web HMI `Configuration > Basic power control > Power Control` 화면에서 `EMS Energy Policy`를 SELF_CONSUMPTION로 바꾸고 `Apply Changes`를 누른다 | | 터미널 1에 `send_pcs_command() pcs_mode[...]`(AUTO) 로그가 출력되는지 확인한다 |
+| 4 | [확인 필요] Web HMI의 SW 업데이트 화면(경로 미수집)에서 업데이트할 SW를 선택하고 업데이트를 시작한다 | | 터미널 1에 `Sending NOP command to MCU...`, `Energy scheduler stopped` 로그가 출력되는지 확인한다 |
+| 5 | 업데이트가 끝날 때까지 기다린다 | | 업데이트가 끝나면 터미널 1에 `UPDATE_END received - restoring normal operation`, `Energy scheduler restarted`, `send_pcs_command() pcs_mode[...]`(AUTO) 로그가 출력되는지 확인한다 |
 
 ## SRS 보강 요청
 
@@ -80,6 +71,7 @@
 | 1 | 6 | REQ-46 검증 표는 VPP 적용 중 시험인데 VPP를 켜는 방법이 없음 | VPP 적용 방법, 또는 Engineer로 시험해도 되는지 (초안은 Engineer) |
 | 1 | 6 | REQ-50 "활성 TOU 구간 중" 조건을 만드는 방법이 없음 | TOU 스케줄 등록 방법 (초안은 정책 운전 경우만 확인) |
 | 1 | 6 | REQ-51·52 업데이트 모드 해제(30분 자동 해제 포함) 로그 문구가 없음 | 기대 로그 문구 |
+| 2 | 6 | 실제 SW 업데이트를 시작하는 화면 경로·절차(Web HMI SW 업데이트 화면, 업데이트할 SW 선택)가 없음 | SW 업데이트 화면 경로와 업데이트 시작 절차 |
 
 ## 기존 TC 비교
 

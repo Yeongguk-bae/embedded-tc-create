@@ -10,7 +10,7 @@
 | 상태 | 검토 중 |
 
 > 사람이 직접 시험하는 흐름: 터미널 1에 `send_d2c_message` 보고를 구독하고, 터미널 2에서 로그를 본다. 조작할 설정 화면이 없는 관찰형 시험이다 (규칙 6-1 근거 4, SRS 예시 명령).
-> SRS 예시의 여러 줄 Python 필터는 한 줄로 바꿨다 (출력 항목: 시각, 버전, oem, 사이트 지표 수, 장치 수).
+> SRS 예시의 여러 줄 Python 필터는 장비 셸에 `python3`가 없어 `grep -oE` 한 줄로 바꿨다 (출력: 보고마다 수신 시각 줄 + `version`·`oem`·`assetId` 줄. 지표 수는 보고 원문 1건으로 확인).
 > Happy case만 작성: REQ-38(클라우드 단절 후 재전송 없음)과 REQ-40(부하 시험 경고)은 예외·부하 케이스라 제외한다.
 
 ## TC 1
@@ -27,14 +27,11 @@
 
 | # | Action | Data | Expected Result |
 |---|---|---|---|
-| 1 | 터미널 1을 열고 장비에 SSH로 접속한다 | | |
-| 2 | 보고를 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %p' -t 'emsp/+/energy_monitor/req/send_d2c_message' \| python3 -c "import sys,json;[print(l.split(' ',1)[0],*(lambda m:[m['version'],m['oem'],len(m.get('site',{}).get('points',{})),len(m.get('devices',[]))])(json.loads(json.loads(l.split(' ',1)[1])['message'])),flush=True) for l in sys.stdin]"` | | |
-| 3 | 터미널 2를 열고 장비에 SSH로 접속한다 | | |
-| 4 | [확인 필요] 터미널 2에서 energy_monitor를 재시작하고 시작 시각을 기록한다 (재시작 방법 없음) | | |
-| 5 | 2분 기다린다 | | 터미널 1에 시작 후 60초, 120초에 보고 줄이 출력되는지 확인한다 |
-| 6 | 시작 후 900초가 될 때까지 기다린다 | | 900초 시점 줄의 사이트 지표 수가 다른 시점 줄보다 많은지 확인한다 (60초·900초 지표가 한 메시지로 전송)<br>[확인 필요] 60초 지표와 900초 지표가 함께 들어 있는지 지표별 주기로 확인하는 방법 |
-| 7 | 시작 후 1시간이 될 때까지 기다린다 | | 시작 후 1시간 동안 60초 간격 보고가 빠짐없이 60건 출력되는지 확인한다 |
-| 8 | 터미널 1에서 `Ctrl+C`로 구독을 종료한다 | | |
+| 1 | 터미널 1을 열고 장비에 SSH로 접속해 보고를 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %p' -t 'emsp/+/energy_monitor/req/send_d2c_message' \| grep -oE '^[0-9.]+\|version[^,]*\|oem[^,]*\|assetId[^,]*'` | | |
+| 2 | [확인 필요] 터미널 2를 열고 장비에 SSH로 접속해 energy_monitor를 재시작하고 시작 시각을 기록한다 (재시작 방법 없음) | | |
+| 3 | 2분 기다린 뒤 터미널 2에서 다음 보고 메시지 1건의 원문을 출력하고 `site`의 `points`에 있는 지표 수를 세어 기록한다: `mosquitto_sub -h localhost -V mqttv5 -C 1 -t 'emsp/+/energy_monitor/req/send_d2c_message'` | | 터미널 1에 시작 후 60초, 120초에 보고(수신 시각 줄과 `version`·`oem`·`assetId` 줄)가 출력되는지 확인한다 |
+| 4 | 시작 후 900초 보고 직전(약 14분 30초)까지 기다린 뒤 터미널 2에서 다음 보고 메시지 1건의 원문을 출력한다: `mosquitto_sub -h localhost -V mqttv5 -C 1 -t 'emsp/+/energy_monitor/req/send_d2c_message'` | | 900초 시점 보고 원문의 `site` `points` 지표 수가 3번 스텝에서 센 지표 수보다 많은지 확인한다 (60초·900초 지표가 한 메시지로 전송)<br>[확인 필요] 60초 지표와 900초 지표가 함께 들어 있는지 지표별 주기로 확인하는 방법 |
+| 5 | 시작 후 1시간이 될 때까지 기다린다 | | 시작 후 1시간 동안 터미널 1에 수신 시각 줄이 60초 간격으로 빠짐없이 60건 출력되는지 확인한다 |
 
 ## TC 2
 
@@ -50,17 +47,13 @@
 
 | # | Action | Data | Expected Result |
 |---|---|---|---|
-| 1 | 터미널 1을 열고 장비에 SSH로 접속한다 | | |
-| 2 | 보고 로그를 띄운다: `journalctl -b -f --no-pager \| grep -a '\[ET\]' \| grep -a -e 'Site instant' -e 'Payload' -e 'processing took'` | | |
-| 3 | 터미널 2를 열고 장비에 SSH로 접속한다 | | |
-| 4 | 보고 메시지 1건을 출력한다: `mosquitto_sub -h localhost -V mqttv5 -C 1 -t 'emsp/+/energy_monitor/req/send_d2c_message'` | | 출력에 `"message_type":"ReportCommonTelemetry"`가 있는지 확인한다<br>`message` 안에 `type`(`CommonTelemetryDto`), `sendTimestamp`·`sourceTimestamp`(UTC, 초 단위, 예: `2026-11-05T01:23:00Z`), `version`, `oem`, `site`(`assetId`, `points`)가 있는지 확인한다<br>`points` 값이 모두 숫자인지 확인한다 |
-| 5 | 터미널 1 로그를 확인한다 | | 보고 때마다 `Site instant: {...}` 또는 `Payload<N>` 로그가 출력되는지 확인한다 |
-| 6 | 터미널 2에서 보고를 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %p' -t 'emsp/+/energy_monitor/req/send_d2c_message' \| python3 -c "import sys,json;[print(l.split(' ',1)[0],*(lambda m:[m['version'],m['oem'],len(m.get('site',{}).get('points',{})),len(m.get('devices',[]))])(json.loads(json.loads(l.split(' ',1)[1])['message'])),flush=True) for l in sys.stdin]"` | | `version`과 `oem`이 출력되는지 확인한다 ([확인 필요] 기대값: `commonTelemetryVer`·system_setting `oem` 현재 값 확인 방법)<br>`devices` 수가 지표가 있는 장치 수와 같은지 확인한다 ([확인 필요] 기준 값 확인 방법) |
-| 7 | [확인 필요] 측정값이 없는 지표를 만들고 다음 보고의 값을 확인한다 (방법 없음) | | [확인 필요] 값이 0으로 보고되는지 확인한다 |
-| 8 | [확인 필요] 지표가 없는 장치를 만들고 다음 보고를 확인한다 (방법 없음) | | [확인 필요] 해당 장치가 `devices`에 없는지 확인한다 |
-| 9 | [확인 필요] 모바일 앱 또는 Fleet Manager에서 해당 보고 값이 표시되는지 확인한다 (접근 방법 없음) | | [확인 필요] 클라우드에 값이 표시되는지 확인한다 |
-| 10 | 터미널 2에서 `Ctrl+C`로 구독을 종료한다 | | |
-| 11 | 터미널 1에서 `Ctrl+C`로 로그를 종료한다 | | |
+| 1 | 터미널 1을 열고 장비에 SSH로 접속해 보고 로그를 띄운다: `journalctl -b -f --no-pager \| grep -a '\[ET\]' \| grep -a -e 'Site instant' -e 'Payload' -e 'processing took'` | | |
+| 2 | 터미널 2를 열고 장비에 SSH로 접속해 보고 메시지 1건을 출력한다: `mosquitto_sub -h localhost -V mqttv5 -C 1 -t 'emsp/+/energy_monitor/req/send_d2c_message'` | | 출력에 `"message_type":"ReportCommonTelemetry"`가 있는지 확인한다<br>`message` 안에 `type`(`CommonTelemetryDto`), `sendTimestamp`·`sourceTimestamp`(UTC, 초 단위, 예: `2026-11-05T01:23:00Z`), `version`, `oem`, `site`(`assetId`, `points`)가 있는지 확인한다<br>`points` 값이 모두 숫자인지 확인한다 |
+| 3 | 터미널 1 로그를 확인한다 | | 보고 때마다 `Site instant: {...}` 또는 `Payload<N>` 로그가 출력되는지 확인한다 |
+| 4 | 터미널 2에서 보고를 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %p' -t 'emsp/+/energy_monitor/req/send_d2c_message' \| grep -oE '^[0-9.]+\|version[^,]*\|oem[^,]*\|assetId[^,]*'` | | 보고마다 `version` 줄과 `oem` 줄이 출력되는지 확인한다 ([확인 필요] 기대값: `commonTelemetryVer`·system_setting `oem` 현재 값 확인 방법)<br>보고마다 출력되는 `assetId` 줄 중 첫 줄(site)을 뺀 장치 `assetId` 줄 수가 지표가 있는 장치 수와 같은지 확인한다 ([확인 필요] 기준 값 확인 방법) |
+| 5 | [확인 필요] 측정값이 없는 지표를 만들고 다음 보고의 값을 확인한다 (방법 없음) | | [확인 필요] 값이 0으로 보고되는지 확인한다 |
+| 6 | [확인 필요] 지표가 없는 장치를 만들고 다음 보고를 확인한다 (방법 없음) | | [확인 필요] 해당 장치가 `devices`에 없는지 확인한다 |
+| 7 | [확인 필요] 모바일 앱 또는 Fleet Manager에서 해당 보고 값이 표시되는지 확인한다 (접근 방법 없음) | | [확인 필요] 클라우드에 값이 표시되는지 확인한다 |
 
 ## SRS 보강 요청
 
@@ -72,6 +65,7 @@
 | 2 | 6 | REQ-36 값 없는 지표, REQ-37 지표 없는 장치 상태를 만드는 방법이 없음 | 재현 방법(configuration, 장치 구성) |
 | 2 | 6 | REQ-35 모바일 앱 / Fleet Manager에서 보고 값을 확인하는 접근 방법·화면 경로가 없음 | 확인 화면과 경로 |
 | 1~2 | 9 | REQ-38(클라우드 단절 후 재전송 없음), REQ-40(1100 ms 초과 경고)은 예외·부하 케이스라 Happy case 범위가 아니어서 제외함 | 필요 시 별도 TC 작성 여부 확인 |
+| 2 | 6 | REQ-40 처리 시간 1100 ms 초과 경고를 확인할 부하 시험 방법(부하 생성 방법·조건)이 없음 | 부하 시험 방법 |
 
 ## 기존 TC 비교
 

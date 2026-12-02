@@ -27,14 +27,11 @@
 
 | # | Action | Data | Expected Result |
 |---|---|---|---|
-| 1 | 터미널 1을 열고 장비에 SSH로 접속한다 | |  |
-| 2 | 보고 값을 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %p' -t 'emsp/+/energy_monitor/req/send_d2c_message' \| python3 -c "import sys,json;[print(l.split(' ',1)[0],*(lambda s:[s.get(k) for k in ('pv_200_W',)])(json.loads(json.loads(l.split(' ',1)[1])['message'])['site']['points']),flush=True) for l in sys.stdin]"` | |  |
-| 3 | 터미널 2를 열고 장비에 SSH로 접속한다 | |  |
-| 4 | 실측 MI·외부 PV 전력을 구독한다: `mosquitto_sub -h localhost -V mqttv5 -t 'emsp/energy_monitor/device_manager/noti/telemetry' \| grep -oE '(MI|Ext_PV)_Active_Power"[^}]*'` | | 터미널 2에 `MI_Active_Power`(외부 PV가 있으면 `Ext_PV_Active_Power`도) 값이 출력되는지 확인한다 |
-| 5 | MI가 발전 중인 상태에서 다음 보고가 나올 때까지 기다린다 | | 터미널 1의 `pv_200_W`가 터미널 2의 최신 `MI_Active_Power` + `Ext_PV_Active_Power`와 같은지 확인한다 (외부 PV 값이 없으면 `MI_Active_Power`와 같음) |
-| 6 | [확인 필요] `tenMultiplier`가 -2인 지표의 보고를 확인한다 (대상 지표·설정 방법 SRS에 없음) | | [확인 필요] 보고값이 실측 값을 소수 둘째 자리로 반올림한 값인지 확인한다 |
-| 7 | [확인 필요] `tenMultiplier`가 0인 지표의 보고를 확인한다 | | [확인 필요] 보고값이 실측 값을 정수로 반올림한 값인지 확인한다 |
-| 8 | 터미널 1, 2에서 `Ctrl+C`로 구독을 종료한다 | |  |
+| 1 | 터미널 1을 열고 장비에 SSH로 접속해 보고 값을 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %p' -t 'emsp/+/energy_monitor/req/send_d2c_message' \| grep -oE '^[0-9.]+\|pv_200_W[^,}]*'` | |  |
+| 2 | 터미널 2를 열고 장비에 SSH로 접속해 실측 MI·외부 PV 전력을 구독한다: `mosquitto_sub -h localhost -V mqttv5 -t 'emsp/energy_monitor/device_manager/noti/telemetry' \| grep -oE '(MI\|Ext_PV)_Active_Power"[^}]*'` | | 터미널 2에 `MI_Active_Power`(외부 PV가 있으면 `Ext_PV_Active_Power`도) 값이 출력되는지 확인한다 |
+| 3 | MI가 발전 중인 상태에서 다음 보고가 나올 때까지 기다린다 | | 터미널 1의 `pv_200_W` 줄의 값이 터미널 2의 최신 `MI_Active_Power` + `Ext_PV_Active_Power`와 같은지 확인한다 (외부 PV 값이 없으면 `MI_Active_Power`와 같음) |
+| 4 | [확인 필요] `tenMultiplier`가 -2인 지표의 보고를 확인한다 (대상 지표·설정 방법 SRS에 없음) | | [확인 필요] 보고값이 실측 값을 소수 둘째 자리로 반올림한 값인지 확인한다 |
+| 5 | [확인 필요] `tenMultiplier`가 0인 지표의 보고를 확인한다 | | [확인 필요] 보고값이 실측 값을 정수로 반올림한 값인지 확인한다 |
 
 ## SRS 보강 요청
 

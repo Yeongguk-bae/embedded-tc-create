@@ -31,25 +31,22 @@
 |---|---|---|---|
 | 1 | PC 브라우저에서 Web HMI에 로그인하고 `Service > System`에서 `SSH (Port 22)`를 Enable한다 (R11 이상) | | |
 | 2 | Web HMI `Service > Log Level`에서 system_manager 로그 레벨을 INFO로 설정한다 | | |
-| 3 | 터미널 1을 열고 장비에 SSH로 접속한다 | | |
-| 4 | Health 로그를 띄운다: `journalctl -u docker-loader -f \| grep '\[Health\]'` | | |
-| 5 | 터미널 2를 열고 장비에 SSH로 접속한다 | | |
-| 6 | 로그를 띄운 채 10분 기다린다 | | 터미널 1에 `[Health] metrics:` 줄이 5분(300초) 간격으로 출력되고 `resource:cpu_usage`, `resource:memory_usage`가 포함되는지 확인한다 |
-| 7 | 터미널 2에서 load average를 확인한다: `uptime` | | |
-| 8 | 터미널 2에서 CPU 코어 수를 확인한다: `nproc` | | 1분 load average ÷ 코어 수 × 100(최대 100)이 터미널 1 `resource:cpu_usage` 값과 비슷한지 확인한다 |
-| 9 | 터미널 2에서 메모리 정보를 확인한다: `grep -E 'MemTotal\|MemAvailable' /proc/meminfo` | | (MemTotal − MemAvailable) ÷ MemTotal × 100이 터미널 1 `resource:memory_usage` 값과 비슷한지 확인한다 |
-| 10 | 터미널 2에서 코어 수만큼 CPU 부하를 건다: `for i in $(seq $(nproc)); do yes > /dev/null & done` | | |
-| 11 | 2분 이상 기다린다 | | 다음 점검 시 터미널 1에 `[Health] WARNING resource:cpu_usage - CPU usage is high (value=…)`(80% 이상) 또는 `[Health] CRITICAL resource:cpu_usage - CPU usage is critically high (value=…)`(95% 이상)가 출력되는지 확인한다 |
-| 12 | 터미널 2에서 CPU 부하를 끈다: `pkill yes` | | |
-| 13 | 다음 점검(최대 5분)을 기다린다 | | 터미널 1에 등급이 내려간 `resource:cpu_usage` 경보가 한 번 더 출력되는지 확인한다 |
-| 14 | 터미널 2에서 /dev/shm 기본 크기를 확인하고 `Size` 값을 기록한다: `df -h /dev/shm` | | |
-| 15 | 터미널 2에서 현재 메모리 사용량을 확인한다: `free -m` | | `used` 값(MB)을 기록한다 |
-| 16 | 터미널 2에서 /dev/shm 상한을 MemTotal의 90%로 늘린다: `mount -o remount,size=<MB>M /dev/shm` (`<MB>` = 스텝 9의 MemTotal(kB) ÷ 1024 × 0.9, 상한만 바꾸며 메모리는 점유하지 않는다) | | |
-| 17 | 터미널 2에서 메모리 사용률이 약 90%가 되도록 파일을 쓴다: `dd if=/dev/zero of=/dev/shm/fill bs=1M count=<MB>` (`<MB>` = MemTotal(MB) × 0.9 − 스텝 15의 used) | | |
-| 18 | 다음 점검(최대 5분)을 기다린다 | | 터미널 1에 `[Health] WARNING resource:memory_usage - Memory usage is high (value=…)`(85% 이상) 또는 `CRITICAL … Memory usage is critically high`(95% 이상)가 출력되는지 확인한다 |
-| 19 | 터미널 2에서 시험 파일을 지운다: `rm /dev/shm/fill` | | |
-| 20 | 터미널 2에서 /dev/shm 상한을 스텝 14에서 기록한 원래 크기로 되돌린다: `mount -o remount,size=<원래 크기> /dev/shm` | | |
-| 21 | 터미널 1에서 `Ctrl+C`로 로그를 종료한다 | | |
+| 3 | 터미널 1을 열고 장비에 SSH로 접속해 Health 로그를 띄운다: `journalctl -u docker-loader -f \| grep '\[Health\]'` | | |
+| 4 | 로그를 띄운 채 10분 기다린다 | | 터미널 1에 `[Health] metrics:` 줄이 5분(300초) 간격으로 출력되고 `resource:cpu_usage`, `resource:memory_usage`가 포함되는지 확인한다 |
+| 5 | 터미널 2를 열고 장비에 SSH로 접속해 load average를 확인한다: `uptime` | | |
+| 6 | 터미널 2에서 CPU 코어 수를 확인한다: `nproc` | | 1분 load average ÷ 코어 수 × 100(최대 100)이 터미널 1 `resource:cpu_usage` 값과 비슷한지 확인한다 |
+| 7 | 터미널 2에서 메모리 정보를 확인한다: `grep -E 'MemTotal\|MemAvailable' /proc/meminfo` | | (MemTotal − MemAvailable) ÷ MemTotal × 100이 터미널 1 `resource:memory_usage` 값과 비슷한지 확인한다 |
+| 8 | 터미널 2에서 코어 수만큼 CPU 부하를 건다: `for i in $(seq $(nproc)); do yes > /dev/null & done` | | |
+| 9 | 2분 이상 기다린다 | | 다음 점검 시 터미널 1에 `[Health] WARNING resource:cpu_usage - CPU usage is high (value=…)`(80% 이상) 또는 `[Health] CRITICAL resource:cpu_usage - CPU usage is critically high (value=…)`(95% 이상)가 출력되는지 확인한다 |
+| 10 | 터미널 2에서 CPU 부하를 끈다: `pkill yes` | | |
+| 11 | 다음 점검(최대 5분)을 기다린다 | | 터미널 1에 등급이 내려간 `resource:cpu_usage` 경보가 한 번 더 출력되는지 확인한다 |
+| 12 | 터미널 2에서 /dev/shm 기본 크기를 확인하고 `Size` 값을 기록한다: `df -h /dev/shm` | | |
+| 13 | 터미널 2에서 현재 메모리 사용량을 확인한다: `free -m` | | `used` 값(MB)을 기록한다 |
+| 14 | 터미널 2에서 /dev/shm 상한을 MemTotal의 90%로 늘린다 (`<MB>` = 스텝 7의 MemTotal(kB) ÷ 1024 × 0.9, 상한만 바꾸며 메모리는 점유하지 않는다): `mount -o remount,size=<MB>M /dev/shm` | | |
+| 15 | 터미널 2에서 메모리 사용률이 약 90%가 되도록 파일을 쓴다 (`<MB>` = MemTotal(MB) × 0.9 − 스텝 13의 used): `dd if=/dev/zero of=/dev/shm/fill bs=1M count=<MB>` | | |
+| 16 | 다음 점검(최대 5분)을 기다린다 | | 터미널 1에 `[Health] WARNING resource:memory_usage - Memory usage is high (value=…)`(85% 이상) 또는 `CRITICAL … Memory usage is critically high`(95% 이상)가 출력되는지 확인한다 |
+| 17 | 터미널 2에서 시험 파일을 지운다: `rm /dev/shm/fill` | | |
+| 18 | 터미널 2에서 /dev/shm 상한을 스텝 12에서 기록한 원래 크기로 되돌린다: `mount -o remount,size=<원래 크기> /dev/shm` | | |
 
 ## SRS 보강 요청
 

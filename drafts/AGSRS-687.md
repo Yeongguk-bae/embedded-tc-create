@@ -26,14 +26,11 @@
 
 | # | Action | Data | Expected Result |
 |---|---|---|---|
-| 1 | 터미널 1을 열고 장비에 SSH로 접속한다 | | |
-| 2 | energy_monitor 지표 목록 로그를 확인한다: `journalctl -b --no-pager \| grep -a '\[ET\]' \| grep -a -e 'Cached' -e 'metric timers' -e 'Device Count'` | | `Cached N telemetry metric path(s), M DB-backed metric path(s)` 로그가 출력되고 처리할 측정 경로 수(N)와 DB 지표 수(M)가 표시되는지 확인한다 |
-| 3 | 터미널 2를 열고 장비에 SSH로 접속한다 | | |
-| 4 | 보고 메시지를 한 번 받아 사이트·장치별 지표 키를 출력한다: `mosquitto_sub -h localhost -V mqttv5 -C 1 -t 'emsp/+/energy_monitor/req/send_d2c_message' \| python3 -c "import sys,json; m=json.loads(json.loads(sys.stdin.read())['message']); print(json.dumps({'site':list(m.get('site',{}).get('points',{})), 'ext':list(m.get('site',{}).get('extendedPoints',{})), 'devices':[(d['assetId'],list(d['points'])) for d in m.get('devices',[])]}, indent=1))"` | | 사이트 지표는 `site`의 `points`/`ext`(extendedPoints)에, 장치 지표는 `devices`에 장치(`assetId`)별로 나뉘어 출력되는지 확인한다. MI가 2대면 MI별 `pv_701_*` 지표가 각각 따로 출력되는지 확인한다 |
-| 5 | [확인 필요] `telemetryPeriod`가 0인 지표를 넣은 configuration을 배포한다 (배포 방법 SRS에 없음) | | [확인 필요] 터미널 2에서 4번 명령을 다시 실행하면 해당 지표만 출력되지 않고 나머지는 출력되는지 확인한다 |
-| 6 | [확인 필요] 장치 지표 하나를 `extendedTelemetry` true로 바꾼 configuration을 배포한다 (배포 방법 SRS에 없음) | | [확인 필요] 터미널 2에서 4번 명령을 다시 실행하면 해당 장치 지표가 `devices`에 출력되지 않는지 확인한다 |
-| 7 | [확인 필요] `SiteAggregator`가 2개인 configuration을 배포한다 (배포 방법 SRS에 없음) | | [확인 필요] 터미널 1에서 2번 명령을 다시 실행하면 두 번째 `SiteAggregator` 경고 로그가 출력되고, 터미널 2의 4번 명령 결과에 두 번째 `SiteAggregator`의 지표가 없는지 확인한다 |
-| 8 | 두 터미널을 닫는다 | | |
+| 1 | 터미널 1을 열고 장비에 SSH로 접속해 energy_monitor 지표 목록 로그를 확인한다: `journalctl -b --no-pager \| grep -a '\[ET\]' \| grep -a -e 'Cached' -e 'metric timers' -e 'Device Count'` | | `Cached N telemetry metric path(s), M DB-backed metric path(s)` 로그가 출력되고 처리할 측정 경로 수(N)와 DB 지표 수(M)가 표시되는지 확인한다 |
+| 2 | 터미널 2를 열고 장비에 SSH로 접속해 보고 메시지 원문을 1건 출력한다: `mosquitto_sub -h localhost -V mqttv5 -C 1 -t 'emsp/+/energy_monitor/req/send_d2c_message'` | | 원문 안에서 사이트 지표는 `site`의 `points`·`extendedPoints`에, 장치 지표는 `devices`에 장치(`assetId`)별로 나뉘어 있는지 확인한다. MI가 2대면 MI별 `pv_701_*` 지표가 `devices`의 MI 장치마다 따로 들어 있는지 확인한다 |
+| 3 | [확인 필요] `telemetryPeriod`가 0인 지표를 넣은 configuration을 배포한다 (배포 방법 SRS에 없음) | | [확인 필요] 터미널 2에서 2번 명령을 다시 실행하면 원문에 해당 지표만 없고 나머지 지표는 있는지 확인한다 |
+| 4 | [확인 필요] 장치 지표 하나를 `extendedTelemetry` true로 바꾼 configuration을 배포한다 (배포 방법 SRS에 없음) | | [확인 필요] 터미널 2에서 2번 명령을 다시 실행하면 원문의 `devices`에 해당 장치 지표가 없는지 확인한다 |
+| 5 | [확인 필요] `SiteAggregator`가 2개인 configuration을 배포한다 (배포 방법 SRS에 없음) | | [확인 필요] 터미널 1에서 1번 명령을 다시 실행하면 두 번째 `SiteAggregator` 경고 로그가 출력되고, 터미널 2의 2번 명령 결과(원문)에 두 번째 `SiteAggregator`의 지표가 없는지 확인한다 |
 
 ## SRS 보강 요청
 

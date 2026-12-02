@@ -26,20 +26,16 @@
 
 | # | Action | Data | Expected Result |
 |---|---|---|---|
-| 1 | 터미널 1을 열고 장비에 SSH로 접속한다 | | |
-| 2 | energy_monitor 로그를 띄운다: `journalctl -b -f --no-pager \| grep -a '\[ET\]'` | | |
-| 3 | 터미널 2를 열고 장비에 SSH로 접속한다 | | |
-| 4 | 보고 메시지를 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %p' -t 'emsp/+/energy_monitor/req/send_d2c_message'` | | |
-| 5 | 터미널 3을 열고 장비에 SSH로 접속한다 | | |
-| 6 | 숫자가 아닌 값(`"abc"`)을 주입한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -t 'emsp/energy_monitor/sqa_tester/noti/telemetry' -m '[{"metricPath":"qcells_mcu/read/PMU_Monitoring_Data_01/Grid_Active_Power","value":"abc","periodMs":1000}]'` | | 터미널 2의 다음 보고에서 해당 지표가 0 기준으로 계산되는지 확인한다 |
-| 7 | 배열이 아닌 메시지를 주입한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -t 'emsp/energy_monitor/sqa_tester/noti/telemetry' -m '{"metricPath":"x","value":1}'` | | 터미널 1에 `Invalid telemetry message format - expected array of metrics` 오류 로그가 출력되는지 확인한다 |
-| 8 | DB 지표를 변경한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-7001 -t 'emsp/db_manager/sqa_tester/req/update_records' -m '{"db":"edge_storage.db","table":"persistent_state","records":[{"key":"EnergyControl_Status","value":"12"}]}'` | | 터미널 2의 다음 보고에서 `energyControl` 값이 변경되는지 확인한다 |
-| 9 | [확인 필요] 지표에 없는 경로를 `[{"metricPath":..,"value":..}]` 배열 형태로 주입한다 (명령 SRS에 없음) | | [확인 필요] 터미널 2의 보고 내용이 달라지지 않는지 확인한다 |
-| 10 | [확인 필요] `periodMs` 없이 측정값을 주입한다 (명령·확인 대상 지표 SRS에 없음) | | [확인 필요] 에너지 적분 결과가 `periodMs` 1000으로 계산한 값과 같은지 확인한다 |
-| 11 | [확인 필요] `qcells_mpu/other_data/...` 지표를 넣은 configuration을 배포한다 (배포 방법 SRS에 없음) | | [확인 필요] 터미널 1에 `Unsupported DB-backed groupId` 경고 로그가 출력되는지 확인한다 |
-| 12 | [확인 필요] 장비에서 장치 연결을 분리한다 (분리 방법·보관 기간 SRS에 없음) | | [확인 필요] 보관 기간이 지나면 해당 값이 터미널 2의 보고 계산에 쓰이지 않는지 확인한다 |
-| 13 | [확인 필요] energy_monitor를 재기동하고 configuration 수신 전에 실측 telemetry가 들어오는지 본다 (재기동 절차 SRS에 없음) | | [확인 필요] 터미널 1에 `Configuration not loaded yet, skipping telemetry` 경고 로그가 출력되는지 확인한다 |
-| 14 | 터미널 1, 2에서 `Ctrl+C`로 로그·구독을 종료한다 | | |
+| 1 | 터미널 1을 열고 장비에 SSH로 접속해 energy_monitor 로그를 띄운다: `journalctl -b -f --no-pager \| grep -a '\[ET\]'` | | |
+| 2 | 터미널 2를 열고 장비에 SSH로 접속해 보고 메시지를 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %p' -t 'emsp/+/energy_monitor/req/send_d2c_message'` | | |
+| 3 | 터미널 3을 열고 장비에 SSH로 접속해 숫자가 아닌 값(`"abc"`)을 주입한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -t 'emsp/energy_monitor/sqa_tester/noti/telemetry' -m '[{"metricPath":"qcells_mcu/read/PMU_Monitoring_Data_01/Grid_Active_Power","value":"abc","periodMs":1000}]'` | | 터미널 2의 다음 보고에서 해당 지표가 0 기준으로 계산되는지 확인한다 |
+| 4 | 배열이 아닌 메시지를 주입한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -t 'emsp/energy_monitor/sqa_tester/noti/telemetry' -m '{"metricPath":"x","value":1}'` | | 터미널 1에 `Invalid telemetry message format - expected array of metrics` 오류 로그가 출력되는지 확인한다 |
+| 5 | DB 지표를 변경한다: `mosquitto_pub -h localhost -V mqttv5 -q 1 -D publish correlation-data sqa-7001 -t 'emsp/db_manager/sqa_tester/req/update_records' -m '{"db":"edge_storage.db","table":"persistent_state","records":[{"key":"EnergyControl_Status","value":"12"}]}'` | | 터미널 2의 다음 보고에서 `energyControl` 값이 변경되는지 확인한다 |
+| 6 | [확인 필요] 지표에 없는 경로를 `[{"metricPath":..,"value":..}]` 배열 형태로 주입한다 (명령 SRS에 없음) | | [확인 필요] 터미널 2의 보고 내용이 달라지지 않는지 확인한다 |
+| 7 | [확인 필요] `periodMs` 없이 측정값을 주입한다 (명령·확인 대상 지표 SRS에 없음) | | [확인 필요] 에너지 적분 결과가 `periodMs` 1000으로 계산한 값과 같은지 확인한다 |
+| 8 | [확인 필요] `qcells_mpu/other_data/...` 지표를 넣은 configuration을 배포한다 (배포 방법 SRS에 없음) | | [확인 필요] 터미널 1에 `Unsupported DB-backed groupId` 경고 로그가 출력되는지 확인한다 |
+| 9 | [확인 필요] 장비에서 장치 연결을 분리한다 (분리 방법·보관 기간 SRS에 없음) | | [확인 필요] 보관 기간이 지나면 해당 값이 터미널 2의 보고 계산에 쓰이지 않는지 확인한다 |
+| 10 | [확인 필요] energy_monitor를 재기동하고 configuration 수신 전에 실측 telemetry가 들어오는지 본다 (재기동 절차 SRS에 없음) | | [확인 필요] 터미널 1에 `Configuration not loaded yet, skipping telemetry` 경고 로그가 출력되는지 확인한다 |
 
 ## SRS 보강 요청
 

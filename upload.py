@@ -100,8 +100,9 @@ def parse_draft(path):
                     tc["field_lines"][c[0]] = ln
             elif header == STEP_HEADER:
                 for _, c in rows:
+                    extra = len(c) > 4
                     c = (c + ["", "", "", ""])[:4]
-                    tc["steps"].append({"no": c[0], "action": c[1], "data": c[2], "result": c[3]})
+                    tc["steps"].append({"no": c[0], "action": c[1], "data": c[2], "result": c[3], "extra_cells": extra})
         tcs.append(tc)
     requests = []
     if "SRS 보강 요청" in sections:
@@ -250,6 +251,8 @@ def build_common(draft, tc, cfg, errors, srs_key, dev_key, folder, review=False)
     for s in tc["steps"]:
         if not s["action"]:
             errors.append(f"스텝 {s['no']}: Action 비어 있음 (6. 스텝)")
+        if s.get("extra_cells"):
+            errors.append(f"스텝 {s['no']}: 칸이 4개보다 많음 — 셀 안 `|`를 `\\|`로 이스케이프 (정규식 `(a|b)` 포함, 6. 스텝)")
         step = {"action": step_text(s["action"]), "data": step_text(s["data"]), "result": step_text(s["result"])}
         att = attachments_of(draft, srs_key or dev_key, s, errors)
         if att:

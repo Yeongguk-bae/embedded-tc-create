@@ -150,6 +150,8 @@ SRS가 이 문서의 규칙(이후 추가되는 규칙 포함)대로 TC를 작�
   - 설정 변경·값 확인은 **방법(Web HMI 경로 또는 명령어)을 반드시 적는다**. "version을 0.0으로 바꾼다", "oem을 바꾼다", "DB 값과 비교한다"처럼 방법 없이 쓰지 않는다. 로그로 확인하면 확인할 로그 문구를 Expected에 적는다. 방법을 모르면 `[확인 필요]` + **SRS 보강 요청** (G2T-2883·2885 리뷰).
   - 명령어 출처는 SRS의 **검증 방법 예시**를 우선하고, 없으면 `[확인 필요]`로 표시하고 **SRS 보강 요청** (대전제).
 - **장비 명령 제한**: 장비 셸(`-sh`)에는 **`python3`가 없다**. `python3`·`jq` 등 설치 여부가 확인되지 않은 도구를 쓰지 않는다. 메시지 값 추출은 `grep -oE`로 한다 (예: 6-4의 `\| grep -oE '<지표>"[^}]*'`) (G2T-2882·2883·2884·2886 리뷰).
+  - **`sqlite3`는 장비 셸에 없고 컨테이너 안에서만 실행된다.** DB 조회는 `docker exec -it ac_system_gen2 sqlite3 /edge/db/<DB 파일> "<SQL>"` 형식으로 쓴다 (예: `docker exec -it ac_system_gen2 sqlite3 /edge/db/edge_storage.db "SELECT value FROM persistent_state WHERE key='energy_monitor_accum_data';"`). 결과는 출력 문자열로 판정하고 `python3 -m json.tool` 등으로 가공하지 않는다 (G2T-2881 리뷰).
+- **셀 안 `|`는 명령어·정규식 안에서도 모두 `\|`로 쓴다** (`\| grep`, `'(MI\|Ext_PV)_Active_Power'`). 빠뜨리면 표 칸이 잘려 Data·Expected에 명령어 조각이 들어간다. upload.py는 칸이 4개를 넘는 스텝을 차단한다 (G2T-2878 리뷰).
 - **명령어 표기**: Action 끝에 `` 설명: `명령어` `` 형식으로 쓴다. upload.py가 설명 아래 `{noformat}` 블록으로 바꿔 **복사해 바로 실행**할 수 있게 한다 (G2T-2862 리뷰, 사람 TC G2T-2748과 같은 형식).
   - 문장 중간의 백틱(버튼·키·설정 이름·로그 문구)은 업로드 시 일반 텍스트가 된다. 명령어는 문장 중간에 넣지 않는다.
 - **TC 본문에 내부 참조를 쓰지 않는다**: `SKILL 6-5` 같은 스킬 번호, 초안 파일명 등. 시험자가 알아야 할 내용(예: "계통 수입·수출 5000 W 이내")을 직접 쓴다 (G2T-2860 리뷰).
@@ -399,7 +401,7 @@ python3 upload.py --review [--create]  # 검토용 ('검토 대기' 초안, 링�
 python3 upload.py --sync [--create] drafts/AGSRS-679.md  # 이미 올린 TC(G2T 키 있음)의 스텝을 초안으로 교체
 ```
 - 대상: 상태 `승인` + `G2T` 칸이 빈 TC.
-- 차단(업로드 안 함): `[확인 필요]`/`[첨부 필요]` 남음, 제목·Level1 Category가 Feature/Epic과 불일치, `Intergration`, 첨부 파일 없음, Action 빈 스텝, 같은 제목 TC 존재(대소문자 무시), SRS에 이미 연결된 다른 TC 존재.
+- 차단(업로드 안 함): `[확인 필요]`/`[첨부 필요]` 남음, 제목·Level1 Category가 Feature/Epic과 불일치, `Intergration`, 첨부 파일 없음, Action 빈 스텝, 칸이 4개 넘는 스텝(`|` 이스케이프 누락), 같은 제목 TC 존재(대소문자 무시), SRS에 이미 연결된 다른 TC 존재.
   - 개발 티켓 TC: 제목이 `[AC GEN2][<개발 티켓 키>][NEW] Summary`가 아님, Level1 Category가 채워짐, 개발 티켓 키가 AGSRS.
   - 제목 접두는 대소문자까지 `title_prefix`(`[AC GEN2]`)와 같아야 한다.
 - 필드: `fixed_fields`(System·TC Owner·Device Required YES·Labels·보고자 youngguk.bae) + Level1 Category·Gen2 Project를 옵션 ID로, Priority를 이름으로 설정. `--sync`는 Priority를 바꾸지 않으므로 변경 시 MCP `editJiraIssue`. 설명(description) = AI 생성 표시 + 초안의 `SRS 보강 요청` 표 (해당 TC 행만). 설명 지정이 거부되면 설명 없이 생성하고 `⚠ 설명(AI 표시·보강 요청) 미반영`을 출력 → MCP로 추가.

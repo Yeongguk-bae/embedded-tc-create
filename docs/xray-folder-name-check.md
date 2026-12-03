@@ -27,7 +27,7 @@
 | AGSRS-17 | `WebHMI` | `Web HMI` | 띄어쓰기 |
 | AGSRS-67 | `Cloud and Mobile Communication` | `Cloud-Mobile Communication` | 표기 (제목은 축약어 `CMC`) |
 | AGSRS-200 | `Performance and Stability` | `Performance And Stability` | 대소문자 (`and`) |
-| AGSRS-482 | `Real-time monitor` | 없음 | |
+| AGSRS-482 | `Real-time monitor` | 없음 → 2026-12-03 main에 `Real-time monitor` 생성 | |
 | AGSRS-502 | `Simulator` | 없음 | |
 | AGSRS-582 | `Diagnosis` | 없음 | |
 
@@ -111,7 +111,7 @@
 | AGSRS-209 | Performance and Stability | `System Stability` |
 | AGSRS-210 | Performance and Stability | `Storage Device Reliability` (AI 트리에만 생성됨) |
 | AGSRS-211 | Performance and Stability | `Filesystem Integrity` |
-| AGSRS-483, 493 | Real-time monitor | `Real-time Monitoring Data Query`, `Periodic Real-time Monitoring Report to Cloud` |
+| AGSRS-483, 493 | Real-time monitor | `Real-time Monitoring Data Query`, `Periodic Real-time Monitoring Report to Cloud` (2026-12-03 main에 생성) |
 | AGSRS-503, 505 | Simulator | `Commissioning Simulation`, `Energy Control Simulation` |
 | AGSRS-392 | Diagnosis | `Diagnostic Monitor` |
 

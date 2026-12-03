@@ -7,7 +7,7 @@
 | Feature | AGSRS-214 [SID1000]Unified Edge Platform |
 | Test Case 필드 | Required |
 | 기존 연결 TC | G2T-2728 |
-| 상태 | 검토 중 |
+| 상태 | 업로드 완료 |
 
 > 기존 TC(G2T-2728)가 있으나 사용자 결정으로 검토용 신규 TC를 별도 작성한다 (중복 허용). 기존 TC는 SRS 문구를 그대로 옮긴 형태라 복사하지 않았다.
 > 사람이 직접 시험하는 흐름: 터미널 1 로그, 터미널 2 보고 구독, 터미널 3 주입. 조작 근거는 SRS 검증 방법 예시(`mosquitto_pub`, MQTT 구독, 로그)뿐이다 (Web HMI 화면 근거 없음).

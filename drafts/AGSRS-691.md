@@ -7,7 +7,7 @@
 | Feature | AGSRS-214 [SID1000]Unified Edge Platform |
 | Test Case 필드 | Required |
 | 기존 연결 TC | G2T-2725 (사람 작성, SRS 검증 표 문장을 스텝으로 옮긴 형태, 폴더 `/Gen2 - Embedded`) |
-| 상태 | 검토 중 |
+| 상태 | 업로드 완료 |
 
 > 사람이 직접 시험하는 흐름: 터미널 1에 보고 구독, 터미널 2에 device_manager의 실측 MI·외부 PV 전력 구독. 실험실 실물 운전 기준이라 SRS 예시의 전력 주입 대신 실측 값과 보고 값을 비교한다 (SKILL 6-4, 리뷰 지적 2026-11-24).
 > Happy case만 작성: REQ-30(0으로 나누기·피연산자 부족 시 오류 로그)은 오류 케이스라 제외한다.

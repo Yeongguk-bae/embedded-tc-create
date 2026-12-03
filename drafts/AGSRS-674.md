@@ -7,7 +7,7 @@
 | Feature | AGSRS-482 [SID1100] Real-time monitor |
 | Test Case 필드 | Required |
 | 기존 연결 TC | G2T-2790 (사용자 결정으로 중복 허용, 신규 검토 TC 작성) |
-| 상태 | 검토 중 |
+| 상태 | 업로드 완료 |
 
 > 조작 방식: Web HMI·`docs/ui-paths.md`에 근거가 없어 SRS 검증 방법 예시의 `mosquitto_pub`·로그로 확인한다 (6-1 근거 4). configuration 변경은 SRS에 "클라우드에서 수정한 configuration을 배포"라고만 있어 `[확인 필요]`로 둔다.
 > Happy case만 작성하므로 SRS의 `예외` 행(SiteAggregator 2개)은 제외한다. REQ-09의 "SiteAggregator 없는 configuration" 조건도 제외하고 `networkType` 상시 존재만 확인한다.

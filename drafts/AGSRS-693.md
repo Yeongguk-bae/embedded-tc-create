@@ -7,7 +7,7 @@
 | Feature | AGSRS-214 [SID1000]Unified Edge Platform |
 | Test Case 필드 | Required |
 | 기존 연결 TC | G2T-2720 (사람 작성, SRS 검증 표 문장을 스텝으로 옮긴 형태, 폴더 `/Gen2 - Embedded`) |
-| 상태 | 검토 중 |
+| 상태 | 업로드 완료 |
 
 > 사람이 직접 시험하는 흐름: 터미널 1에 보고 구독, 터미널 2에서 DB 조회·로그 확인. 조작할 설정 화면이 없어 SRS 검증 방법 예시(`sqlite3`, `journalctl`)를 따른다 (규칙 6-1 근거 4).
 > Happy case만 작성: REQ-43(저장값 `version` 불일치·읽기 불가 시 삭제)은 오류 케이스라 제외한다. REQ-44(복원이 늦게 도착)는 타이밍 조건을 만들 방법이 없어 제외하고 보강 요청에 올린다.

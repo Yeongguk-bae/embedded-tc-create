@@ -7,7 +7,7 @@
 | Feature | AGSRS-121 [SID0600]Energy Control |
 | Test Case 필드 | Required |
 | 기존 연결 TC | G2T-2793 (사용자 결정으로 중복 허용, 검토용 신규 TC 작성) |
-| 상태 | 검토 중 |
+| 상태 | 업로드 완료 |
 
 > 사람이 직접 시험하는 흐름: 터미널 1 로그, 터미널 2 응답 구독, 터미널 3 명령·DB 조회. 설정 변경은 Web HMI(`docs/ui-paths.md`)와 `mosquitto_pub`(SRS 검증 방법 예시)로 각각 수행한다. 클라우드 `changeOperationMode`는 모바일 앱/Fleet Manager 조작 경로 근거가 없어 `[확인 필요]`.
 > Happy case만 작성 (REQ-03 rejected_keys, REQ-04 대상 키 없음, REQ-05 형식 오류, REQ-07 정책 로드 전 조회, 범위 밖 값, 강제 충·방전 중 예외는 제외).

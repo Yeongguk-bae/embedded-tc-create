@@ -7,7 +7,7 @@
 | Feature | AGSRS-482 [SID1100] Real-time monitor |
 | Test Case 필드 | Required |
 | 기존 연결 TC | G2T-2791 (사용자 결정으로 중복 허용, 신규 검토 TC 작성) |
-| 상태 | 검토 중 |
+| 상태 | 업로드 완료 |
 
 > 조작 방식: 모바일 앱 / Fleet Manager 조작 절차가 SRS에 없고 `docs/ui-paths.md`에도 없어, SRS 검증 방법 예시의 `mosquitto_pub`·로그로 확인한다 (6-1 근거 4).
 > Happy case만 작성하므로 REQ-SID1102-14(잘못된 요청 경고 로그)와 `예외` 행(`interval` 포함 start)은 제외한다.

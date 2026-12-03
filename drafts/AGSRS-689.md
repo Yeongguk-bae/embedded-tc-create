@@ -7,7 +7,7 @@
 | Feature | AGSRS-214 [SID1000]Unified Edge Platform |
 | Test Case 필드 | Required |
 | 기존 연결 TC | G2T-2727 |
-| 상태 | 검토 중 |
+| 상태 | 업로드 완료 |
 
 > 기존 TC(G2T-2727)가 있으나 사용자 결정으로 검토용 신규 TC를 별도 작성한다 (중복 허용). 기존 TC는 SRS 문구를 그대로 옮긴 형태라 복사하지 않았다.
 > 사람이 직접 시험하는 흐름: 터미널 1 `Site instant` 로그, 터미널 2 보고 구독, 터미널 3 device_manager 실측 telemetry 구독. 실험실 실물 운전 기준이라 SRS 예시의 계통 전력 주입 대신 6-2 수동 제어(배터리 충·방전)로 계통 전력을 바꾸고 실측 값과 비교한다 (SKILL 6-4, 리뷰 지적 2026-11-24).

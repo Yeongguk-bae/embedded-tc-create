@@ -7,7 +7,7 @@
 | Feature | AGSRS-121 [SID0600]Energy Control |
 | Test Case 필드 | Required |
 | 기존 연결 TC | G2T-2818 |
-| 상태 | 검토 중 |
+| 상태 | 업로드 완료 |
 
 > 사람이 직접 시험하는 흐름: 터미널 1 로그, 터미널 2 응답 구독, 터미널 3 명령. 정책·Engineer 설정은 Web HMI, 업데이트 신호는 `mosquitto_pub`(SRS 검증 방법 예시).
 > REQ-46은 SRS 검증 표의 VPP 대신 Web HMI로 켤 수 있는 Engineer로 확인한다 (REQ-46에 Engineer 포함, 개발 테스트 EWP-3078도 Engineer·Pre-PTO 사용).

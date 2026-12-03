@@ -7,7 +7,7 @@
 | Feature | AGSRS-121 [SID0600]Energy Control |
 | Test Case 필드 | Ready |
 | 기존 연결 TC | G2T-2748 |
-| 상태 | 검토 중 |
+| 상태 | 업로드 완료 |
 
 > SRS(수정일 2026-11-18) 기준. 사람이 직접 시험하는 흐름으로 단순화했다: 로그 하나를 띄워 두고 Web HMI에서 정책을 바꿀 때마다 로그를 본다.
 > Web HMI에서 고를 수 없는 값(2)만 `mosquitto_pub`로 넣는다. 이전 안(TC 2개, 31스텝, MQTT 구독·DB 조회)은 git 이력 참고.

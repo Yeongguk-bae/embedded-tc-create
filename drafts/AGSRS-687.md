@@ -7,7 +7,7 @@
 | Feature | AGSRS-214 [SID1000]Unified Edge Platform |
 | Test Case 필드 | Required |
 | 기존 연결 TC | G2T-2746 |
-| 상태 | 검토 중 |
+| 상태 | 업로드 완료 |
 
 > 기존 TC(G2T-2746)가 있으나 사용자 결정으로 검토용 신규 TC를 별도 작성한다 (중복 허용). 기존 TC는 SRS 문구를 그대로 옮긴 형태라 복사하지 않고 SRS 검증 방법 기준으로 작성했다.
 > 조작 방식: Web HMI·`docs/ui-paths.md`에 configuration 배포·지표 변경 화면 근거가 없어 SRS 검증 방법 예시(로그·MQTT 구독)를 그대로 쓴다. configuration을 바꾸는 시험(REQ-01·04·06)은 방법이 없어 `[확인 필요]`.

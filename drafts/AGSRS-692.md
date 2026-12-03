@@ -7,7 +7,7 @@
 | Feature | AGSRS-214 [SID1000]Unified Edge Platform |
 | Test Case 필드 | Required |
 | 기존 연결 TC | G2T-2723 (사람 작성, 제목 `[Unified Edge Platform][NEW] Periodic Telemetry Report`, SRS 문장을 스텝으로 옮긴 형태, 폴더 `/Gen2 - Embedded`) |
-| 상태 | 검토 중 |
+| 상태 | 업로드 완료 |
 
 > 사람이 직접 시험하는 흐름: 터미널 1에 `send_d2c_message` 보고를 구독하고, 터미널 2에서 로그를 본다. 조작할 설정 화면이 없는 관찰형 시험이다 (규칙 6-1 근거 4, SRS 예시 명령).
 > SRS 예시의 여러 줄 Python 필터는 장비 셸에 `python3`가 없어 `grep -oE` 한 줄로 바꿨다 (출력: 보고마다 수신 시각 줄 + `version`·`oem`·`assetId` 줄. 지표 수는 보고 원문 1건으로 확인).

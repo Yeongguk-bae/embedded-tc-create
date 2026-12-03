@@ -7,7 +7,7 @@
 | Feature | AGSRS-214 [SID1000]Unified Edge Platform |
 | Test Case 필드 | Required |
 | 기존 연결 TC | G2T-2719 (사람 작성, 제목 `[Configuration][NEW] Configuration and Setting Changes`, SRS 문장을 스텝으로 옮긴 형태, 폴더 `/Gen2 - Embedded`) |
-| 상태 | 검토 중 |
+| 상태 | 업로드 완료 |
 
 > 사람이 직접 시험하는 흐름: 터미널 1에 보고 구독·로그, 터미널 2에서 `mosquitto_pub`로 `oem` 변경. configuration·시간대 변경은 클라우드·장치 설정이라 SRS에 방법이 없어 `[확인 필요]`로 남긴다 (규칙 6-1 근거 4).
 > Happy case만 작성: REQ-49(configuration을 받기 전 변경 알림 무시)는 예외 케이스라 제외한다.

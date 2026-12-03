@@ -7,7 +7,7 @@
 | Feature | AGSRS-214 [SID1000]Unified Edge Platform |
 | Test Case 필드 | Required |
 | 기존 연결 TC | G2T-2726 (사람 작성, SRS 검증 표 문장을 스텝으로 옮긴 형태, 명령어 없음, 폴더 `/Gen2 - Embedded`) |
-| 상태 | 검토 중 |
+| 상태 | 업로드 완료 |
 
 > 사람이 직접 시험하는 흐름: 터미널 1은 `send_d2c_message` 보고 구독, 터미널 2는 device_manager의 실측 telemetry 구독. 실험실 실물 운전 기준이라 SRS 예시의 전력 주입 대신 6-2 수동 제어(배터리 충·방전)로 계통 수입·수출을 만들고 실측 값과 비교한다 (SKILL 6-4, 리뷰 지적 2026-11-24).
 > SRS 예시의 여러 줄 Python 필터는 장비 셸에 `python3`가 없어 `grep -oE` 한 줄로 바꿨다 (출력: 보고마다 수신 시각 줄 + 지표별 한 줄).

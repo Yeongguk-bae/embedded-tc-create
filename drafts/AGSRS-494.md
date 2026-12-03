@@ -7,7 +7,7 @@
 | Feature | AGSRS-482 [SID1100] Real-time monitor |
 | Test Case 필드 | Required |
 | 기존 연결 TC | G2T-2792 (사용자 결정으로 중복 허용, 신규 검토 TC 작성) |
-| 상태 | 검토 중 |
+| 상태 | 업로드 완료 |
 
 > 조작 방식: Web HMI 실시간 화면 경로 근거가 없어(`docs/ui-paths.md`에 없음, 기존 TC도 SRS 문구 그대로) SRS 검증 방법 예시의 `mosquitto_pub`·로그로 확인한다 (6-1 근거 4). Web HMI 화면 확인은 경로 미수집이라 `[확인 필요]`로 둔다.
 > Happy case만 작성하므로 SRS의 `예외` 행(configuration 수신 전 요청, payload `{"x":1}` 요청)은 제외한다.

@@ -53,7 +53,7 @@
 | 4 | 터미널 2에서 보고를 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %p' -t 'emsp/+/energy_monitor/req/send_d2c_message' \| grep -oE '^[0-9.]+\|version[^,]*\|oem[^,]*\|assetId[^,]*'` | | 보고마다 `version` 줄과 `oem` 줄이 출력되는지 확인한다 ([확인 필요] 기대값: `commonTelemetryVer`·system_setting `oem` 현재 값 확인 방법)<br>보고마다 출력되는 `assetId` 줄 중 첫 줄(site)을 뺀 장치 `assetId` 줄 수가 지표가 있는 장치 수와 같은지 확인한다 ([확인 필요] 기준 값 확인 방법) |
 | 5 | [확인 필요] 측정값이 없는 지표를 만들고 다음 보고의 값을 확인한다 (방법 없음) | | [확인 필요] 값이 0으로 보고되는지 확인한다 |
 | 6 | [확인 필요] 지표가 없는 장치를 만들고 다음 보고를 확인한다 (방법 없음) | | [확인 필요] 해당 장치가 `devices`에 없는지 확인한다 |
-| 7 | [확인 필요] 모바일 앱 또는 Fleet Manager에서 해당 보고 값이 표시되는지 확인한다 (접근 방법 없음) | | [확인 필요] 클라우드에 값이 표시되는지 확인한다 |
+| 7 | PC 브라우저에서 Fleet Manager에 로그인해 시험 장비 사이트를 열고 `Site Energy` 탭과 `Energy Statistics` 탭을 차례로 연다 | | `Site Energy` 탭에 실시간 Energy Flow(PV·Load·Battery·Grid 전력)가, `Energy Statistics` 탭에 시간별 그래프가 출력되는지 확인한다 |
 
 ## SRS 보강 요청
 
@@ -63,7 +63,6 @@
 | 1 | 6 | REQ-33 한 메시지에 60초·900초 지표가 함께 있는지 구분하려면 지표별 보고 주기를 알아야 하는데 검증 방법 예시는 지표 수만 출력함 | 주기별 지표 목록 확인 방법 |
 | 2 | 6 | REQ-35 `version`·`oem`의 기대값(`commonTelemetryVer`, system_setting `oem`)을 확인하는 방법이 없음 | 현재 설정값 조회 명령 |
 | 2 | 6 | REQ-36 값 없는 지표, REQ-37 지표 없는 장치 상태를 만드는 방법이 없음 | 재현 방법(configuration, 장치 구성) |
-| 2 | 6 | REQ-35 모바일 앱 / Fleet Manager에서 보고 값을 확인하는 접근 방법·화면 경로가 없음 | 확인 화면과 경로 |
 | 1~2 | 9 | REQ-38(클라우드 단절 후 재전송 없음), REQ-40(1100 ms 초과 경고)은 예외·부하 케이스라 Happy case 범위가 아니어서 제외함 | 필요 시 별도 TC 작성 여부 확인 |
 | 2 | 6 | REQ-40 처리 시간 1100 ms 초과 경고를 확인할 부하 시험 방법(부하 생성 방법·조건)이 없음 | 부하 시험 방법 |
 

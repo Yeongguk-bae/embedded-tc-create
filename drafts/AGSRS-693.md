@@ -33,6 +33,12 @@
 | 5 | [확인 필요] 터미널 2에서 같은 날 안에 장비를 재부팅한다 (재부팅 방법 없음) | | |
 | 6 | 부팅이 끝나면 터미널 2를 열고 장비에 SSH로 다시 접속해 복원 로그를 확인한다: `journalctl -b --no-pager \| grep -a '\[ET\]' \| grep -a -e 'accum_data' -e 'DailyCumulative' -e 'Restor' -e 'Midnight'` | | 저장값 복원 로그가 출력되는지 확인한다 |
 | 7 | 터미널 1을 닫고 새 터미널 1을 열어 장비에 SSH로 접속해 보고 값을 다시 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %p' -t 'emsp/+/energy_monitor/req/send_d2c_message' \| grep -oE '^[0-9.]+\|grid_200_(DailyWhImp\|IncWhImp\|DailyWhExp)[^,}]*'` | | 재부팅 후 첫 보고의 `grid_200_DailyWhImp` 값이 스텝 2 값 이상으로 이어지는지 확인한다 (0부터 다시 시작하지 않음) |
+| 8 | 터미널 1에 보고가 출력된 직후 `grid_200_DailyWhImp` 값을 기록하고, 터미널 2에서 장비는 끄지 않고 앱 컨테이너만 재시작한다: `docker restart ac_system_gen2` | | |
+| 9 | 재시작이 끝나면 터미널 2에서 복원 로그를 확인한다: `journalctl -b --no-pager \| grep -a '\[ET\]' \| grep -a 'Restored'` | | `Restored <N> Cumulative metrics` 로그가 출력되는지 확인한다 |
+| 10 | 터미널 1을 닫고 새 터미널 1을 열어 장비에 SSH로 접속해 보고 값을 다시 구독한다: `mosquitto_sub -h localhost -V mqttv5 -F '%U %p' -t 'emsp/+/energy_monitor/req/send_d2c_message' \| grep -oE '^[0-9.]+\|grid_200_(DailyWhImp\|IncWhImp\|DailyWhExp)[^,}]*'` | | 재시작 후 첫 보고의 `grid_200_DailyWhImp` 값이 스텝 8에서 기록한 값 이상으로 이어지는지 확인한다 (0부터 다시 시작하지 않음) |
+| 11 | PC 브라우저에서 Fleet Manager에 로그인해 시험 장비 사이트의 Telemetry 화면을 열고 `grid_200_DailyWhImp`·`grid_200_TotWhImp` 값을 기록한다 | | |
+| 12 | 장비의 LAN 케이블을 뽑고 10분 기다린 뒤 다시 꽂는다 | | |
+| 13 | 다음 보고가 올라오면 Fleet Manager Telemetry 화면에서 같은 값을 다시 확인한다 | | 두 값이 스텝 11 값에서 이어서 늘어나고, 0으로 돌아가거나 갑자기 크게 뛰지 않는지 확인한다 |
 
 ## TC 2
 

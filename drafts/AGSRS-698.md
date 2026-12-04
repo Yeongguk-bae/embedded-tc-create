@@ -7,7 +7,7 @@
 | Feature | AGSRS-149 [SID0700] Software Update Lifecycle, Recovery & Audit Management |
 | Test Case 필드 | Required |
 | 기존 연결 TC | 없음 |
-| 상태 | 검토 대기 |
+| 상태 | 검토 중 |
 
 > 조작 방식: AGSRS-696과 같다. 창 값은 `db_manager` `update_records`(G2T-2884), Auto 배포는 Azure IoT Hub 포털 Device Update(G2T-2331), UM 상태·로그·IPC(`start_firmware_download` 등)는 G2T-2432를 따른다 (6-1 근거 1·4).
 > Happy case만 작성한다: SRS의 TC-SID0714-AT-01(대기 상한 72시간, 시험 빌드 필요), AT-02(UM 무응답), AT-04(손상 sidecar), sidecar 쓰기 실패, 시도 만료(72시간 + 30분 대기)는 비정상 상황이거나 실물 장비에서 시간을 맞출 수 없어 제외한다. R11 UM 조합은 AGSRS-695 회귀 항목이라 제외한다.
@@ -22,7 +22,7 @@
 | Gen2 Project | ALL |
 | Priority | Medium |
 | Priority 근거 | 취소가 안 되면 대기 중인 Auto 업데이트를 멈출 수 없지만 Flag OFF로 대신 막을 수 있음 (주요 기능 아닌 일반 기능 오류) |
-| G2T | |
+| G2T | G2T-2925 |
 
 | # | Action | Data | Expected Result |
 |---|---|---|---|
@@ -56,7 +56,7 @@
 | Gen2 Project | ALL |
 | Priority | Medium |
 | Priority 근거 | 결과 코드가 틀리면 Azure 포털에서 업데이트 결과를 잘못 판단하지만 업데이트 동작 자체에는 영향 없음 (주요 기능 아닌 일반 기능 오류) |
-| G2T | |
+| G2T | G2T-2926 |
 
 | # | Action | Data | Expected Result |
 |---|---|---|---|
@@ -85,7 +85,7 @@
 | Gen2 Project | ALL |
 | Priority | Medium |
 | Priority 근거 | 재평가가 안 되면 Targeted로 낮춘 장비가 같은 Auto 버전을 다시 받지 못하지만 Push·Targeted로 올릴 수 있음 (제한된 상황에서만 영향) |
-| G2T | |
+| G2T | G2T-2927 |
 
 | # | Action | Data | Expected Result |
 |---|---|---|---|

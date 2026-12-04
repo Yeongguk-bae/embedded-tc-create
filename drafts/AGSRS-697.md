@@ -7,7 +7,7 @@
 | Feature | AGSRS-149 [SID0700] Software Update Lifecycle, Recovery & Audit Management |
 | Test Case 필드 | Required |
 | 기존 연결 TC | 없음 |
-| 상태 | 검토 대기 |
+| 상태 | 검토 중 |
 
 > 조작 방식: AGSRS-696과 같다. 창 값은 `db_manager` `update_records`(G2T-2884), Auto 배포는 Azure IoT Hub 포털 Device Update(G2T-2331), UM 상태·로그는 `update_monitor` IPC와 로그 파일(G2T-2432)로 본다 (6-1 근거 1·4).
 > 창 열림·닫힘은 장비 현지 시각 기준으로 창 값을 바꿔 만든다 (SRS 런타임 변경 반영 요구).
@@ -23,7 +23,7 @@
 | Gen2 Project | ALL |
 | Priority | High |
 | Priority 근거 | 창 밖 대기가 안 되면 낮 시간에 자동 다운로드가 시작되고, 창이 열려도 시작하지 않으면 자동 업데이트가 되지 않음 (주요 기능 오류, Push로 우회 가능하나 불편함 큼) |
-| G2T | |
+| G2T | G2T-2920 |
 
 | # | Action | Data | Expected Result |
 |---|---|---|---|
@@ -49,7 +49,7 @@
 | Gen2 Project | ALL |
 | Priority | High |
 | Priority 근거 | 일시정지가 실패로 처리되거나 이어받기가 안 되면 큰 패키지의 자동 업데이트가 끝나지 않음 (주요 기능 오류, Push로 우회 가능하나 불편함 큼) |
-| G2T | |
+| G2T | G2T-2921 |
 
 | # | Action | Data | Expected Result |
 |---|---|---|---|
@@ -78,7 +78,7 @@
 | Gen2 Project | ALL |
 | Priority | High |
 | Priority 근거 | 창 밖 설치 시작이나 설치 중 중단이 생기면 운영 시간에 재부팅되거나 업데이트가 깨짐 (주요 기능 오류, 재설치로 우회 가능하나 불편함 큼) |
-| G2T | |
+| G2T | G2T-2922 |
 
 | # | Action | Data | Expected Result |
 |---|---|---|---|
@@ -106,7 +106,7 @@
 | Gen2 Project | ALL |
 | Priority | High |
 | Priority 근거 | 시간창이 Push 업데이트까지 막으면 원격 긴급 업데이트를 할 수 없음 (주요 기능 오류, USB 업데이트로 우회 가능하나 불편함 큼) |
-| G2T | |
+| G2T | G2T-2923 |
 
 | # | Action | Data | Expected Result |
 |---|---|---|---|
@@ -129,7 +129,7 @@
 | Gen2 Project | ALL |
 | Priority | Medium |
 | Priority 근거 | 타임존 변경이 반영되지 않으면 타임존을 바꾼 사이트만 업데이트 시각이 어긋남 (제한된 상황에서만 영향) |
-| G2T | |
+| G2T | G2T-2924 |
 
 | # | Action | Data | Expected Result |
 |---|---|---|---|

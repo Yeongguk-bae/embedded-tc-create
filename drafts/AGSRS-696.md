@@ -7,7 +7,7 @@
 | Feature | AGSRS-149 [SID0700] Software Update Lifecycle, Recovery & Audit Management |
 | Test Case 필드 | Required |
 | 기존 연결 TC | 없음 |
-| 상태 | 검토 대기 |
+| 상태 | 검토 중 |
 
 > 조작 방식: Auto Update 설정 키는 Web HMI에 없고(`docs/ui-paths.md`), Cloud가 아직 값을 쓰지 않는다(AGSRS-695 알려진 제약 3). system_setting 값은 기존 TC G2T-2884와 같이 `db_manager` `update_records`로 바꾼다 (6-1 근거 1·4). Auto 배포는 기존 TC G2T-2331과 같이 Azure IoT Hub 포털 Device Update에서 시작하고, UM 상태·로그는 G2T-2432의 `update_monitor` IPC와 로그 파일로 본다.
 > 시간창은 02:00을 기다리지 않고 장비 현지 시각 기준으로 창 값을 바꿔 열고 닫는다 (SRS 런타임 변경 반영 요구). 기본 창 TC(TC 4)만 실제 02:00 도달을 기다린다.
@@ -23,7 +23,7 @@
 | Gen2 Project | ALL |
 | Priority | High |
 | Priority 근거 | Flag OFF가 무시되면 사이트가 원하지 않는 자동 업데이트가 설치됨 (주요 기능 오류, 배포 취소로 우회 가능하나 불편함 큼) |
-| G2T | |
+| G2T | G2T-2915 |
 
 | # | Action | Data | Expected Result |
 |---|---|---|---|
@@ -50,7 +50,7 @@
 | Gen2 Project | ALL |
 | Priority | High |
 | Priority 근거 | 진행 중 Flag OFF가 반영되지 않으면 끄라고 한 자동 업데이트가 계속 진행됨 (주요 기능 오류, 배포 취소로 우회 가능하나 불편함 큼) |
-| G2T | |
+| G2T | G2T-2916 |
 
 | # | Action | Data | Expected Result |
 |---|---|---|---|
@@ -81,7 +81,7 @@
 | Gen2 Project | ALL |
 | Priority | High |
 | Priority 근거 | Flag OFF가 Push 업데이트까지 막으면 원격으로 긴급 업데이트를 할 수 없음 (주요 기능 오류, USB 업데이트로 우회 가능하나 불편함 큼) |
-| G2T | |
+| G2T | G2T-2917 |
 
 | # | Action | Data | Expected Result |
 |---|---|---|---|
@@ -103,7 +103,7 @@
 | Gen2 Project | ALL |
 | Priority | High |
 | Priority 근거 | Cloud가 창 값을 쓰지 않아 현재 모든 장비가 기본 창으로 동작함. 기본 창이 틀리면 낮 시간에 자동 업데이트가 설치됨 (주요 기능 오류, Flag OFF로 우회 가능하나 불편함 큼) |
-| G2T | |
+| G2T | G2T-2918 |
 
 | # | Action | Data | Expected Result |
 |---|---|---|---|
@@ -129,7 +129,7 @@
 | Gen2 Project | ALL |
 | Priority | Medium |
 | Priority 근거 | 자정을 넘기는 창 설정이나 창 변경 반영이 틀리면 그 설정을 쓰는 사이트만 업데이트 시각이 어긋남 (제한된 상황에서만 영향) |
-| G2T | |
+| G2T | G2T-2919 |
 
 | # | Action | Data | Expected Result |
 |---|---|---|---|

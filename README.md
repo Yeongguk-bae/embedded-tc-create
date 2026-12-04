@@ -15,6 +15,7 @@ SRS → TC 초안(drafts/) → 사용자 검토·승인 → Xray 업로드 → �
 | `exports/` | export 결과 xlsx |
 | `config.json` | Jira/Xray 필드 ID·옵션·업로드 폴더 |
 | `docs/` | 참고 문서 |
+| `docs/tc-content-audit/` | 기존 사람 TC ↔ 연결 SRS 내용 점검 보고서 (2026-12-04, 읽기 전용, `README.md`에 요약) |
 
 ## 사전 준비
 - Atlassian MCP 연결 (Jira: `my.desk.qcells.com`)
